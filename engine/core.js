@@ -8654,27 +8654,6 @@
           </div>
         </section>
 
-        <section data-studio-panel="settings" style="display: ${activeTab === 'settings' ? 'block' : 'none'};">
-          <div class="agy-st-glass-card">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
-              <div style="font-size: 14.5px; font-weight: 650; color: #f8fafc;">HF Key &amp; Cloud Render</div>
-              <button id="agy-hf-status-refresh-btn" class="agy-st-btn" type="button">${STUDIO_ICONS.restore} Kiểm tra</button>
-            </div>
-            <div id="agy-hf-status-badge" style="font-size: 12px; color: #cbd5e1; padding: 8px 10px; border-radius: 9px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10); margin-bottom: 10px;">
-              Đang kiểm tra HF_TOKEN…
-            </div>
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
-              <input id="agy-hf-token-input" type="password" placeholder="hf_..." autocomplete="off" style="flex: 1; min-width: 180px; height: 34px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.16); background: rgba(6,9,16,0.68); color: #f8fafc; font-size: 12.5px; padding: 0 10px; outline: none; font-family: monospace;" />
-              <button id="agy-hf-token-save-btn" class="agy-st-btn agy-st-btn-primary" type="button">Lưu</button>
-              <button id="agy-hf-token-clear-btn" class="agy-st-btn agy-st-btn-danger" type="button">Xóa</button>
-            </div>
-            <div style="font-size: 11.5px; color: #94a3b8; line-height: 1.55;">
-              • <strong>Có HF_TOKEN</strong>: Free ~5 phút/ngày · PRO ~40 phút/ngày (Wan 2.2 14B Cloud).<br/>
-              • <strong>Chưa có Key</strong>: Tự dùng ZeroGPU ẩn danh miễn phí (~2 phút/ngày), hoặc chọn Local 5B / Three.js.
-            </div>
-          </div>
-        </section>
-
         <section data-studio-panel="companion" style="display: ${activeTab === 'companion' ? 'block' : 'none'};">
           <div class="agy-st-glass-card">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
@@ -8779,27 +8758,6 @@
                 <button id="agy-custom-greetings-save" class="agy-st-btn agy-st-btn-primary" type="button">Lưu lời chào</button>
               </div>
               <textarea id="agy-custom-greetings-input" rows="3" placeholder="Mỗi dòng 1 câu chào..." style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.28); color: #f4f4f5; border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 9px 12px; font-size: 12.5px; resize: vertical;">${escHtml((st.customGreetings || []).join('\n'))}</textarea>
-            </div>
-          </div>
-        </section>
-
-        <section data-studio-panel="settings" style="display: ${activeTab === 'settings' ? 'block' : 'none'};">
-          <div class="agy-st-glass-card">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
-              <div style="font-size: 14.5px; font-weight: 650; color: #f8fafc;">HF Key &amp; Cloud Render</div>
-              <button id="agy-hf-status-refresh-btn" class="agy-st-btn" type="button">${STUDIO_ICONS.restore} Kiểm tra</button>
-            </div>
-            <div id="agy-hf-status-badge" style="font-size: 12px; color: #cbd5e1; padding: 8px 10px; border-radius: 9px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10); margin-bottom: 10px;">
-              Đang kiểm tra HF_TOKEN…
-            </div>
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
-              <input id="agy-hf-token-input" type="password" placeholder="hf_..." autocomplete="off" style="flex: 1; min-width: 180px; height: 34px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.16); background: rgba(6,9,16,0.68); color: #f8fafc; font-size: 12.5px; padding: 0 10px; outline: none; font-family: monospace;" />
-              <button id="agy-hf-token-save-btn" class="agy-st-btn agy-st-btn-primary" type="button">Lưu</button>
-              <button id="agy-hf-token-clear-btn" class="agy-st-btn agy-st-btn-danger" type="button">Xóa</button>
-            </div>
-            <div style="font-size: 11.5px; color: #94a3b8; line-height: 1.55;">
-              • <strong>Có HF_TOKEN</strong>: Free ~5 phút/ngày · PRO ~40 phút/ngày (Wan 2.2 14B Cloud).<br/>
-              • <strong>Chưa có Key</strong>: Tự dùng ZeroGPU ẩn danh miễn phí (~2 phút/ngày), hoặc chọn Local 5B / Three.js.
             </div>
           </div>
         </section>
@@ -8927,7 +8885,7 @@
         <section data-studio-panel="settings" style="display: ${activeTab === 'settings' ? 'block' : 'none'};">
           <div class="agy-st-glass-card">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
-              <div style="font-size: 14.5px; font-weight: 650; color: #f8fafc;">HF Key &amp; Cloud Render</div>
+              <div style="font-size: 14.5px; font-weight: 650; color: #f8fafc;">HF Key (HF_TOKEN) &amp; Cloud Video</div>
               <button id="agy-hf-status-refresh-btn" class="agy-st-btn" type="button">${STUDIO_ICONS.restore} Kiểm tra</button>
             </div>
             <div id="agy-hf-status-badge" style="font-size: 12px; color: #cbd5e1; padding: 8px 10px; border-radius: 9px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10); margin-bottom: 10px;">
@@ -8938,9 +8896,9 @@
               <button id="agy-hf-token-save-btn" class="agy-st-btn agy-st-btn-primary" type="button">Lưu</button>
               <button id="agy-hf-token-clear-btn" class="agy-st-btn agy-st-btn-danger" type="button">Xóa</button>
             </div>
-            <div style="font-size: 11.5px; color: #94a3b8; line-height: 1.55;">
-              • <strong>Có HF_TOKEN</strong>: Free ~5 phút/ngày · PRO ~40 phút/ngày (Wan 2.2 14B Cloud).<br/>
-              • <strong>Chưa có Key</strong>: Tự dùng ZeroGPU ẩn danh miễn phí (~2 phút/ngày), hoặc chọn Local 5B / Three.js.
+            <div style="font-size: 12px; color: #94a3b8; line-height: 1.55;">
+              • <strong>Công dụng</strong>: Mở rộng hạn mức ZeroGPU để render video nền 4K bằng Cloud Wan 2.2 14B (~5 phút/ngày với Free token, ~40 phút/ngày với HF PRO).<br/>
+              • <strong>Khi không có Key</strong>: Giao diện, theme màu, Pet, Boot HUD và toàn bộ video có sẵn vẫn chạy bình thường 100%; nếu render video mới sẽ tự dùng ZeroGPU ẩn danh miễn phí (~2 phút/ngày) hoặc chọn Local 5B / Three.js.
             </div>
           </div>
         </section>
