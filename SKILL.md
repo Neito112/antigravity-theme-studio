@@ -9,16 +9,17 @@ Creates and applies custom glassmorphic themes (wallpapers, cohesive palettes, c
 
 ## Repository Layout
 
-- `themes/themes.json` — Built-in presets (`WLOP Cosmic`, `Furina Live`, `Gemini-chan Live`, `Celestial Eclipse`, `Luminous Grotto`, `Miku Cyber`, `Midnight Obsidian`, `Codex Dark Pro`, `Claude Warm Charcoal`) including colors, wallpaper/video path, SVG ornaments, `dynamicPack`, `vfxSpec`, `workIdentity`, `petDirective`, `petSpriteUrl`, and `petVoices`.
-- `themes/assets/` — Raster wallpapers (`.webp`), sprite sheets (`pets/pet_*.webp`), neural pet voices (`voice/pets/*.mp3`), and SVG stickers/corner flourishes.
-- `engine/core.js` — Standalone DOM + CSS injection engine (Zero Live Blur, L-glass layout, split-browser hole cutout, composer pill contrast, resilient topbar ✨ button, live Custom Theme Studio V2, Companion Pet `8×11`, Inline YouTube Music Player `#agy-yt-bar`, Dynamic App Icon & Favicon sync, and Pet Neural Voice playback/UI).
+- `themes/themes.json` — 12 built-in presets (`WLOP Cosmic`, `Furina Live`, `Gemini-chan Live`, `Celestial Eclipse`, `Luminous Grotto`, `Miku Cyber`, `Midnight Obsidian`, `Codex Dark Pro`, `Claude Warm Charcoal`, `Kaiju Crimson`, `Pixel Kaiju`, `Phantom Voltage`) including OKLCH crystal colors, `fontVibe`, `causticStyle`, wallpaper/video paths, SVG ornaments, `dynamicPack`, `vfxSpec`, `workIdentity`, `petDirective`, `petSpriteUrl`, and `petVoices`.
+- `themes/assets/` — Raster wallpapers (`.webp`), 1080p looping videos (`*_live.mp4`), sprite sheets (`pets/pet_*.webp`), neural pet voices (`voice/pets/*.mp3`), and SVG stickers/corner flourishes.
+- `engine/core.js` — Standalone DOM + CSS injection engine (Zero Live Blur Clear Optical Crystal Glass, OKLCH ink harmony, Vietnamese-safe per-theme font pairing, theme-matched edge caustic SVG motifs, Hide/Show Reply Area topbar button `#agy-toggle-chat-feed-btn`, Search Conversations `Ctrl+K` portal fix, compact 720px center cards, split-browser hole cutout, Custom Theme Studio V2, Companion Pet `8×11`, Inline YouTube Music Player `#agy-yt-bar`, Dynamic App Icon & Favicon sync, and Pet Neural Voice playback/UI).
+- `daemon/animate_wallpaper.py` & `daemon/video_wallpaper_generator.js` — Scene-matched 1080p looping live video wallpaper synthesizer (`cv2.remap` single-pass pixel-displacement for cosmic/eclipse/grotto/kaiju/electric/water/ambient + `gemini-api video` Tier 1 when available).
+- `install.bat`, `uninstall.bat`, `requirements.txt`, `scripts/doctor.js` — Turnkey one-click Windows/Unix installation, Python/ffmpeg dependency verification, asset integrity check across all 12 built-in themes, and uninstall.
 - `scripts/build_payload.js` — Zero-dependency Node >= 22 compiler: `themes/themes.json` + `engine/core.js` into gitignored `dist/theme_payload.js` (no Python required).
 - `scripts/build_payload.py` — Optional Python + Pillow compiler (auto-downscales >2560px rasters to WebP when Pillow is installed).
 - `daemon/theme_daemon.js` — Cross-platform Node.js (>= 22) CDP daemon watching `DevToolsActivePort` (or `AGY_CDP_PORT` / `9222`), `dist/theme_payload.js`, bridging `agySaveThemeConfig`, `agyDesignThemeV2`, `agyYtSearch`, `agyYtResolve`, `agyUpdateAppIcon`, and `agyGeneratePetVoice`, serving media over `:47821`, and applying Swarm Board glass.
 - `daemon/theme_designer.js` — AI/fallback theme designer & prompt refiner (`designTheme`, `normalizeTo4k16x9Webp`, SVG brand emblems, plus auto-generated `petSpriteUrl` and `petVoices`).
 - `daemon/pet_generator.js` — Generates and validates `8×11` (`1536×2288`) companion pet sprite atlases and `256×256` SVG/PNG brand logos.
 - `daemon/voice_generator.js` — Synthesizes character-synced neural `.mp3` clips via Python `edge-tts` with automatic `vi`/`ja`/`en` language routing.
-- `daemon/pet_overlay.py` — Always-on-top transparent `PyQt6`/`PyQt5` Desktop Companion Pet overlay + 50%-glass chat bridge (`/api/overlay/*`) that automatically surfaces when Antigravity is minimized or in background.
 - `scripts/install-win.ps1`, `scripts/launch-antigravity-themed.ps1`, `scripts/install-unix.sh`, `scripts/uninstall.js`, `scripts/verify_cdp.js` — OS setup, prelaunch Boot HUD wrapper, duplicate-daemon cleanup, clean uninstall (restoring `.lnk` icons), and live CDP verification.
 - `references/theme-schema.md` — Exact `themes.json` schema, contrast rules, and Antigravity selector notes.
 
@@ -51,6 +52,105 @@ Creates and applies custom glassmorphic themes (wallpapers, cohesive palettes, c
 6. **Verify live via CDP**
    - Run `node scripts/verify_cdp.js` while Antigravity is open.
    - Confirm `themeActive: true`, `topbarButtonPresent: true`, `topbarButtonVisible: true`, `hasLiveBlurRule: false`, valid `.agy-shell` background, and readable composer pills before reporting success.
+
+## Video Wallpaper
+
+When the user asks for a live video wallpaper, do NOT analyse the image
+yourself and do NOT write your own storyboard or motion beats. The storyboard
+already exists and is the only source of motion truth.
+
+### The Video Agent does the work (protocol, not inline commands)
+
+You never render video inline. A render can take over an hour -- an inline
+command will be killed mid-render. Delegate to the Video Agent
+(`agents/video-agent/AGENT.md`), a separate sub-agent with its own tools:
+
+1. Write the job file `jobs/<id>.json`:
+   `{"id": "<id>", "theme": "<Theme Name>", "engine": "ai",
+   "width": 3840, "height": 2160, "fps": 60, "duration": 4,
+   "includeWlop": true}` (add `includeWlop` for `WLOP Cosmic`,
+   `includeKaiju` for `Kaiju Crimson`; use `"engine": "hyperframes"`
+   only for a fast draft preview, never for the final video).
+2. Launch it detached (hidden, survives your shell) and return at once:
+   `wscript //nologo agents\video-agent\launch.vbs jobs\<id>.json`
+3. Poll `jobs/<id>.status.json` until `state` is `done` or `failed`
+   (check every few minutes; read `jobs/<id>.log` for progress). Then
+   report the finished file path or the error. Never re-run the same job
+   blindly; never start a second render for the same theme while one runs.
+
+The agent runs, in order, using only in-repo tools: sound loop synthesis
+(`daemon/sound_loop.py`, local, from the storyboard), then Stages 1–5
+from the saved storyboard, Stage 6 AI I2V (cloud Gemini Omni / HF Wan
+2.2 / LTX-2.3, or local CUDA Wan on the RTX 3050), Stage 7a QA, Stage 7b
+4K upscale, final QA, and Stage 7d audio mux. QA failures retry
+automatically with a different seed (up to 2 retries).
+
+### Manual fallback (only for a quick check, never for a real render)
+
+  node scripts/generate_ai_videos.js --theme "<Theme Name>" --reuse-storyboard
+
+### Draft only: HyperFrames
+
+HyperFrames is a fast 2D draft preview, NEVER the final video: it can only
+drift/parallax the still image, it cannot move the subject. Use it only when
+the user explicitly asks for a quick preview:
+
+  node scripts/generate_ai_videos.js --theme "<Theme Name>" --engine hyperframes --reuse-storyboard
+
+Label the result a draft. If its QA report carries a `subjectFlow` warning
+(subject moves less than the background), say so plainly and offer the AI
+render instead of presenting the draft as finished.
+
+### Rules for both engines
+
+- `--reuse-storyboard` loads `themes/assets/storyboards/<slug>.json`
+  (already validated, `stagesValid: true`). Reuse defaults to on; never
+  turn it off for a theme that already has a storyboard file.
+- If the storyboard file for the theme does not exist, create it once with
+  `python daemon/gemini_storyboard.py <wallpaper> --name "<Theme Name>" --out
+  themes/assets/storyboards/<slug>.json`, verify `stagesValid` is true in
+  the JSON, then run the command above.
+- If a command fails with "no valid storyboard", stop and report the log
+  instead of guessing motion from keywords. Never fall back to 2D wobble,
+  sparse keyframes, or a HyperFrames run without a storyboard.
+- Strict QA (`daemon/video_qa.py`) runs on every render: whole-frame flow,
+  subject-vs-background flow, loop seam, source fidelity, Gemini vision
+  against the storyboard, AND a **mandatory local content check**
+  (`daemon/content_check.py`, Ollama VLM `gemma3:12b`, one-time setup
+  `ollama pull gemma3:12b`): does the pose read, at a glance, as the
+  intended action -- instrument recognizable, hands clear of the face, no
+  wrong reading? Numeric QA alone never ships a video: on 2026-12-03 a
+  render passed 100/100 while the violinist's hand at her chin read as
+  picking her nose, and only a human caught it. If the content check cannot
+  run, the QA gate fails loudly instead of passing blind. A QA rejection
+  means the video is not shipped -- the existing production file is kept.
+  Do NOT lower QA thresholds to make a bad render pass; fix the render
+  instead. A content-check failure retries with the check's own notes folded
+  into the motion + negative prompts, so the next attempt fixes the pose
+  instead of re-rolling the same wrong gesture.
+
+### Sound: content-matched loop, not background music
+
+Every live video carries its own sound, taken from the scene itself -- not
+a generic music track. The sound plays on first play and on every loop,
+in sync with the video.
+
+- The sound loop file lives at `themes/assets/audio/<slug>_loop.mp3` (same
+  slug as the video file, e.g. `wlop_cosmic_loop.mp3`). Stage 7d muxes it
+  into the finished video with ffmpeg; if no loop file exists yet, the
+  video ships silent and the log says so -- never fail the render for
+  missing audio.
+- Choose the sound from the storyboard content (stage 2 setting + stage 4
+  action): a violinist gets violin, water gets water, thunder gets thunder.
+  Never reuse one track across unrelated themes.
+- The loop file must be seamless: its end must flow back into its start
+  (crossfade the ends when preparing it), and its length should divide the
+  video duration (ideally equal to it) so the video loop restart has no
+  click or gap.
+- The app plays the video's own audio track: the live video element is
+  unmuted and follows the user's sound volume/mute settings. If the
+  browser blocks autoplay with sound (no user gesture yet), the video
+  falls back to muted and sounds again on the next theme switch.
 
 ## Non-Negotiable Architecture Rules
 

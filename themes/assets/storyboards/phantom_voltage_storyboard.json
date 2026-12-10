@@ -1,0 +1,256 @@
+{
+  "ok": true,
+  "pipelineVersion": "7-stage-v1",
+  "model": "gemini-3.5-flash-lite",
+  "mood": "neon_electric",
+  "hotspots": [
+    {
+      "x": 0.5,
+      "y": 0.45,
+      "r": 0.25,
+      "role": "core"
+    }
+  ],
+  "isPixelArt": false,
+  "motionBudget": "dynamic",
+  "negativePrompt": "photorealistic, 3d render, blurry, dull colors, low contrast, static image, jittery movement",
+  "palette": {
+    "primary": "#1a0b2e",
+    "secondary": "#ff3399"
+  },
+  "stages": {
+    "stage1_subjectAnalysis": {
+      "subjects": [
+        {
+          "identity": "Spectral Creature",
+          "role": "creature",
+          "anatomyAndAttire": "Dark shadowy body, pointed ears, jagged spines along the back, claws, wide grinning mouth with pointed teeth, long dripping pink tongue, and glowing yellow eyes.",
+          "pose": "Lunging forward with claws outstretched, mouth wide open roaring or laughing, tongue extending downward.",
+          "expression": "Feral, chaotic, and manic joy.",
+          "movableParts": [
+            "tongue",
+            "jaws",
+            "claws",
+            "spines",
+            "surrounding smoke clouds"
+          ],
+          "props": [],
+          "bbox": {
+            "x": 0.2,
+            "y": 0.1,
+            "w": 0.6,
+            "h": 0.8
+          }
+        }
+      ],
+      "primarySubjectSummary": "A massive, stylized dark spectral creature with glowing yellow eyes, sharp fangs, and a protruding pink tongue, emerging amidst vibrant pop-art smoke and lightning."
+    },
+    "stage2_contextAnalysis": {
+      "location": "A surreal, dynamic comic-book dimension with cracked ground and explosive energy.",
+      "timeOfDay": "timeless",
+      "weather": "cosmic_wind",
+      "lighting": "High-contrast dynamic neon key lighting with electric white lightning flashes and glowing yellow ambient background.",
+      "atmosphere": "Explosive, high-energy, vibrant, pop-art occult atmosphere with dense stylized halftone smoke clouds.",
+      "depthLayers": [
+        "foreground: cracked pink ground with glowing yellow pools and stylized smoke banks",
+        "midground: massive spectral creature emerging with lightning bolts",
+        "background: yellow comic-book dot-pattern sky with abstract lightning and star bursts"
+      ],
+      "genre": "pop-art occult anime action",
+      "artStyle": {
+        "medium": "digital pop-art comic illustration",
+        "renderingTechnique": "bold inked outlines, vibrant flat and gradient color fills, comic halftone dot patterns",
+        "isPixelArt": false,
+        "palette": {
+          "primary": "#1a0b2e",
+          "secondary": "#ff3399"
+        }
+      },
+      "environmentalElements": [
+        "zigzag lightning bolts",
+        "halftone dot smoke clouds",
+        "starbursts",
+        "glowing ground puddles"
+      ]
+    },
+    "stage3_currentActionAnalysis": {
+      "frame0Situation": "The creature has just burst upward through the ground in an explosion of multicolored smoke, lightning, and kinetic energy, mouth agape and tongue whipping forward.",
+      "activeForces": [
+        "upward explosive momentum",
+        "electric discharge and lightning branching outward",
+        "turbulent swirling smoke expansion"
+      ],
+      "frozenMotionCues": [
+        "jagged white lightning frozen mid-strike",
+        "turbulent smoke billowing in frozen swirling patterns",
+        "extended dripping tongue captured mid-whip"
+      ],
+      "energyState": "peak",
+      "cameraFraming": "Medium-wide dynamic action shot with a slightly low angle looking up at the creature."
+    },
+    "stage4_actionPrediction": {
+      "logicalNextActions": [
+        "Creature's jaws snap shut slightly and tongue recoils into a roar pose",
+        "Smoke clouds billow outward and begin to dissipate into the background",
+        "Lightning bolts flash and fade as the energy discharge subsides, resetting to the starting frame"
+      ],
+      "physicalCauseAndEffect": [
+        "Explosive smoke expands and thins out before re-converging",
+        "Electric sparks scatter outward and fade out"
+      ],
+      "predictedTrajectory": "The creature roars forward, unleashing a surge of voltage that ripples through the smoke before the entire scene pulses and resets smoothly to the frame-0 burst state.",
+      "secondaryMotion": [
+        "Halftone smoke puffs swelling and dissipating",
+        "Lightning bolts flickering intensely",
+        "Pink tongue flexing and rippling"
+      ],
+      "avoidedIrreversibleEvents": [
+        "Creature must not shift position out of frame",
+        "Background elements must not permanently transform"
+      ]
+    },
+    "stage5_loopScriptInference": {
+      "narrativeSummary": "A high-energy pop-art monster bursts from the earth in a shockwave of neon smoke and voltage, roaring dynamically before looping back to its frame-zero strike pose.",
+      "motionMode": "progressive",
+      "loopStrategy": "cyclic_return",
+      "loopClosurePlan": "Smoke and lightning surge to a secondary peak at 70% before compressing back into the exact frame-0 explosive posture, color grading, and framing.",
+      "beats": [
+        {
+          "beatIndex": 1,
+          "phase": "anticipation",
+          "tStart": 0.0,
+          "tEnd": 0.35,
+          "subjectAction": "Creature lunges slightly forward, muscles tensing as jaws open wider.",
+          "environmentReaction": "Smoke clouds compress slightly inward before surging outward.",
+          "cameraMove": "Subtle dynamic push-in towards the creature's face.",
+          "vfxCues": [
+            "lightning intensifies with electric crackle"
+          ]
+        },
+        {
+          "beatIndex": 2,
+          "phase": "climax",
+          "tStart": 0.35,
+          "tEnd": 0.72,
+          "subjectAction": "Creature roars fiercely, tongue whipping downward as claws flex outward.",
+          "environmentReaction": "Halftone smoke billows aggressively and lightning forks violently across the yellow sky.",
+          "cameraMove": "Slight camera shake for impact.",
+          "vfxCues": [
+            "flash of white light",
+            "vibrant pink and teal smoke expansion"
+          ]
+        },
+        {
+          "beatIndex": 3,
+          "phase": "recovery",
+          "tStart": 0.72,
+          "tEnd": 1.0,
+          "subjectAction": "Creature settles back into the exact frame-0 opening pose, tongue and expression freezing in place.",
+          "environmentReaction": "Smoke layers settle back into their original stylized forms.",
+          "cameraMove": "Camera returns smoothly to opening framing.",
+          "vfxCues": [
+            "lightning fades to static illustration lines",
+            "return"
+          ]
+        }
+      ],
+      "negativePrompt": "photorealistic, 3d render, blurry, dull colors, low contrast, static image, jittery movement",
+      "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A massive, stylized dark spectral creature with glowing yellow eyes, sharp fangs, and a protruding pink tongue, emerging amidst vibrant pop-art smoke and lightning; The creature has just burst upward through the ground in an explosion of multicolored smoke, lightning, and kinetic energy, mouth agape and tongue whipping forward). Predicted physical motion: The creature roars forward, unleashing a surge of voltage that ripples through the smoke before the entire scene pulses and resets smoothly to the frame-0 burst state. Beat 1 (anticipation): Creature lunges slightly forward, muscles tensing as jaws open wider, Smoke clouds compress slightly inward before surging outward, Subtle dynamic push-in towards the creature's face. Beat 2 (climax): Creature roars fiercely, tongue whipping downward as claws flex outward, Halftone smoke billows aggressively and lightning forks violently across the yellow sky, Slight camera shake for impact. Beat 3 (recovery): Creature settles back into the exact frame-0 opening pose, tongue and expression freezing in place, Smoke layers settle back into their original stylized forms, Camera returns smoothly to opening framing. Secondary physics: Halftone smoke puffs swelling and dissipating, Lightning bolts flickering intensely, Pink tongue flexing and rippling. Seamless loop closure: Smoke and lightning surge to a secondary peak at 70% before compressing back into the exact frame-0 explosive posture, color grading, and framing. Strict fidelity: preserve exact character face, identity, digital pop-art comic illustration (bold inked outlines, vibrant flat and gradient color fills, comic halftone dot patterns) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering."
+    }
+  },
+  "characters": [
+    {
+      "identity": "Spectral Creature",
+      "role": "creature",
+      "anatomyAndAttire": "Dark shadowy body, pointed ears, jagged spines along the back, claws, wide grinning mouth with pointed teeth, long dripping pink tongue, and glowing yellow eyes.",
+      "pose": "Lunging forward with claws outstretched, mouth wide open roaring or laughing, tongue extending downward.",
+      "expression": "Feral, chaotic, and manic joy.",
+      "movableParts": [
+        "tongue",
+        "jaws",
+        "claws",
+        "spines",
+        "surrounding smoke clouds"
+      ],
+      "props": [],
+      "bbox": {
+        "x": 0.2,
+        "y": 0.1,
+        "w": 0.6,
+        "h": 0.8
+      }
+    }
+  ],
+  "setting": {
+    "location": "A surreal, dynamic comic-book dimension with cracked ground and explosive energy.",
+    "timeOfDay": "timeless",
+    "weather": "cosmic_wind",
+    "lighting": "High-contrast dynamic neon key lighting with electric white lightning flashes and glowing yellow ambient background.",
+    "atmosphere": "Explosive, high-energy, vibrant, pop-art occult atmosphere with dense stylized halftone smoke clouds.",
+    "depthLayers": [
+      "foreground: cracked pink ground with glowing yellow pools and stylized smoke banks",
+      "midground: massive spectral creature emerging with lightning bolts",
+      "background: yellow comic-book dot-pattern sky with abstract lightning and star bursts"
+    ]
+  },
+  "genre": "pop-art occult anime action",
+  "artStyle": {
+    "medium": "digital pop-art comic illustration",
+    "renderingTechnique": "bold inked outlines, vibrant flat and gradient color fills, comic halftone dot patterns",
+    "isPixelArt": false,
+    "palette": {
+      "primary": "#1a0b2e",
+      "secondary": "#ff3399"
+    }
+  },
+  "currentSituation": "The creature has just burst upward through the ground in an explosion of multicolored smoke, lightning, and kinetic energy, mouth agape and tongue whipping forward.",
+  "continuationScript": {
+    "narrativeSummary": "A high-energy pop-art monster bursts from the earth in a shockwave of neon smoke and voltage, roaring dynamically before looping back to its frame-zero strike pose.",
+    "motionMode": "progressive",
+    "loopStrategy": "cyclic_return",
+    "loopClosurePlan": "Smoke and lightning surge to a secondary peak at 70% before compressing back into the exact frame-0 explosive posture, color grading, and framing.",
+    "beats": [
+      {
+        "beatIndex": 1,
+        "phase": "anticipation",
+        "tStart": 0.0,
+        "tEnd": 0.35,
+        "subjectAction": "Creature lunges slightly forward, muscles tensing as jaws open wider.",
+        "environmentReaction": "Smoke clouds compress slightly inward before surging outward.",
+        "cameraMove": "Subtle dynamic push-in towards the creature's face.",
+        "vfxCues": [
+          "lightning intensifies with electric crackle"
+        ]
+      },
+      {
+        "beatIndex": 2,
+        "phase": "climax",
+        "tStart": 0.35,
+        "tEnd": 0.72,
+        "subjectAction": "Creature roars fiercely, tongue whipping downward as claws flex outward.",
+        "environmentReaction": "Halftone smoke billows aggressively and lightning forks violently across the yellow sky.",
+        "cameraMove": "Slight camera shake for impact.",
+        "vfxCues": [
+          "flash of white light",
+          "vibrant pink and teal smoke expansion"
+        ]
+      },
+      {
+        "beatIndex": 3,
+        "phase": "recovery",
+        "tStart": 0.72,
+        "tEnd": 1.0,
+        "subjectAction": "Creature settles back into the exact frame-0 opening pose, tongue and expression freezing in place.",
+        "environmentReaction": "Smoke layers settle back into their original stylized forms.",
+        "cameraMove": "Camera returns smoothly to opening framing.",
+        "vfxCues": [
+          "lightning fades to static illustration lines",
+          "return"
+        ]
+      }
+    ]
+  },
+  "motionMode": "progressive",
+  "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A massive, stylized dark spectral creature with glowing yellow eyes, sharp fangs, and a protruding pink tongue, emerging amidst vibrant pop-art smoke and lightning; The creature has just burst upward through the ground in an explosion of multicolored smoke, lightning, and kinetic energy, mouth agape and tongue whipping forward). Predicted physical motion: The creature roars forward, unleashing a surge of voltage that ripples through the smoke before the entire scene pulses and resets smoothly to the frame-0 burst state. Beat 1 (anticipation): Creature lunges slightly forward, muscles tensing as jaws open wider, Smoke clouds compress slightly inward before surging outward, Subtle dynamic push-in towards the creature's face. Beat 2 (climax): Creature roars fiercely, tongue whipping downward as claws flex outward, Halftone smoke billows aggressively and lightning forks violently across the yellow sky, Slight camera shake for impact. Beat 3 (recovery): Creature settles back into the exact frame-0 opening pose, tongue and expression freezing in place, Smoke layers settle back into their original stylized forms, Camera returns smoothly to opening framing. Secondary physics: Halftone smoke puffs swelling and dissipating, Lightning bolts flickering intensely, Pink tongue flexing and rippling. Seamless loop closure: Smoke and lightning surge to a secondary peak at 70% before compressing back into the exact frame-0 explosive posture, color grading, and framing. Strict fidelity: preserve exact character face, identity, digital pop-art comic illustration (bold inked outlines, vibrant flat and gradient color fills, comic halftone dot patterns) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering.",
+  "stagesValid": true
+}

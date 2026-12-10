@@ -1,0 +1,1790 @@
+{
+  "ok": true,
+  "pipelineVersion": "7-stage-v1",
+  "model": "gemini-3.5-flash-lite",
+  "mood": "crimson_action",
+  "hotspots": [
+    {
+      "x": 0.55,
+      "y": 0.35,
+      "r": 0.2,
+      "role": "spine"
+    },
+    {
+      "x": 0.45,
+      "y": 0.22,
+      "r": 0.08,
+      "role": "eyes"
+    },
+    {
+      "x": 0.5,
+      "y": 0.9,
+      "r": 0.15,
+      "role": "horizon"
+    }
+  ],
+  "isPixelArt": true,
+  "motionBudget": "moderate",
+  "negativePrompt": "blurry textures, 3d render, low pixel grid consistency, off-palette blue lasers, day lighting, modern CGI look",
+  "palette": {
+    "primary": "#E83A14",
+    "secondary": "#1A1C28"
+  },
+  "hyperframes": {
+    "composition": "16:9",
+    "durationSeconds": 5.0,
+    "fps": 60,
+    "isPixelArt": true,
+    "vfxEffects": {
+      "snow": false,
+      "stars": false,
+      "embers": true,
+      "water": true,
+      "sunbeams": false,
+      "lightning": false,
+      "smoke": true,
+      "wind": true,
+      "bokeh": false
+    },
+    "layers": [
+      {
+        "id": "background",
+        "role": "world_backdrop",
+        "parallaxDepth": 0.45,
+        "source": "bg"
+      },
+      {
+        "id": "midground_atmosphere",
+        "role": "depth_atmosphere",
+        "parallaxDepth": 0.75,
+        "elements": [
+          "billowing clouds",
+          "embers",
+          "neon signs",
+          "wet street reflections",
+          "power lines swaying"
+        ]
+      },
+      {
+        "id": "foreground_subject",
+        "role": "hero_subject",
+        "parallaxDepth": 1.15,
+        "bbox": {
+          "x": 0.4,
+          "y": 0.15,
+          "w": 0.5,
+          "h": 0.6
+        },
+        "anchor": {
+          "x": 0.65,
+          "y": 0.45
+        },
+        "animatedParts": [
+          "lower jaw",
+          "dorsal plates glowing sequence",
+          "tail tip",
+          "chest/throat breathing expansion"
+        ]
+      },
+      {
+        "id": "foreground_vfx",
+        "role": "particles_and_energy",
+        "parallaxDepth": 1.35,
+        "hotspots": [
+          {
+            "x": 0.55,
+            "y": 0.35,
+            "r": 0.2,
+            "role": "spine"
+          },
+          {
+            "x": 0.45,
+            "y": 0.22,
+            "r": 0.08,
+            "role": "eyes"
+          },
+          {
+            "x": 0.5,
+            "y": 0.9,
+            "r": 0.15,
+            "role": "horizon"
+          }
+        ],
+        "activeEffects": [
+          "embers",
+          "water",
+          "smoke",
+          "wind"
+        ]
+      },
+      {
+        "id": "lighting_grade",
+        "role": "color_and_bloom",
+        "parallaxDepth": 1.0,
+        "palette": {
+          "primary": "#E83A14",
+          "secondary": "#1A1C28"
+        }
+      }
+    ],
+    "parallax": {
+      "bgScaleMax": 1.035,
+      "fgScaleMax": 1.025,
+      "subjectBbox": {
+        "x": 0.4,
+        "y": 0.15,
+        "w": 0.5,
+        "h": 0.6
+      },
+      "subjectAnchor": {
+        "x": 0.65,
+        "y": 0.45
+      }
+    },
+    "loopBoundary": {
+      "strategy": "cyclic_return",
+      "resetWindowNorm": 0.1,
+      "seamless": true
+    },
+    "hyperframesPlan": {
+      "depthLayers": [
+        {
+          "id": "sky_backdrop",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": -0.8,
+          "motionType": "drift"
+        },
+        {
+          "id": "midground",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.25,
+            "w": 1.0,
+            "h": 0.75
+          },
+          "zDepth": -0.25,
+          "motionType": "pulse"
+        },
+        {
+          "id": "hero_subject",
+          "bbox": {
+            "x": 0.4,
+            "y": 0.15,
+            "w": 0.5,
+            "h": 0.6
+          },
+          "zDepth": 0.4,
+          "motionType": "sway"
+        },
+        {
+          "id": "foreground_frame",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": 0.85,
+          "motionType": "drift"
+        }
+      ],
+      "focalMotionZones": [
+        {
+          "id": "zone_1",
+          "label": "lower jaw",
+          "bbox": {
+            "x": 0.35,
+            "y": 0.15,
+            "w": 0.4,
+            "h": 0.4
+          },
+          "motion": "beam_charge",
+          "intensity": 0.85,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_2",
+          "label": "dorsal plates glowing sequence",
+          "bbox": {
+            "x": 0.37,
+            "y": 0.14,
+            "w": 0.16,
+            "h": 0.16
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_3",
+          "label": "tail tip",
+          "bbox": {
+            "x": 0.35,
+            "y": 0.75,
+            "w": 0.3,
+            "h": 0.3
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_4",
+          "label": "chest/throat breathing expansion",
+          "bbox": {
+            "x": 0.4,
+            "y": 0.15,
+            "w": 0.5,
+            "h": 0.6
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        }
+      ],
+      "cameraTrajectory": {
+        "type": "pendulum_drift",
+        "zoomRange": [
+          1.0,
+          1.035
+        ],
+        "panX": 0.003,
+        "panY": 0.002,
+        "tiltDeg": 0.4
+      },
+      "lightingCues": {
+        "keyLightOrigin": {
+          "x": 0.55,
+          "y": 0.35
+        },
+        "rimColor": "#1A1C28",
+        "sweepType": "flicker",
+        "intensity": 0.85
+      },
+      "registryPresets": [
+        "light-sweep-pass",
+        "lens-flare"
+      ]
+    }
+  },
+  "hyperframesPlan": {
+    "depthLayers": [
+      {
+        "id": "sky_backdrop",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.0,
+          "w": 1.0,
+          "h": 1.0
+        },
+        "zDepth": -0.8,
+        "motionType": "drift"
+      },
+      {
+        "id": "midground",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.25,
+          "w": 1.0,
+          "h": 0.75
+        },
+        "zDepth": -0.25,
+        "motionType": "pulse"
+      },
+      {
+        "id": "hero_subject",
+        "bbox": {
+          "x": 0.4,
+          "y": 0.15,
+          "w": 0.5,
+          "h": 0.6
+        },
+        "zDepth": 0.4,
+        "motionType": "sway"
+      },
+      {
+        "id": "foreground_frame",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.0,
+          "w": 1.0,
+          "h": 1.0
+        },
+        "zDepth": 0.85,
+        "motionType": "drift"
+      }
+    ],
+    "focalMotionZones": [
+      {
+        "id": "zone_1",
+        "label": "lower jaw",
+        "bbox": {
+          "x": 0.35,
+          "y": 0.15,
+          "w": 0.4,
+          "h": 0.4
+        },
+        "motion": "beam_charge",
+        "intensity": 0.85,
+        "directionDeg": 0
+      },
+      {
+        "id": "zone_2",
+        "label": "dorsal plates glowing sequence",
+        "bbox": {
+          "x": 0.37,
+          "y": 0.14,
+          "w": 0.16,
+          "h": 0.16
+        },
+        "motion": "glow_pulse",
+        "intensity": 0.65,
+        "directionDeg": 0
+      },
+      {
+        "id": "zone_3",
+        "label": "tail tip",
+        "bbox": {
+          "x": 0.35,
+          "y": 0.75,
+          "w": 0.3,
+          "h": 0.3
+        },
+        "motion": "glow_pulse",
+        "intensity": 0.65,
+        "directionDeg": 0
+      },
+      {
+        "id": "zone_4",
+        "label": "chest/throat breathing expansion",
+        "bbox": {
+          "x": 0.4,
+          "y": 0.15,
+          "w": 0.5,
+          "h": 0.6
+        },
+        "motion": "glow_pulse",
+        "intensity": 0.65,
+        "directionDeg": 0
+      }
+    ],
+    "cameraTrajectory": {
+      "type": "pendulum_drift",
+      "zoomRange": [
+        1.0,
+        1.035
+      ],
+      "panX": 0.003,
+      "panY": 0.002,
+      "tiltDeg": 0.4
+    },
+    "lightingCues": {
+      "keyLightOrigin": {
+        "x": 0.55,
+        "y": 0.35
+      },
+      "rimColor": "#1A1C28",
+      "sweepType": "flicker",
+      "intensity": 0.85
+    },
+    "registryPresets": [
+      "light-sweep-pass",
+      "lens-flare"
+    ]
+  },
+  "stages": {
+    "stage1_subjectAnalysis": {
+      "subjects": [
+        {
+          "identity": "Kaiju",
+          "role": "antagonist",
+          "appearance": "Massive reptilian monster in dark blue and black pixel shading, with jagged white-tipped dorsal plates running from head to tail, powerful limbs, and glowing jaw structure.",
+          "anatomyAndAttire": "Massive reptilian monster in dark blue and black pixel shading, with jagged white-tipped dorsal plates running from head to tail, powerful limbs, and glowing jaw structure.",
+          "pose": "Standing tall in profile facing left, mouth slightly open, arms raised defensively or preparing to strike.",
+          "expression": "Fierce, menacing, ancient.",
+          "movableParts": [
+            "lower jaw",
+            "dorsal plates glowing sequence",
+            "tail tip",
+            "chest/throat breathing expansion"
+          ],
+          "props": [],
+          "bbox": {
+            "x": 0.4,
+            "y": 0.15,
+            "w": 0.5,
+            "h": 0.6
+          },
+          "anchor": {
+            "x": 0.65,
+            "y": 0.45
+          }
+        },
+        {
+          "identity": "Pedestrian",
+          "role": "scale-anchor",
+          "appearance": "Lone dark silhouette standing on the wet asphalt in the lower center foreground.",
+          "anatomyAndAttire": "Lone dark silhouette standing on the wet asphalt in the lower center foreground.",
+          "pose": "Standing motionless facing slightly towards the monster.",
+          "expression": "Neutral silhouette.",
+          "movableParts": [
+            "subtle breathing sway"
+          ],
+          "props": [],
+          "bbox": {
+            "x": 0.53,
+            "y": 0.85,
+            "w": 0.5,
+            "h": 0.6
+          },
+          "anchor": {
+            "x": 0.78,
+            "y": 1.0
+          }
+        }
+      ],
+      "primarySubjectSummary": "A colossal pixel-art kaiju looms over a glowing crimson cityscape, its jagged dorsal spines silhouetted against a burning sky."
+    },
+    "stage2_contextAnalysis": {
+      "location": "Post-apocalyptic Japanese urban street during a catastrophic crimson sunset.",
+      "timeOfDay": "dusk",
+      "weather": "smoke",
+      "lighting": "Intense fiery orange-red backlighting from the exploding/burning clouds, casting warm rim lights on city rooftops and cars.",
+      "atmosphere": "Heavy, sulfurous, thick with airborne ash and ember particles.",
+      "depthLayers": [
+        "Foreground: wet street with car reflections and silhouette pedestrian",
+        "Midground: traditional Japanese multi-story commercial buildings, utility poles, power lines, and idling vehicles",
+        "Background: colossal kaiju titan, towering skyscrapers, and billowing crimson/orange apocalyptic cloud formations"
+      ],
+      "genre": "kaiju sci-fi pixel action",
+      "artStyle": {
+        "medium": "pixel art",
+        "renderingTechnique": "detailed 16-bit to 32-bit pixel dithering with rich gradients",
+        "isPixelArt": true,
+        "palette": {
+          "primary": "#E83A14",
+          "secondary": "#1A1C28"
+        }
+      },
+      "environmentalElements": [
+        "billowing clouds",
+        "embers",
+        "neon signs",
+        "wet street reflections",
+        "power lines swaying"
+      ]
+    },
+    "stage3_currentActionAnalysis": {
+      "frame0Situation": "The kaiju stands poised against an infernal sky while city traffic idles below under a tense, charged atmosphere.",
+      "momentum": "Subtle vertical breathing momentum in the monster's chest and horizontal drifting of smoke and clouds across the sunset sky.",
+      "tension": "Energy is building within the kaiju's core, hinting at an imminent atomic blast or earth-shattering roar.",
+      "activeForces": [
+        "atmospheric updraft wind",
+        "gravity",
+        "internal bio-atomic energy charge"
+      ],
+      "frozenMotionCues": [
+        "rippling reflections on the wet asphalt",
+        "jagged pixel cloud edges floating horizontally"
+      ],
+      "energyState": "building",
+      "cameraFraming": "Wide cinematic low-angle landscape shot emphasizing vertical scale and overwhelming threat."
+    },
+    "stage4_actionPrediction": {
+      "logicalNextActions": [
+        "Kaiju's dorsal plates light up sequentially from tail to head",
+        "Atmospheric clouds swirl faster as thermal heat rises",
+        "A low-frequency pulse ripples through the street reflections before resetting smoothly"
+      ],
+      "physicalCauseAndEffect": [
+        "energy charge in dorsal plates -> intense amber glow reflecting off building windows and wet pavement"
+      ],
+      "predictedTrajectory": "The monster inhales sharply, its spine plates cascade with pulsating crimson light, and the apocalyptic clouds churn violently before cycling back to the opening frame.",
+      "secondaryMotion": [
+        "power lines swaying slightly in the thermal updraft",
+        "headlights of cars casting faint shimmering glow on wet road",
+        "smoke plumes drifting rightward across the sky"
+      ],
+      "avoidedIrreversibleEvents": [
+        "Do not fire a full beam that clears the background",
+        "Do not cause buildings to collapse permanently",
+        "Do not move the camera away from the framing"
+      ]
+    },
+    "stage5_loopScriptInference": {
+      "narrativeSummary": "The kaiju's dorsal plates pulse with latent atomic energy under a roiling crimson sky while city reflections shimmer on the wet street below.",
+      "durationSeconds": 5.0,
+      "motionMode": "progressive",
+      "loopStrategy": "cyclic_return",
+      "loopClosurePlan": "Dorsal plate glow fades back to dark base state, cloud motion wraps seamlessly around, and camera scales back to exact frame 0 coordinates.",
+      "beats": [
+        {
+          "beatIndex": 1,
+          "phase": "anticipation",
+          "tStart": 0.0,
+          "tEnd": 0.35,
+          "ease": "sine.inOut",
+          "energy": 0.3,
+          "zoomDelta": 0.015,
+          "subjectAction": "Kaiju inhales slightly, chest expanding, while lower jaw adjusts downward.",
+          "environmentReaction": "Sky clouds accelerate drift rightward; embers drift upward.",
+          "cameraMove": "Gentle push-in towards the monster's core.",
+          "vfxCues": [
+            "dorsal spine initial ignition"
+          ],
+          "camera": {
+            "zoom": 1.015,
+            "panX": 0.002,
+            "panY": -0.001,
+            "shake": 0.02
+          },
+          "fgMotion": {
+            "scale": 1.01,
+            "shiftX": 0.003,
+            "shiftY": -0.002,
+            "swayDeg": 0.3
+          },
+          "vfx": {
+            "charge": 0.4,
+            "climax": 0.1,
+            "bloom": 0.3,
+            "beamLen": 0.1,
+            "ringExpand": 0.1
+          }
+        },
+        {
+          "beatIndex": 2,
+          "phase": "climax",
+          "tStart": 0.35,
+          "tEnd": 0.72,
+          "ease": "power2.out",
+          "energy": 0.9,
+          "zoomDelta": 0.035,
+          "subjectAction": "Dorsal plates flare brightly with cascading crimson-orange energy pulse from tail to head.",
+          "environmentReaction": "Reflections on wet street pulse with matching amber light; power lines vibrate.",
+          "cameraMove": "Subtle downward stabilization shake.",
+          "vfxCues": [
+            "full spine ignition flare",
+            "ember density spike"
+          ],
+          "camera": {
+            "zoom": 1.035,
+            "panX": -0.003,
+            "panY": 0.002,
+            "shake": 0.12
+          },
+          "fgMotion": {
+            "scale": 1.025,
+            "shiftX": -0.004,
+            "shiftY": -0.004,
+            "swayDeg": 0.8
+          },
+          "vfx": {
+            "charge": 0.95,
+            "climax": 0.9,
+            "bloom": 0.75,
+            "beamLen": 0.4,
+            "ringExpand": 0.4
+          }
+        },
+        {
+          "beatIndex": 3,
+          "phase": "recovery",
+          "tStart": 0.72,
+          "tEnd": 1.0,
+          "ease": "power2.inOut",
+          "energy": 0.1,
+          "zoomDelta": 0.0,
+          "subjectAction": "Energy fades down the dorsal plates, returning the monster to its exact opening dormant pose.",
+          "environmentReaction": "Sky and road reflections settle back to baseline crimson ambiance.",
+          "cameraMove": "Smoothly returns to exact frame-0 framing.",
+          "vfxCues": [
+            "spine glow dissipation",
+            "return"
+          ],
+          "camera": {
+            "zoom": 1.0,
+            "panX": 0.0,
+            "panY": 0.0,
+            "shake": 0.0
+          },
+          "fgMotion": {
+            "scale": 1.0,
+            "shiftX": 0.0,
+            "shiftY": 0.0,
+            "swayDeg": 0.0
+          },
+          "vfx": {
+            "charge": 0.05,
+            "climax": 0.0,
+            "bloom": 0.2,
+            "beamLen": 0.0,
+            "ringExpand": 0.0
+          }
+        }
+      ],
+      "hyperframes": {
+        "composition": "16:9",
+        "durationSeconds": 5.0,
+        "fps": 60,
+        "isPixelArt": true,
+        "vfxEffects": {
+          "snow": false,
+          "stars": false,
+          "embers": true,
+          "water": true,
+          "sunbeams": false,
+          "lightning": false,
+          "smoke": true,
+          "wind": true,
+          "bokeh": false
+        },
+        "layers": [
+          {
+            "id": "background",
+            "role": "world_backdrop",
+            "parallaxDepth": 0.45,
+            "source": "bg"
+          },
+          {
+            "id": "midground_atmosphere",
+            "role": "depth_atmosphere",
+            "parallaxDepth": 0.75,
+            "elements": [
+              "billowing clouds",
+              "embers",
+              "neon signs",
+              "wet street reflections",
+              "power lines swaying"
+            ]
+          },
+          {
+            "id": "foreground_subject",
+            "role": "hero_subject",
+            "parallaxDepth": 1.15,
+            "bbox": {
+              "x": 0.4,
+              "y": 0.15,
+              "w": 0.5,
+              "h": 0.6
+            },
+            "anchor": {
+              "x": 0.65,
+              "y": 0.45
+            },
+            "animatedParts": [
+              "lower jaw",
+              "dorsal plates glowing sequence",
+              "tail tip",
+              "chest/throat breathing expansion"
+            ]
+          },
+          {
+            "id": "foreground_vfx",
+            "role": "particles_and_energy",
+            "parallaxDepth": 1.35,
+            "hotspots": [
+              {
+                "x": 0.55,
+                "y": 0.35,
+                "r": 0.2,
+                "role": "spine"
+              },
+              {
+                "x": 0.45,
+                "y": 0.22,
+                "r": 0.08,
+                "role": "eyes"
+              },
+              {
+                "x": 0.5,
+                "y": 0.9,
+                "r": 0.15,
+                "role": "horizon"
+              }
+            ],
+            "activeEffects": [
+              "embers",
+              "water",
+              "smoke",
+              "wind"
+            ]
+          },
+          {
+            "id": "lighting_grade",
+            "role": "color_and_bloom",
+            "parallaxDepth": 1.0,
+            "palette": {
+              "primary": "#E83A14",
+              "secondary": "#1A1C28"
+            }
+          }
+        ],
+        "parallax": {
+          "bgScaleMax": 1.035,
+          "fgScaleMax": 1.025,
+          "subjectBbox": {
+            "x": 0.4,
+            "y": 0.15,
+            "w": 0.5,
+            "h": 0.6
+          },
+          "subjectAnchor": {
+            "x": 0.65,
+            "y": 0.45
+          }
+        },
+        "loopBoundary": {
+          "strategy": "cyclic_return",
+          "resetWindowNorm": 0.1,
+          "seamless": true
+        },
+        "hyperframesPlan": {
+          "depthLayers": [
+            {
+              "id": "sky_backdrop",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 1.0,
+                "h": 1.0
+              },
+              "zDepth": -0.8,
+              "motionType": "drift"
+            },
+            {
+              "id": "midground",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.25,
+                "w": 1.0,
+                "h": 0.75
+              },
+              "zDepth": -0.25,
+              "motionType": "pulse"
+            },
+            {
+              "id": "hero_subject",
+              "bbox": {
+                "x": 0.4,
+                "y": 0.15,
+                "w": 0.5,
+                "h": 0.6
+              },
+              "zDepth": 0.4,
+              "motionType": "sway"
+            },
+            {
+              "id": "foreground_frame",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 1.0,
+                "h": 1.0
+              },
+              "zDepth": 0.85,
+              "motionType": "drift"
+            }
+          ],
+          "focalMotionZones": [
+            {
+              "id": "zone_1",
+              "label": "lower jaw",
+              "bbox": {
+                "x": 0.35,
+                "y": 0.15,
+                "w": 0.4,
+                "h": 0.4
+              },
+              "motion": "beam_charge",
+              "intensity": 0.85,
+              "directionDeg": 0
+            },
+            {
+              "id": "zone_2",
+              "label": "dorsal plates glowing sequence",
+              "bbox": {
+                "x": 0.37,
+                "y": 0.14,
+                "w": 0.16,
+                "h": 0.16
+              },
+              "motion": "glow_pulse",
+              "intensity": 0.65,
+              "directionDeg": 0
+            },
+            {
+              "id": "zone_3",
+              "label": "tail tip",
+              "bbox": {
+                "x": 0.35,
+                "y": 0.75,
+                "w": 0.3,
+                "h": 0.3
+              },
+              "motion": "glow_pulse",
+              "intensity": 0.65,
+              "directionDeg": 0
+            },
+            {
+              "id": "zone_4",
+              "label": "chest/throat breathing expansion",
+              "bbox": {
+                "x": 0.4,
+                "y": 0.15,
+                "w": 0.5,
+                "h": 0.6
+              },
+              "motion": "glow_pulse",
+              "intensity": 0.65,
+              "directionDeg": 0
+            }
+          ],
+          "cameraTrajectory": {
+            "type": "pendulum_drift",
+            "zoomRange": [
+              1.0,
+              1.035
+            ],
+            "panX": 0.003,
+            "panY": 0.002,
+            "tiltDeg": 0.4
+          },
+          "lightingCues": {
+            "keyLightOrigin": {
+              "x": 0.55,
+              "y": 0.35
+            },
+            "rimColor": "#1A1C28",
+            "sweepType": "flicker",
+            "intensity": 0.85
+          },
+          "registryPresets": [
+            "light-sweep-pass",
+            "lens-flare"
+          ]
+        }
+      },
+      "hyperframesPlan": {
+        "depthLayers": [
+          {
+            "id": "sky_backdrop",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": -0.8,
+            "motionType": "drift"
+          },
+          {
+            "id": "midground",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.25,
+              "w": 1.0,
+              "h": 0.75
+            },
+            "zDepth": -0.25,
+            "motionType": "pulse"
+          },
+          {
+            "id": "hero_subject",
+            "bbox": {
+              "x": 0.4,
+              "y": 0.15,
+              "w": 0.5,
+              "h": 0.6
+            },
+            "zDepth": 0.4,
+            "motionType": "sway"
+          },
+          {
+            "id": "foreground_frame",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": 0.85,
+            "motionType": "drift"
+          }
+        ],
+        "focalMotionZones": [
+          {
+            "id": "zone_1",
+            "label": "lower jaw",
+            "bbox": {
+              "x": 0.35,
+              "y": 0.15,
+              "w": 0.4,
+              "h": 0.4
+            },
+            "motion": "beam_charge",
+            "intensity": 0.85,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_2",
+            "label": "dorsal plates glowing sequence",
+            "bbox": {
+              "x": 0.37,
+              "y": 0.14,
+              "w": 0.16,
+              "h": 0.16
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_3",
+            "label": "tail tip",
+            "bbox": {
+              "x": 0.35,
+              "y": 0.75,
+              "w": 0.3,
+              "h": 0.3
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_4",
+            "label": "chest/throat breathing expansion",
+            "bbox": {
+              "x": 0.4,
+              "y": 0.15,
+              "w": 0.5,
+              "h": 0.6
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          }
+        ],
+        "cameraTrajectory": {
+          "type": "pendulum_drift",
+          "zoomRange": [
+            1.0,
+            1.035
+          ],
+          "panX": 0.003,
+          "panY": 0.002,
+          "tiltDeg": 0.4
+        },
+        "lightingCues": {
+          "keyLightOrigin": {
+            "x": 0.55,
+            "y": 0.35
+          },
+          "rimColor": "#1A1C28",
+          "sweepType": "flicker",
+          "intensity": 0.85
+        },
+        "registryPresets": [
+          "light-sweep-pass",
+          "lens-flare"
+        ]
+      },
+      "negativePrompt": "blurry textures, 3d render, low pixel grid consistency, off-palette blue lasers, day lighting, modern CGI look",
+      "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A colossal pixel-art kaiju looms over a glowing crimson cityscape, its jagged dorsal spines silhouetted against a burning sky; The kaiju stands poised against an infernal sky while city traffic idles below under a tense, charged atmosphere). Predicted physical motion: The monster inhales sharply, its spine plates cascade with pulsating crimson light, and the apocalyptic clouds churn violently before cycling back to the opening frame. Beat 1 (anticipation): Kaiju inhales slightly, chest expanding, while lower jaw adjusts downward, Sky clouds accelerate drift rightward; embers drift upward, Gentle push-in towards the monster's core. Beat 2 (climax): Dorsal plates flare brightly with cascading crimson-orange energy pulse from tail to head, Reflections on wet street pulse with matching amber light; power lines vibrate, Subtle downward stabilization shake. Beat 3 (recovery): Energy fades down the dorsal plates, returning the monster to its exact opening dormant pose, Sky and road reflections settle back to baseline crimson ambiance, Smoothly returns to exact frame-0 framing. Secondary physics: power lines swaying slightly in the thermal updraft, headlights of cars casting faint shimmering glow on wet road, smoke plumes drifting rightward across the sky. Seamless loop closure: Dorsal plate glow fades back to dark base state, cloud motion wraps seamlessly around, and camera scales back to exact frame 0 coordinates. Strict fidelity: preserve razor-sharp pixel art grid, exact sprite proportions, character identity, and color palette without blurring, smoothing, or morphing."
+    }
+  },
+  "subjectAnalysis": {
+    "subjects": [
+      {
+        "identity": "Kaiju",
+        "role": "antagonist",
+        "appearance": "Massive reptilian monster in dark blue and black pixel shading, with jagged white-tipped dorsal plates running from head to tail, powerful limbs, and glowing jaw structure.",
+        "anatomyAndAttire": "Massive reptilian monster in dark blue and black pixel shading, with jagged white-tipped dorsal plates running from head to tail, powerful limbs, and glowing jaw structure.",
+        "pose": "Standing tall in profile facing left, mouth slightly open, arms raised defensively or preparing to strike.",
+        "expression": "Fierce, menacing, ancient.",
+        "movableParts": [
+          "lower jaw",
+          "dorsal plates glowing sequence",
+          "tail tip",
+          "chest/throat breathing expansion"
+        ],
+        "props": [],
+        "bbox": {
+          "x": 0.4,
+          "y": 0.15,
+          "w": 0.5,
+          "h": 0.6
+        },
+        "anchor": {
+          "x": 0.65,
+          "y": 0.45
+        }
+      },
+      {
+        "identity": "Pedestrian",
+        "role": "scale-anchor",
+        "appearance": "Lone dark silhouette standing on the wet asphalt in the lower center foreground.",
+        "anatomyAndAttire": "Lone dark silhouette standing on the wet asphalt in the lower center foreground.",
+        "pose": "Standing motionless facing slightly towards the monster.",
+        "expression": "Neutral silhouette.",
+        "movableParts": [
+          "subtle breathing sway"
+        ],
+        "props": [],
+        "bbox": {
+          "x": 0.53,
+          "y": 0.85,
+          "w": 0.5,
+          "h": 0.6
+        },
+        "anchor": {
+          "x": 0.78,
+          "y": 1.0
+        }
+      }
+    ],
+    "primarySubjectSummary": "A colossal pixel-art kaiju looms over a glowing crimson cityscape, its jagged dorsal spines silhouetted against a burning sky."
+  },
+  "contextAnalysis": {
+    "location": "Post-apocalyptic Japanese urban street during a catastrophic crimson sunset.",
+    "timeOfDay": "dusk",
+    "weather": "smoke",
+    "lighting": "Intense fiery orange-red backlighting from the exploding/burning clouds, casting warm rim lights on city rooftops and cars.",
+    "atmosphere": "Heavy, sulfurous, thick with airborne ash and ember particles.",
+    "depthLayers": [
+      "Foreground: wet street with car reflections and silhouette pedestrian",
+      "Midground: traditional Japanese multi-story commercial buildings, utility poles, power lines, and idling vehicles",
+      "Background: colossal kaiju titan, towering skyscrapers, and billowing crimson/orange apocalyptic cloud formations"
+    ],
+    "genre": "kaiju sci-fi pixel action",
+    "artStyle": {
+      "medium": "pixel art",
+      "renderingTechnique": "detailed 16-bit to 32-bit pixel dithering with rich gradients",
+      "isPixelArt": true,
+      "palette": {
+        "primary": "#E83A14",
+        "secondary": "#1A1C28"
+      }
+    },
+    "environmentalElements": [
+      "billowing clouds",
+      "embers",
+      "neon signs",
+      "wet street reflections",
+      "power lines swaying"
+    ]
+  },
+  "actionAnalysis": {
+    "frame0Situation": "The kaiju stands poised against an infernal sky while city traffic idles below under a tense, charged atmosphere.",
+    "momentum": "Subtle vertical breathing momentum in the monster's chest and horizontal drifting of smoke and clouds across the sunset sky.",
+    "tension": "Energy is building within the kaiju's core, hinting at an imminent atomic blast or earth-shattering roar.",
+    "activeForces": [
+      "atmospheric updraft wind",
+      "gravity",
+      "internal bio-atomic energy charge"
+    ],
+    "frozenMotionCues": [
+      "rippling reflections on the wet asphalt",
+      "jagged pixel cloud edges floating horizontally"
+    ],
+    "energyState": "building",
+    "cameraFraming": "Wide cinematic low-angle landscape shot emphasizing vertical scale and overwhelming threat."
+  },
+  "actionPrediction": {
+    "logicalNextActions": [
+      "Kaiju's dorsal plates light up sequentially from tail to head",
+      "Atmospheric clouds swirl faster as thermal heat rises",
+      "A low-frequency pulse ripples through the street reflections before resetting smoothly"
+    ],
+    "physicalCauseAndEffect": [
+      "energy charge in dorsal plates -> intense amber glow reflecting off building windows and wet pavement"
+    ],
+    "predictedTrajectory": "The monster inhales sharply, its spine plates cascade with pulsating crimson light, and the apocalyptic clouds churn violently before cycling back to the opening frame.",
+    "secondaryMotion": [
+      "power lines swaying slightly in the thermal updraft",
+      "headlights of cars casting faint shimmering glow on wet road",
+      "smoke plumes drifting rightward across the sky"
+    ],
+    "avoidedIrreversibleEvents": [
+      "Do not fire a full beam that clears the background",
+      "Do not cause buildings to collapse permanently",
+      "Do not move the camera away from the framing"
+    ]
+  },
+  "loopScript": {
+    "narrativeSummary": "The kaiju's dorsal plates pulse with latent atomic energy under a roiling crimson sky while city reflections shimmer on the wet street below.",
+    "durationSeconds": 5.0,
+    "motionMode": "progressive",
+    "loopStrategy": "cyclic_return",
+    "loopClosurePlan": "Dorsal plate glow fades back to dark base state, cloud motion wraps seamlessly around, and camera scales back to exact frame 0 coordinates.",
+    "beats": [
+      {
+        "beatIndex": 1,
+        "phase": "anticipation",
+        "tStart": 0.0,
+        "tEnd": 0.35,
+        "ease": "sine.inOut",
+        "energy": 0.3,
+        "zoomDelta": 0.015,
+        "subjectAction": "Kaiju inhales slightly, chest expanding, while lower jaw adjusts downward.",
+        "environmentReaction": "Sky clouds accelerate drift rightward; embers drift upward.",
+        "cameraMove": "Gentle push-in towards the monster's core.",
+        "vfxCues": [
+          "dorsal spine initial ignition"
+        ],
+        "camera": {
+          "zoom": 1.015,
+          "panX": 0.002,
+          "panY": -0.001,
+          "shake": 0.02
+        },
+        "fgMotion": {
+          "scale": 1.01,
+          "shiftX": 0.003,
+          "shiftY": -0.002,
+          "swayDeg": 0.3
+        },
+        "vfx": {
+          "charge": 0.4,
+          "climax": 0.1,
+          "bloom": 0.3,
+          "beamLen": 0.1,
+          "ringExpand": 0.1
+        }
+      },
+      {
+        "beatIndex": 2,
+        "phase": "climax",
+        "tStart": 0.35,
+        "tEnd": 0.72,
+        "ease": "power2.out",
+        "energy": 0.9,
+        "zoomDelta": 0.035,
+        "subjectAction": "Dorsal plates flare brightly with cascading crimson-orange energy pulse from tail to head.",
+        "environmentReaction": "Reflections on wet street pulse with matching amber light; power lines vibrate.",
+        "cameraMove": "Subtle downward stabilization shake.",
+        "vfxCues": [
+          "full spine ignition flare",
+          "ember density spike"
+        ],
+        "camera": {
+          "zoom": 1.035,
+          "panX": -0.003,
+          "panY": 0.002,
+          "shake": 0.12
+        },
+        "fgMotion": {
+          "scale": 1.025,
+          "shiftX": -0.004,
+          "shiftY": -0.004,
+          "swayDeg": 0.8
+        },
+        "vfx": {
+          "charge": 0.95,
+          "climax": 0.9,
+          "bloom": 0.75,
+          "beamLen": 0.4,
+          "ringExpand": 0.4
+        }
+      },
+      {
+        "beatIndex": 3,
+        "phase": "recovery",
+        "tStart": 0.72,
+        "tEnd": 1.0,
+        "ease": "power2.inOut",
+        "energy": 0.1,
+        "zoomDelta": 0.0,
+        "subjectAction": "Energy fades down the dorsal plates, returning the monster to its exact opening dormant pose.",
+        "environmentReaction": "Sky and road reflections settle back to baseline crimson ambiance.",
+        "cameraMove": "Smoothly returns to exact frame-0 framing.",
+        "vfxCues": [
+          "spine glow dissipation",
+          "return"
+        ],
+        "camera": {
+          "zoom": 1.0,
+          "panX": 0.0,
+          "panY": 0.0,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.0,
+          "shiftX": 0.0,
+          "shiftY": 0.0,
+          "swayDeg": 0.0
+        },
+        "vfx": {
+          "charge": 0.05,
+          "climax": 0.0,
+          "bloom": 0.2,
+          "beamLen": 0.0,
+          "ringExpand": 0.0
+        }
+      }
+    ],
+    "hyperframes": {
+      "composition": "16:9",
+      "durationSeconds": 5.0,
+      "fps": 60,
+      "isPixelArt": true,
+      "vfxEffects": {
+        "snow": false,
+        "stars": false,
+        "embers": true,
+        "water": true,
+        "sunbeams": false,
+        "lightning": false,
+        "smoke": true,
+        "wind": true,
+        "bokeh": false
+      },
+      "layers": [
+        {
+          "id": "background",
+          "role": "world_backdrop",
+          "parallaxDepth": 0.45,
+          "source": "bg"
+        },
+        {
+          "id": "midground_atmosphere",
+          "role": "depth_atmosphere",
+          "parallaxDepth": 0.75,
+          "elements": [
+            "billowing clouds",
+            "embers",
+            "neon signs",
+            "wet street reflections",
+            "power lines swaying"
+          ]
+        },
+        {
+          "id": "foreground_subject",
+          "role": "hero_subject",
+          "parallaxDepth": 1.15,
+          "bbox": {
+            "x": 0.4,
+            "y": 0.15,
+            "w": 0.5,
+            "h": 0.6
+          },
+          "anchor": {
+            "x": 0.65,
+            "y": 0.45
+          },
+          "animatedParts": [
+            "lower jaw",
+            "dorsal plates glowing sequence",
+            "tail tip",
+            "chest/throat breathing expansion"
+          ]
+        },
+        {
+          "id": "foreground_vfx",
+          "role": "particles_and_energy",
+          "parallaxDepth": 1.35,
+          "hotspots": [
+            {
+              "x": 0.55,
+              "y": 0.35,
+              "r": 0.2,
+              "role": "spine"
+            },
+            {
+              "x": 0.45,
+              "y": 0.22,
+              "r": 0.08,
+              "role": "eyes"
+            },
+            {
+              "x": 0.5,
+              "y": 0.9,
+              "r": 0.15,
+              "role": "horizon"
+            }
+          ],
+          "activeEffects": [
+            "embers",
+            "water",
+            "smoke",
+            "wind"
+          ]
+        },
+        {
+          "id": "lighting_grade",
+          "role": "color_and_bloom",
+          "parallaxDepth": 1.0,
+          "palette": {
+            "primary": "#E83A14",
+            "secondary": "#1A1C28"
+          }
+        }
+      ],
+      "parallax": {
+        "bgScaleMax": 1.035,
+        "fgScaleMax": 1.025,
+        "subjectBbox": {
+          "x": 0.4,
+          "y": 0.15,
+          "w": 0.5,
+          "h": 0.6
+        },
+        "subjectAnchor": {
+          "x": 0.65,
+          "y": 0.45
+        }
+      },
+      "loopBoundary": {
+        "strategy": "cyclic_return",
+        "resetWindowNorm": 0.1,
+        "seamless": true
+      },
+      "hyperframesPlan": {
+        "depthLayers": [
+          {
+            "id": "sky_backdrop",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": -0.8,
+            "motionType": "drift"
+          },
+          {
+            "id": "midground",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.25,
+              "w": 1.0,
+              "h": 0.75
+            },
+            "zDepth": -0.25,
+            "motionType": "pulse"
+          },
+          {
+            "id": "hero_subject",
+            "bbox": {
+              "x": 0.4,
+              "y": 0.15,
+              "w": 0.5,
+              "h": 0.6
+            },
+            "zDepth": 0.4,
+            "motionType": "sway"
+          },
+          {
+            "id": "foreground_frame",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": 0.85,
+            "motionType": "drift"
+          }
+        ],
+        "focalMotionZones": [
+          {
+            "id": "zone_1",
+            "label": "lower jaw",
+            "bbox": {
+              "x": 0.35,
+              "y": 0.15,
+              "w": 0.4,
+              "h": 0.4
+            },
+            "motion": "beam_charge",
+            "intensity": 0.85,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_2",
+            "label": "dorsal plates glowing sequence",
+            "bbox": {
+              "x": 0.37,
+              "y": 0.14,
+              "w": 0.16,
+              "h": 0.16
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_3",
+            "label": "tail tip",
+            "bbox": {
+              "x": 0.35,
+              "y": 0.75,
+              "w": 0.3,
+              "h": 0.3
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_4",
+            "label": "chest/throat breathing expansion",
+            "bbox": {
+              "x": 0.4,
+              "y": 0.15,
+              "w": 0.5,
+              "h": 0.6
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          }
+        ],
+        "cameraTrajectory": {
+          "type": "pendulum_drift",
+          "zoomRange": [
+            1.0,
+            1.035
+          ],
+          "panX": 0.003,
+          "panY": 0.002,
+          "tiltDeg": 0.4
+        },
+        "lightingCues": {
+          "keyLightOrigin": {
+            "x": 0.55,
+            "y": 0.35
+          },
+          "rimColor": "#1A1C28",
+          "sweepType": "flicker",
+          "intensity": 0.85
+        },
+        "registryPresets": [
+          "light-sweep-pass",
+          "lens-flare"
+        ]
+      }
+    },
+    "hyperframesPlan": {
+      "depthLayers": [
+        {
+          "id": "sky_backdrop",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": -0.8,
+          "motionType": "drift"
+        },
+        {
+          "id": "midground",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.25,
+            "w": 1.0,
+            "h": 0.75
+          },
+          "zDepth": -0.25,
+          "motionType": "pulse"
+        },
+        {
+          "id": "hero_subject",
+          "bbox": {
+            "x": 0.4,
+            "y": 0.15,
+            "w": 0.5,
+            "h": 0.6
+          },
+          "zDepth": 0.4,
+          "motionType": "sway"
+        },
+        {
+          "id": "foreground_frame",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": 0.85,
+          "motionType": "drift"
+        }
+      ],
+      "focalMotionZones": [
+        {
+          "id": "zone_1",
+          "label": "lower jaw",
+          "bbox": {
+            "x": 0.35,
+            "y": 0.15,
+            "w": 0.4,
+            "h": 0.4
+          },
+          "motion": "beam_charge",
+          "intensity": 0.85,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_2",
+          "label": "dorsal plates glowing sequence",
+          "bbox": {
+            "x": 0.37,
+            "y": 0.14,
+            "w": 0.16,
+            "h": 0.16
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_3",
+          "label": "tail tip",
+          "bbox": {
+            "x": 0.35,
+            "y": 0.75,
+            "w": 0.3,
+            "h": 0.3
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_4",
+          "label": "chest/throat breathing expansion",
+          "bbox": {
+            "x": 0.4,
+            "y": 0.15,
+            "w": 0.5,
+            "h": 0.6
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        }
+      ],
+      "cameraTrajectory": {
+        "type": "pendulum_drift",
+        "zoomRange": [
+          1.0,
+          1.035
+        ],
+        "panX": 0.003,
+        "panY": 0.002,
+        "tiltDeg": 0.4
+      },
+      "lightingCues": {
+        "keyLightOrigin": {
+          "x": 0.55,
+          "y": 0.35
+        },
+        "rimColor": "#1A1C28",
+        "sweepType": "flicker",
+        "intensity": 0.85
+      },
+      "registryPresets": [
+        "light-sweep-pass",
+        "lens-flare"
+      ]
+    },
+    "negativePrompt": "blurry textures, 3d render, low pixel grid consistency, off-palette blue lasers, day lighting, modern CGI look",
+    "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A colossal pixel-art kaiju looms over a glowing crimson cityscape, its jagged dorsal spines silhouetted against a burning sky; The kaiju stands poised against an infernal sky while city traffic idles below under a tense, charged atmosphere). Predicted physical motion: The monster inhales sharply, its spine plates cascade with pulsating crimson light, and the apocalyptic clouds churn violently before cycling back to the opening frame. Beat 1 (anticipation): Kaiju inhales slightly, chest expanding, while lower jaw adjusts downward, Sky clouds accelerate drift rightward; embers drift upward, Gentle push-in towards the monster's core. Beat 2 (climax): Dorsal plates flare brightly with cascading crimson-orange energy pulse from tail to head, Reflections on wet street pulse with matching amber light; power lines vibrate, Subtle downward stabilization shake. Beat 3 (recovery): Energy fades down the dorsal plates, returning the monster to its exact opening dormant pose, Sky and road reflections settle back to baseline crimson ambiance, Smoothly returns to exact frame-0 framing. Secondary physics: power lines swaying slightly in the thermal updraft, headlights of cars casting faint shimmering glow on wet road, smoke plumes drifting rightward across the sky. Seamless loop closure: Dorsal plate glow fades back to dark base state, cloud motion wraps seamlessly around, and camera scales back to exact frame 0 coordinates. Strict fidelity: preserve razor-sharp pixel art grid, exact sprite proportions, character identity, and color palette without blurring, smoothing, or morphing."
+  },
+  "characters": [
+    {
+      "identity": "Kaiju",
+      "role": "antagonist",
+      "appearance": "Massive reptilian monster in dark blue and black pixel shading, with jagged white-tipped dorsal plates running from head to tail, powerful limbs, and glowing jaw structure.",
+      "anatomyAndAttire": "Massive reptilian monster in dark blue and black pixel shading, with jagged white-tipped dorsal plates running from head to tail, powerful limbs, and glowing jaw structure.",
+      "pose": "Standing tall in profile facing left, mouth slightly open, arms raised defensively or preparing to strike.",
+      "expression": "Fierce, menacing, ancient.",
+      "movableParts": [
+        "lower jaw",
+        "dorsal plates glowing sequence",
+        "tail tip",
+        "chest/throat breathing expansion"
+      ],
+      "props": [],
+      "bbox": {
+        "x": 0.4,
+        "y": 0.15,
+        "w": 0.5,
+        "h": 0.6
+      },
+      "anchor": {
+        "x": 0.65,
+        "y": 0.45
+      }
+    },
+    {
+      "identity": "Pedestrian",
+      "role": "scale-anchor",
+      "appearance": "Lone dark silhouette standing on the wet asphalt in the lower center foreground.",
+      "anatomyAndAttire": "Lone dark silhouette standing on the wet asphalt in the lower center foreground.",
+      "pose": "Standing motionless facing slightly towards the monster.",
+      "expression": "Neutral silhouette.",
+      "movableParts": [
+        "subtle breathing sway"
+      ],
+      "props": [],
+      "bbox": {
+        "x": 0.53,
+        "y": 0.85,
+        "w": 0.5,
+        "h": 0.6
+      },
+      "anchor": {
+        "x": 0.78,
+        "y": 1.0
+      }
+    }
+  ],
+  "setting": {
+    "location": "Post-apocalyptic Japanese urban street during a catastrophic crimson sunset.",
+    "timeOfDay": "dusk",
+    "weather": "smoke",
+    "lighting": "Intense fiery orange-red backlighting from the exploding/burning clouds, casting warm rim lights on city rooftops and cars.",
+    "atmosphere": "Heavy, sulfurous, thick with airborne ash and ember particles.",
+    "depthLayers": [
+      "Foreground: wet street with car reflections and silhouette pedestrian",
+      "Midground: traditional Japanese multi-story commercial buildings, utility poles, power lines, and idling vehicles",
+      "Background: colossal kaiju titan, towering skyscrapers, and billowing crimson/orange apocalyptic cloud formations"
+    ]
+  },
+  "genre": "kaiju sci-fi pixel action",
+  "artStyle": {
+    "medium": "pixel art",
+    "renderingTechnique": "detailed 16-bit to 32-bit pixel dithering with rich gradients",
+    "isPixelArt": true,
+    "palette": {
+      "primary": "#E83A14",
+      "secondary": "#1A1C28"
+    }
+  },
+  "currentSituation": "The kaiju stands poised against an infernal sky while city traffic idles below under a tense, charged atmosphere.",
+  "continuationScript": {
+    "narrativeSummary": "The kaiju's dorsal plates pulse with latent atomic energy under a roiling crimson sky while city reflections shimmer on the wet street below.",
+    "durationSeconds": 5.0,
+    "motionMode": "progressive",
+    "loopStrategy": "cyclic_return",
+    "loopClosurePlan": "Dorsal plate glow fades back to dark base state, cloud motion wraps seamlessly around, and camera scales back to exact frame 0 coordinates.",
+    "beats": [
+      {
+        "beatIndex": 1,
+        "phase": "anticipation",
+        "tStart": 0.0,
+        "tEnd": 0.35,
+        "ease": "sine.inOut",
+        "energy": 0.3,
+        "zoomDelta": 0.015,
+        "subjectAction": "Kaiju inhales slightly, chest expanding, while lower jaw adjusts downward.",
+        "environmentReaction": "Sky clouds accelerate drift rightward; embers drift upward.",
+        "cameraMove": "Gentle push-in towards the monster's core.",
+        "vfxCues": [
+          "dorsal spine initial ignition"
+        ],
+        "camera": {
+          "zoom": 1.015,
+          "panX": 0.002,
+          "panY": -0.001,
+          "shake": 0.02
+        },
+        "fgMotion": {
+          "scale": 1.01,
+          "shiftX": 0.003,
+          "shiftY": -0.002,
+          "swayDeg": 0.3
+        },
+        "vfx": {
+          "charge": 0.4,
+          "climax": 0.1,
+          "bloom": 0.3,
+          "beamLen": 0.1,
+          "ringExpand": 0.1
+        }
+      },
+      {
+        "beatIndex": 2,
+        "phase": "climax",
+        "tStart": 0.35,
+        "tEnd": 0.72,
+        "ease": "power2.out",
+        "energy": 0.9,
+        "zoomDelta": 0.035,
+        "subjectAction": "Dorsal plates flare brightly with cascading crimson-orange energy pulse from tail to head.",
+        "environmentReaction": "Reflections on wet street pulse with matching amber light; power lines vibrate.",
+        "cameraMove": "Subtle downward stabilization shake.",
+        "vfxCues": [
+          "full spine ignition flare",
+          "ember density spike"
+        ],
+        "camera": {
+          "zoom": 1.035,
+          "panX": -0.003,
+          "panY": 0.002,
+          "shake": 0.12
+        },
+        "fgMotion": {
+          "scale": 1.025,
+          "shiftX": -0.004,
+          "shiftY": -0.004,
+          "swayDeg": 0.8
+        },
+        "vfx": {
+          "charge": 0.95,
+          "climax": 0.9,
+          "bloom": 0.75,
+          "beamLen": 0.4,
+          "ringExpand": 0.4
+        }
+      },
+      {
+        "beatIndex": 3,
+        "phase": "recovery",
+        "tStart": 0.72,
+        "tEnd": 1.0,
+        "ease": "power2.inOut",
+        "energy": 0.1,
+        "zoomDelta": 0.0,
+        "subjectAction": "Energy fades down the dorsal plates, returning the monster to its exact opening dormant pose.",
+        "environmentReaction": "Sky and road reflections settle back to baseline crimson ambiance.",
+        "cameraMove": "Smoothly returns to exact frame-0 framing.",
+        "vfxCues": [
+          "spine glow dissipation",
+          "return"
+        ],
+        "camera": {
+          "zoom": 1.0,
+          "panX": 0.0,
+          "panY": 0.0,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.0,
+          "shiftX": 0.0,
+          "shiftY": 0.0,
+          "swayDeg": 0.0
+        },
+        "vfx": {
+          "charge": 0.05,
+          "climax": 0.0,
+          "bloom": 0.2,
+          "beamLen": 0.0,
+          "ringExpand": 0.0
+        }
+      }
+    ]
+  },
+  "motionMode": "progressive",
+  "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A colossal pixel-art kaiju looms over a glowing crimson cityscape, its jagged dorsal spines silhouetted against a burning sky; The kaiju stands poised against an infernal sky while city traffic idles below under a tense, charged atmosphere). Predicted physical motion: The monster inhales sharply, its spine plates cascade with pulsating crimson light, and the apocalyptic clouds churn violently before cycling back to the opening frame. Beat 1 (anticipation): Kaiju inhales slightly, chest expanding, while lower jaw adjusts downward, Sky clouds accelerate drift rightward; embers drift upward, Gentle push-in towards the monster's core. Beat 2 (climax): Dorsal plates flare brightly with cascading crimson-orange energy pulse from tail to head, Reflections on wet street pulse with matching amber light; power lines vibrate, Subtle downward stabilization shake. Beat 3 (recovery): Energy fades down the dorsal plates, returning the monster to its exact opening dormant pose, Sky and road reflections settle back to baseline crimson ambiance, Smoothly returns to exact frame-0 framing. Secondary physics: power lines swaying slightly in the thermal updraft, headlights of cars casting faint shimmering glow on wet road, smoke plumes drifting rightward across the sky. Seamless loop closure: Dorsal plate glow fades back to dark base state, cloud motion wraps seamlessly around, and camera scales back to exact frame 0 coordinates. Strict fidelity: preserve razor-sharp pixel art grid, exact sprite proportions, character identity, and color palette without blurring, smoothing, or morphing.",
+  "stagesValid": true
+}

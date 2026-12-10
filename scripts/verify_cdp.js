@@ -114,12 +114,18 @@ const INSPECT_EXPR = `(() => {
     const hasLiveBlurRule = /blur\\(/i.test(shellBackdrop) || liveBlurScrollers.length > 0;
     const topbarBtn = document.getElementById('agy-custom-theme-topbar-btn');
     const topbarRect = topbarBtn ? topbarBtn.getBoundingClientRect() : null;
+    const hfFrame = document.getElementById('agy-hyperframe-frame');
     return {
         url: location.href,
         viewport: { width: window.innerWidth, height: window.innerHeight },
         themeActive: Boolean(styleEl),
         engineVersion: window.__AGY_ENGINE_VERSION__ || null,
         activeTheme: localStorage.getItem('agy_theme_v3') || null,
+        themeMode: localStorage.getItem('agy_theme_mode_v1') || 'dynamic',
+        hyperframeFramePresent: Boolean(hfFrame),
+        hyperframeFrameSrc: hfFrame ? hfFrame.getAttribute('src') : null,
+        hyperframeFrameOpacity: hfFrame ? getComputedStyle(hfFrame).opacity : null,
+        hyperframeRafActive: Boolean(window.__AGY_HF_FRAME_RAF__),
         shellFound: Boolean(shellEl),
         shellBgImagePresent: shellEl ? getComputedStyle(shellEl).backgroundImage !== 'none' : false,
         hasBrowserHole: document.body.dataset.hasBrowserHole || null,

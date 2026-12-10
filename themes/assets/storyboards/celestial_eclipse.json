@@ -1,0 +1,1668 @@
+{
+  "ok": true,
+  "pipelineVersion": "7-stage-v1",
+  "model": "gemini-3.5-flash-lite",
+  "mood": "cosmic_ethereal",
+  "hotspots": [
+    {
+      "x": 0.5,
+      "y": 0.35,
+      "r": 0.22,
+      "role": "core"
+    }
+  ],
+  "isPixelArt": false,
+  "motionBudget": "subtle",
+  "negativePrompt": "sudden camera jumps, color shifting, morphing mountains, deformed celestial sphere, jerky motion, low resolution, artifacts",
+  "palette": {
+    "primary": "#2a3b4c",
+    "secondary": "#0d141c"
+  },
+  "hyperframes": {
+    "composition": "16:9",
+    "durationSeconds": 5.0,
+    "fps": 60,
+    "isPixelArt": false,
+    "vfxEffects": {
+      "snow": true,
+      "stars": true,
+      "embers": false,
+      "water": true,
+      "sunbeams": false,
+      "lightning": false,
+      "smoke": false,
+      "wind": true,
+      "bokeh": true
+    },
+    "layers": [
+      {
+        "id": "background",
+        "role": "world_backdrop",
+        "parallaxDepth": 0.45,
+        "source": "bg"
+      },
+      {
+        "id": "midground_atmosphere",
+        "role": "depth_atmosphere",
+        "parallaxDepth": 0.75,
+        "elements": [
+          "drifting starry particle rings",
+          "rolling ocean waves",
+          "subtle cloud drift",
+          "film grain texture"
+        ]
+      },
+      {
+        "id": "foreground_subject",
+        "role": "hero_subject",
+        "parallaxDepth": 1.15,
+        "bbox": {
+          "x": 0.35,
+          "y": 0.15,
+          "w": 0.3,
+          "h": 0.45
+        },
+        "anchor": {
+          "x": 0.5,
+          "y": 0.375
+        },
+        "animatedParts": [
+          "orbital rings particle drift",
+          "ambient stellar dust swirl"
+        ]
+      },
+      {
+        "id": "foreground_vfx",
+        "role": "particles_and_energy",
+        "parallaxDepth": 1.35,
+        "hotspots": [
+          {
+            "x": 0.5,
+            "y": 0.35,
+            "r": 0.22,
+            "role": "core"
+          }
+        ],
+        "activeEffects": [
+          "snow",
+          "stars",
+          "water",
+          "wind",
+          "bokeh"
+        ]
+      },
+      {
+        "id": "lighting_grade",
+        "role": "color_and_bloom",
+        "parallaxDepth": 1.0,
+        "palette": {
+          "primary": "#2a3b4c",
+          "secondary": "#0d141c"
+        }
+      }
+    ],
+    "parallax": {
+      "bgScaleMax": 1.03,
+      "fgScaleMax": 1.02,
+      "subjectBbox": {
+        "x": 0.35,
+        "y": 0.15,
+        "w": 0.3,
+        "h": 0.45
+      },
+      "subjectAnchor": {
+        "x": 0.5,
+        "y": 0.375
+      }
+    },
+    "loopBoundary": {
+      "strategy": "cyclic_return",
+      "resetWindowNorm": 0.1,
+      "seamless": true
+    },
+    "hyperframesPlan": {
+      "depthLayers": [
+        {
+          "id": "sky_backdrop",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": -0.8,
+          "motionType": "drift"
+        },
+        {
+          "id": "midground",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.25,
+            "w": 1.0,
+            "h": 0.75
+          },
+          "zDepth": -0.25,
+          "motionType": "pulse"
+        },
+        {
+          "id": "hero_subject",
+          "bbox": {
+            "x": 0.35,
+            "y": 0.15,
+            "w": 0.3,
+            "h": 0.45
+          },
+          "zDepth": 0.4,
+          "motionType": "sway"
+        },
+        {
+          "id": "foreground_frame",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": 0.85,
+          "motionType": "orbit"
+        }
+      ],
+      "focalMotionZones": [
+        {
+          "id": "zone_1",
+          "label": "orbital rings particle drift",
+          "bbox": {
+            "x": 0.28,
+            "y": 0.13,
+            "w": 0.44,
+            "h": 0.44
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.85,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_2",
+          "label": "ambient stellar dust swirl",
+          "bbox": {
+            "x": 0.35,
+            "y": 0.15,
+            "w": 0.3,
+            "h": 0.45
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        }
+      ],
+      "cameraTrajectory": {
+        "type": "slow_push_orbit",
+        "zoomRange": [
+          1.0,
+          1.03
+        ],
+        "panX": 0.003,
+        "panY": 0.002,
+        "tiltDeg": 0.3
+      },
+      "lightingCues": {
+        "keyLightOrigin": {
+          "x": 0.5,
+          "y": 0.35
+        },
+        "rimColor": "#0d141c",
+        "sweepType": "corona_pulse",
+        "intensity": 0.65
+      },
+      "registryPresets": [
+        "starfield",
+        "snow",
+        "aurora-drift",
+        "light-sweep-pass",
+        "organic-light-leak-overlay",
+        "lens-flare",
+        "grain-overlay"
+      ]
+    }
+  },
+  "hyperframesPlan": {
+    "depthLayers": [
+      {
+        "id": "sky_backdrop",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.0,
+          "w": 1.0,
+          "h": 1.0
+        },
+        "zDepth": -0.8,
+        "motionType": "drift"
+      },
+      {
+        "id": "midground",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.25,
+          "w": 1.0,
+          "h": 0.75
+        },
+        "zDepth": -0.25,
+        "motionType": "pulse"
+      },
+      {
+        "id": "hero_subject",
+        "bbox": {
+          "x": 0.35,
+          "y": 0.15,
+          "w": 0.3,
+          "h": 0.45
+        },
+        "zDepth": 0.4,
+        "motionType": "sway"
+      },
+      {
+        "id": "foreground_frame",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.0,
+          "w": 1.0,
+          "h": 1.0
+        },
+        "zDepth": 0.85,
+        "motionType": "orbit"
+      }
+    ],
+    "focalMotionZones": [
+      {
+        "id": "zone_1",
+        "label": "orbital rings particle drift",
+        "bbox": {
+          "x": 0.28,
+          "y": 0.13,
+          "w": 0.44,
+          "h": 0.44
+        },
+        "motion": "glow_pulse",
+        "intensity": 0.85,
+        "directionDeg": 0
+      },
+      {
+        "id": "zone_2",
+        "label": "ambient stellar dust swirl",
+        "bbox": {
+          "x": 0.35,
+          "y": 0.15,
+          "w": 0.3,
+          "h": 0.45
+        },
+        "motion": "glow_pulse",
+        "intensity": 0.65,
+        "directionDeg": 0
+      }
+    ],
+    "cameraTrajectory": {
+      "type": "slow_push_orbit",
+      "zoomRange": [
+        1.0,
+        1.03
+      ],
+      "panX": 0.003,
+      "panY": 0.002,
+      "tiltDeg": 0.3
+    },
+    "lightingCues": {
+      "keyLightOrigin": {
+        "x": 0.5,
+        "y": 0.35
+      },
+      "rimColor": "#0d141c",
+      "sweepType": "corona_pulse",
+      "intensity": 0.65
+    },
+    "registryPresets": [
+      "starfield",
+      "snow",
+      "aurora-drift",
+      "light-sweep-pass",
+      "organic-light-leak-overlay",
+      "lens-flare",
+      "grain-overlay"
+    ]
+  },
+  "stages": {
+    "stage1_subjectAnalysis": {
+      "subjects": [
+        {
+          "identity": "Dark celestial orb",
+          "role": "focal_object",
+          "appearance": "A colossal matte-black spherical celestial body filled with subtle starfield texture, encircled by multiple tilted luminous orbital rings composed of dense starry particle clusters.",
+          "anatomyAndAttire": "A colossal matte-black spherical celestial body filled with subtle starfield texture, encircled by multiple tilted luminous orbital rings composed of dense starry particle clusters.",
+          "pose": "Centered in the upper-middle sky, perfectly round and static at frame 0.",
+          "expression": "Inanimate cosmic entity",
+          "movableParts": [
+            "orbital rings particle drift",
+            "ambient stellar dust swirl"
+          ],
+          "props": [],
+          "bbox": {
+            "x": 0.35,
+            "y": 0.15,
+            "w": 0.3,
+            "h": 0.45
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.375
+          }
+        },
+        {
+          "identity": "Snow-capped mountain range",
+          "role": "creature",
+          "appearance": "Jagged, dark, rocky mountain peaks with dramatic white snow streaks filling ridges and gullies across the midground.",
+          "anatomyAndAttire": "Jagged, dark, rocky mountain peaks with dramatic white snow streaks filling ridges and gullies across the midground.",
+          "pose": "Fixed geological formation spanning the lower horizon.",
+          "expression": "Inanimate",
+          "movableParts": [
+            "drifting snow dust on ridges"
+          ],
+          "props": [],
+          "bbox": {
+            "x": 0.0,
+            "y": 0.65,
+            "w": 1.0,
+            "h": 0.25
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.775
+          }
+        },
+        {
+          "identity": "Coastal shoreline and dark waters",
+          "role": "focal_object",
+          "appearance": "Dark reflective sandy beach and rolling ocean water along the bottom foreground under cold atmospheric lighting.",
+          "anatomyAndAttire": "Dark reflective sandy beach and rolling ocean water along the bottom foreground under cold atmospheric lighting.",
+          "pose": "Stationary baseline foreground layer.",
+          "expression": "Inanimate",
+          "movableParts": [
+            "rolling coastal waves",
+            "water surface reflections"
+          ],
+          "props": [],
+          "bbox": {
+            "x": 0.0,
+            "y": 0.85,
+            "w": 1.0,
+            "h": 0.15
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.925
+          }
+        }
+      ],
+      "primarySubjectSummary": "A massive dark celestial orb with orbital rings hangs ominously in a textured, starry, cloudy sky above jagged snow-capped mountain peaks and a dark shoreline."
+    },
+    "stage2_contextAnalysis": {
+      "location": "Surreal planetary landscape with a gigantic celestial eclipse and coastal mountains",
+      "timeOfDay": "timeless",
+      "weather": "cosmic_wind",
+      "lighting": "Diffused cool silver-blue ambient moonlight casting dramatic highlights across clouds and mountain snow ridges.",
+      "atmosphere": "Ethereal, cold, cosmic, heavy with starry particulate matter and textured atmospheric grain.",
+      "depthLayers": [
+        "foreground coastal waves and dark sand",
+        "midground jagged snow mountains",
+        "background celestial sky with dark orb and tilted starry orbital rings"
+      ],
+      "genre": "cosmic fantasy",
+      "artStyle": {
+        "medium": "digital mixed-media photographic collage and composite illustration",
+        "renderingTechnique": "textured cosmic composite with heavy analog film grain and sharp high-contrast tonal grading",
+        "isPixelArt": false,
+        "palette": {
+          "primary": "#2a3b4c",
+          "secondary": "#0d141c"
+        }
+      },
+      "environmentalElements": [
+        "drifting starry particle rings",
+        "rolling ocean waves",
+        "subtle cloud drift",
+        "film grain texture"
+      ]
+    },
+    "stage3_currentActionAnalysis": {
+      "frame0Situation": "The cosmic sphere floats motionless while its starry orbital rings slowly rotate and coastal waves lap gently against the dark shore.",
+      "momentum": "Subtle orbital drift along the diagonal ring axes combined with slow inward gravitational shimmer.",
+      "tension": "Silent cosmic gravity poised to pull ambient starlight inward toward the dark sphere.",
+      "activeForces": [
+        "cosmic gravity",
+        "orbital centrifugal flow",
+        "tidal wave action"
+      ],
+      "frozenMotionCues": [
+        "tilted star-dust trajectories outlining orbital paths",
+        "white froth and ripples on shoreline water"
+      ],
+      "energyState": "pulsing",
+      "cameraFraming": "Wide-angle cinematic landscape shot with deep focal range from foreground shore to background sky."
+    },
+    "stage4_actionPrediction": {
+      "logicalNextActions": [
+        "Orbital particle rings subtly brighten and glide further along their elliptical paths around the dark orb.",
+        "Background cloud layers slowly drift while the dark sphere pulses with internal starlight luminance.",
+        "Coastal waves gently surge forward onto the beach and recede, returning all elements smoothly to frame 0 configuration."
+      ],
+      "physicalCauseAndEffect": [
+        "Orbital ring rotation causes subtle glimmering fluctuations across the starry sky.",
+        "Tidal movement subtly shifts reflections on the wet shoreline."
+      ],
+      "predictedTrajectory": "A continuous 5-second gentle cosmic pulse where orbital rings glide fluidly along their tracks, clouds drift across the upper atmosphere, and tides roll in and out before seamlessly resetting.",
+      "secondaryMotion": [
+        "sparkling pinpricks of light along orbital tracks shifting positions",
+        "snow dusting drifting off mountain peaks in cosmic wind",
+        "subtle rippling of water surface reflections"
+      ],
+      "avoidedIrreversibleEvents": [
+        "The dark orb must not shift its central position in the frame.",
+        "Mountain ridges and shoreline baseline must remain strictly locked."
+      ]
+    },
+    "stage5_loopScriptInference": {
+      "narrativeSummary": "The starry orbital rings glide smoothly around the massive dark celestial sphere while coastal waves lap rhythmically against the shore in a hypnotic cosmic loop.",
+      "durationSeconds": 5.0,
+      "motionMode": "ambient",
+      "loopStrategy": "cyclic_return",
+      "loopClosurePlan": "Orbital particles complete one fractional oscillation cycle and return precisely to their starting constellation coordinates while tide and camera parameters ease back to 1.0 scale and 0.0 offset.",
+      "beats": [
+        {
+          "beatIndex": 1,
+          "phase": "anticipation",
+          "tStart": 0.0,
+          "tEnd": 0.35,
+          "ease": "sine.inOut",
+          "energy": 0.3,
+          "zoomDelta": 0.015,
+          "subjectAction": "Orbital particle rings begin smooth counter-clockwise glide along their elliptical axes.",
+          "environmentReaction": "Cloud texture drifts slightly rightwards as cosmic wind picks up.",
+          "cameraMove": "Subtle slow push-in toward the dark central celestial sphere.",
+          "vfxCues": [
+            "starry particle shimmer intensifies along rings"
+          ],
+          "camera": {
+            "zoom": 1.015,
+            "panX": 0.002,
+            "panY": -0.001,
+            "shake": 0.0
+          },
+          "fgMotion": {
+            "scale": 1.01,
+            "shiftX": 0.003,
+            "shiftY": -0.002,
+            "swayDeg": 0.3
+          },
+          "vfx": {
+            "charge": 0.4,
+            "climax": 0.2,
+            "bloom": 0.3,
+            "beamLen": 0.0,
+            "ringExpand": 0.2
+          }
+        },
+        {
+          "beatIndex": 2,
+          "phase": "climax",
+          "tStart": 0.35,
+          "tEnd": 0.72,
+          "ease": "power2.out",
+          "energy": 0.9,
+          "zoomDelta": 0.03,
+          "subjectAction": "Orbital particle density reaches peak luminosity pulse; coastal wave crests and rolls onto shore.",
+          "environmentReaction": "Ambient starfields and mountain snow highlights sparkle brightly under enhanced moonlight.",
+          "cameraMove": "Hold steady with gentle floating drift.",
+          "vfxCues": [
+            "maximum ring luminescence and starlight sparkle"
+          ],
+          "camera": {
+            "zoom": 1.03,
+            "panX": -0.003,
+            "panY": 0.002,
+            "shake": 0.05
+          },
+          "fgMotion": {
+            "scale": 1.02,
+            "shiftX": -0.004,
+            "shiftY": -0.004,
+            "swayDeg": 0.6
+          },
+          "vfx": {
+            "charge": 0.8,
+            "climax": 0.9,
+            "bloom": 0.6,
+            "beamLen": 0.0,
+            "ringExpand": 0.5
+          }
+        },
+        {
+          "beatIndex": 3,
+          "phase": "recovery",
+          "tStart": 0.72,
+          "tEnd": 1.0,
+          "ease": "power2.inOut",
+          "energy": 0.1,
+          "zoomDelta": 0.0,
+          "subjectAction": "Orbital particles decelerate smoothly returning to exact frame-0 constellation pattern.",
+          "environmentReaction": "Coastal wave recedes fully, leaving shoreline and water ripples in exact opening state.",
+          "cameraMove": "Camera returns smoothly to original opening framing and scale.",
+          "vfxCues": [
+            "ring glow normalizes to baseline",
+            "return"
+          ],
+          "camera": {
+            "zoom": 1.0,
+            "panX": 0.0,
+            "panY": 0.0,
+            "shake": 0.0
+          },
+          "fgMotion": {
+            "scale": 1.0,
+            "shiftX": 0.0,
+            "shiftY": 0.0,
+            "swayDeg": 0.0
+          },
+          "vfx": {
+            "charge": 0.1,
+            "climax": 0.0,
+            "bloom": 0.1,
+            "beamLen": 0.0,
+            "ringExpand": 0.0
+          }
+        }
+      ],
+      "hyperframes": {
+        "composition": "16:9",
+        "durationSeconds": 5.0,
+        "fps": 60,
+        "isPixelArt": false,
+        "vfxEffects": {
+          "snow": true,
+          "stars": true,
+          "embers": false,
+          "water": true,
+          "sunbeams": false,
+          "lightning": false,
+          "smoke": false,
+          "wind": true,
+          "bokeh": true
+        },
+        "layers": [
+          {
+            "id": "background",
+            "role": "world_backdrop",
+            "parallaxDepth": 0.45,
+            "source": "bg"
+          },
+          {
+            "id": "midground_atmosphere",
+            "role": "depth_atmosphere",
+            "parallaxDepth": 0.75,
+            "elements": [
+              "drifting starry particle rings",
+              "rolling ocean waves",
+              "subtle cloud drift",
+              "film grain texture"
+            ]
+          },
+          {
+            "id": "foreground_subject",
+            "role": "hero_subject",
+            "parallaxDepth": 1.15,
+            "bbox": {
+              "x": 0.35,
+              "y": 0.15,
+              "w": 0.3,
+              "h": 0.45
+            },
+            "anchor": {
+              "x": 0.5,
+              "y": 0.375
+            },
+            "animatedParts": [
+              "orbital rings particle drift",
+              "ambient stellar dust swirl"
+            ]
+          },
+          {
+            "id": "foreground_vfx",
+            "role": "particles_and_energy",
+            "parallaxDepth": 1.35,
+            "hotspots": [
+              {
+                "x": 0.5,
+                "y": 0.35,
+                "r": 0.22,
+                "role": "core"
+              }
+            ],
+            "activeEffects": [
+              "snow",
+              "stars",
+              "water",
+              "wind",
+              "bokeh"
+            ]
+          },
+          {
+            "id": "lighting_grade",
+            "role": "color_and_bloom",
+            "parallaxDepth": 1.0,
+            "palette": {
+              "primary": "#2a3b4c",
+              "secondary": "#0d141c"
+            }
+          }
+        ],
+        "parallax": {
+          "bgScaleMax": 1.03,
+          "fgScaleMax": 1.02,
+          "subjectBbox": {
+            "x": 0.35,
+            "y": 0.15,
+            "w": 0.3,
+            "h": 0.45
+          },
+          "subjectAnchor": {
+            "x": 0.5,
+            "y": 0.375
+          }
+        },
+        "loopBoundary": {
+          "strategy": "cyclic_return",
+          "resetWindowNorm": 0.1,
+          "seamless": true
+        },
+        "hyperframesPlan": {
+          "depthLayers": [
+            {
+              "id": "sky_backdrop",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 1.0,
+                "h": 1.0
+              },
+              "zDepth": -0.8,
+              "motionType": "drift"
+            },
+            {
+              "id": "midground",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.25,
+                "w": 1.0,
+                "h": 0.75
+              },
+              "zDepth": -0.25,
+              "motionType": "pulse"
+            },
+            {
+              "id": "hero_subject",
+              "bbox": {
+                "x": 0.35,
+                "y": 0.15,
+                "w": 0.3,
+                "h": 0.45
+              },
+              "zDepth": 0.4,
+              "motionType": "sway"
+            },
+            {
+              "id": "foreground_frame",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 1.0,
+                "h": 1.0
+              },
+              "zDepth": 0.85,
+              "motionType": "orbit"
+            }
+          ],
+          "focalMotionZones": [
+            {
+              "id": "zone_1",
+              "label": "orbital rings particle drift",
+              "bbox": {
+                "x": 0.28,
+                "y": 0.13,
+                "w": 0.44,
+                "h": 0.44
+              },
+              "motion": "glow_pulse",
+              "intensity": 0.85,
+              "directionDeg": 0
+            },
+            {
+              "id": "zone_2",
+              "label": "ambient stellar dust swirl",
+              "bbox": {
+                "x": 0.35,
+                "y": 0.15,
+                "w": 0.3,
+                "h": 0.45
+              },
+              "motion": "glow_pulse",
+              "intensity": 0.65,
+              "directionDeg": 0
+            }
+          ],
+          "cameraTrajectory": {
+            "type": "slow_push_orbit",
+            "zoomRange": [
+              1.0,
+              1.03
+            ],
+            "panX": 0.003,
+            "panY": 0.002,
+            "tiltDeg": 0.3
+          },
+          "lightingCues": {
+            "keyLightOrigin": {
+              "x": 0.5,
+              "y": 0.35
+            },
+            "rimColor": "#0d141c",
+            "sweepType": "corona_pulse",
+            "intensity": 0.65
+          },
+          "registryPresets": [
+            "starfield",
+            "snow",
+            "aurora-drift",
+            "light-sweep-pass",
+            "organic-light-leak-overlay",
+            "lens-flare",
+            "grain-overlay"
+          ]
+        }
+      },
+      "hyperframesPlan": {
+        "depthLayers": [
+          {
+            "id": "sky_backdrop",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": -0.8,
+            "motionType": "drift"
+          },
+          {
+            "id": "midground",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.25,
+              "w": 1.0,
+              "h": 0.75
+            },
+            "zDepth": -0.25,
+            "motionType": "pulse"
+          },
+          {
+            "id": "hero_subject",
+            "bbox": {
+              "x": 0.35,
+              "y": 0.15,
+              "w": 0.3,
+              "h": 0.45
+            },
+            "zDepth": 0.4,
+            "motionType": "sway"
+          },
+          {
+            "id": "foreground_frame",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": 0.85,
+            "motionType": "orbit"
+          }
+        ],
+        "focalMotionZones": [
+          {
+            "id": "zone_1",
+            "label": "orbital rings particle drift",
+            "bbox": {
+              "x": 0.28,
+              "y": 0.13,
+              "w": 0.44,
+              "h": 0.44
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.85,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_2",
+            "label": "ambient stellar dust swirl",
+            "bbox": {
+              "x": 0.35,
+              "y": 0.15,
+              "w": 0.3,
+              "h": 0.45
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          }
+        ],
+        "cameraTrajectory": {
+          "type": "slow_push_orbit",
+          "zoomRange": [
+            1.0,
+            1.03
+          ],
+          "panX": 0.003,
+          "panY": 0.002,
+          "tiltDeg": 0.3
+        },
+        "lightingCues": {
+          "keyLightOrigin": {
+            "x": 0.5,
+            "y": 0.35
+          },
+          "rimColor": "#0d141c",
+          "sweepType": "corona_pulse",
+          "intensity": 0.65
+        },
+        "registryPresets": [
+          "starfield",
+          "snow",
+          "aurora-drift",
+          "light-sweep-pass",
+          "organic-light-leak-overlay",
+          "lens-flare",
+          "grain-overlay"
+        ]
+      },
+      "negativePrompt": "sudden camera jumps, color shifting, morphing mountains, deformed celestial sphere, jerky motion, low resolution, artifacts",
+      "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A massive dark celestial orb with orbital rings hangs ominously in a textured, starry, cloudy sky above jagged snow-capped mountain peaks and a dark shoreline; The cosmic sphere floats motionless while its starry orbital rings slowly rotate and coastal waves lap gently against the dark shore). Predicted physical motion: A continuous 5-second gentle cosmic pulse where orbital rings glide fluidly along their tracks, clouds drift across the upper atmosphere, and tides roll in and out before seamlessly resetting. Beat 1 (anticipation): Orbital particle rings begin smooth counter-clockwise glide along their elliptical axes, Cloud texture drifts slightly rightwards as cosmic wind picks up, Subtle slow push-in toward the dark central celestial sphere. Beat 2 (climax): Orbital particle density reaches peak luminosity pulse; coastal wave crests and rolls onto shore, Ambient starfields and mountain snow highlights sparkle brightly under enhanced moonlight, Hold steady with gentle floating drift. Beat 3 (recovery): Orbital particles decelerate smoothly returning to exact frame-0 constellation pattern, Coastal wave recedes fully, leaving shoreline and water ripples in exact opening state, Camera returns smoothly to original opening framing and scale. Secondary physics: sparkling pinpricks of light along orbital tracks shifting positions, snow dusting drifting off mountain peaks in cosmic wind, subtle rippling of water surface reflections. Seamless loop closure: Orbital particles complete one fractional oscillation cycle and return precisely to their starting constellation coordinates while tide and camera parameters ease back to 1.0 scale and 0.0 offset. Strict fidelity: preserve exact character face, identity, digital mixed-media photographic collage and composite illustration (textured cosmic composite with heavy analog film grain and sharp high-contrast tonal grading) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering."
+    }
+  },
+  "subjectAnalysis": {
+    "subjects": [
+      {
+        "identity": "Dark celestial orb",
+        "role": "focal_object",
+        "appearance": "A colossal matte-black spherical celestial body filled with subtle starfield texture, encircled by multiple tilted luminous orbital rings composed of dense starry particle clusters.",
+        "anatomyAndAttire": "A colossal matte-black spherical celestial body filled with subtle starfield texture, encircled by multiple tilted luminous orbital rings composed of dense starry particle clusters.",
+        "pose": "Centered in the upper-middle sky, perfectly round and static at frame 0.",
+        "expression": "Inanimate cosmic entity",
+        "movableParts": [
+          "orbital rings particle drift",
+          "ambient stellar dust swirl"
+        ],
+        "props": [],
+        "bbox": {
+          "x": 0.35,
+          "y": 0.15,
+          "w": 0.3,
+          "h": 0.45
+        },
+        "anchor": {
+          "x": 0.5,
+          "y": 0.375
+        }
+      },
+      {
+        "identity": "Snow-capped mountain range",
+        "role": "creature",
+        "appearance": "Jagged, dark, rocky mountain peaks with dramatic white snow streaks filling ridges and gullies across the midground.",
+        "anatomyAndAttire": "Jagged, dark, rocky mountain peaks with dramatic white snow streaks filling ridges and gullies across the midground.",
+        "pose": "Fixed geological formation spanning the lower horizon.",
+        "expression": "Inanimate",
+        "movableParts": [
+          "drifting snow dust on ridges"
+        ],
+        "props": [],
+        "bbox": {
+          "x": 0.0,
+          "y": 0.65,
+          "w": 1.0,
+          "h": 0.25
+        },
+        "anchor": {
+          "x": 0.5,
+          "y": 0.775
+        }
+      },
+      {
+        "identity": "Coastal shoreline and dark waters",
+        "role": "focal_object",
+        "appearance": "Dark reflective sandy beach and rolling ocean water along the bottom foreground under cold atmospheric lighting.",
+        "anatomyAndAttire": "Dark reflective sandy beach and rolling ocean water along the bottom foreground under cold atmospheric lighting.",
+        "pose": "Stationary baseline foreground layer.",
+        "expression": "Inanimate",
+        "movableParts": [
+          "rolling coastal waves",
+          "water surface reflections"
+        ],
+        "props": [],
+        "bbox": {
+          "x": 0.0,
+          "y": 0.85,
+          "w": 1.0,
+          "h": 0.15
+        },
+        "anchor": {
+          "x": 0.5,
+          "y": 0.925
+        }
+      }
+    ],
+    "primarySubjectSummary": "A massive dark celestial orb with orbital rings hangs ominously in a textured, starry, cloudy sky above jagged snow-capped mountain peaks and a dark shoreline."
+  },
+  "contextAnalysis": {
+    "location": "Surreal planetary landscape with a gigantic celestial eclipse and coastal mountains",
+    "timeOfDay": "timeless",
+    "weather": "cosmic_wind",
+    "lighting": "Diffused cool silver-blue ambient moonlight casting dramatic highlights across clouds and mountain snow ridges.",
+    "atmosphere": "Ethereal, cold, cosmic, heavy with starry particulate matter and textured atmospheric grain.",
+    "depthLayers": [
+      "foreground coastal waves and dark sand",
+      "midground jagged snow mountains",
+      "background celestial sky with dark orb and tilted starry orbital rings"
+    ],
+    "genre": "cosmic fantasy",
+    "artStyle": {
+      "medium": "digital mixed-media photographic collage and composite illustration",
+      "renderingTechnique": "textured cosmic composite with heavy analog film grain and sharp high-contrast tonal grading",
+      "isPixelArt": false,
+      "palette": {
+        "primary": "#2a3b4c",
+        "secondary": "#0d141c"
+      }
+    },
+    "environmentalElements": [
+      "drifting starry particle rings",
+      "rolling ocean waves",
+      "subtle cloud drift",
+      "film grain texture"
+    ]
+  },
+  "actionAnalysis": {
+    "frame0Situation": "The cosmic sphere floats motionless while its starry orbital rings slowly rotate and coastal waves lap gently against the dark shore.",
+    "momentum": "Subtle orbital drift along the diagonal ring axes combined with slow inward gravitational shimmer.",
+    "tension": "Silent cosmic gravity poised to pull ambient starlight inward toward the dark sphere.",
+    "activeForces": [
+      "cosmic gravity",
+      "orbital centrifugal flow",
+      "tidal wave action"
+    ],
+    "frozenMotionCues": [
+      "tilted star-dust trajectories outlining orbital paths",
+      "white froth and ripples on shoreline water"
+    ],
+    "energyState": "pulsing",
+    "cameraFraming": "Wide-angle cinematic landscape shot with deep focal range from foreground shore to background sky."
+  },
+  "actionPrediction": {
+    "logicalNextActions": [
+      "Orbital particle rings subtly brighten and glide further along their elliptical paths around the dark orb.",
+      "Background cloud layers slowly drift while the dark sphere pulses with internal starlight luminance.",
+      "Coastal waves gently surge forward onto the beach and recede, returning all elements smoothly to frame 0 configuration."
+    ],
+    "physicalCauseAndEffect": [
+      "Orbital ring rotation causes subtle glimmering fluctuations across the starry sky.",
+      "Tidal movement subtly shifts reflections on the wet shoreline."
+    ],
+    "predictedTrajectory": "A continuous 5-second gentle cosmic pulse where orbital rings glide fluidly along their tracks, clouds drift across the upper atmosphere, and tides roll in and out before seamlessly resetting.",
+    "secondaryMotion": [
+      "sparkling pinpricks of light along orbital tracks shifting positions",
+      "snow dusting drifting off mountain peaks in cosmic wind",
+      "subtle rippling of water surface reflections"
+    ],
+    "avoidedIrreversibleEvents": [
+      "The dark orb must not shift its central position in the frame.",
+      "Mountain ridges and shoreline baseline must remain strictly locked."
+    ]
+  },
+  "loopScript": {
+    "narrativeSummary": "The starry orbital rings glide smoothly around the massive dark celestial sphere while coastal waves lap rhythmically against the shore in a hypnotic cosmic loop.",
+    "durationSeconds": 5.0,
+    "motionMode": "ambient",
+    "loopStrategy": "cyclic_return",
+    "loopClosurePlan": "Orbital particles complete one fractional oscillation cycle and return precisely to their starting constellation coordinates while tide and camera parameters ease back to 1.0 scale and 0.0 offset.",
+    "beats": [
+      {
+        "beatIndex": 1,
+        "phase": "anticipation",
+        "tStart": 0.0,
+        "tEnd": 0.35,
+        "ease": "sine.inOut",
+        "energy": 0.3,
+        "zoomDelta": 0.015,
+        "subjectAction": "Orbital particle rings begin smooth counter-clockwise glide along their elliptical axes.",
+        "environmentReaction": "Cloud texture drifts slightly rightwards as cosmic wind picks up.",
+        "cameraMove": "Subtle slow push-in toward the dark central celestial sphere.",
+        "vfxCues": [
+          "starry particle shimmer intensifies along rings"
+        ],
+        "camera": {
+          "zoom": 1.015,
+          "panX": 0.002,
+          "panY": -0.001,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.01,
+          "shiftX": 0.003,
+          "shiftY": -0.002,
+          "swayDeg": 0.3
+        },
+        "vfx": {
+          "charge": 0.4,
+          "climax": 0.2,
+          "bloom": 0.3,
+          "beamLen": 0.0,
+          "ringExpand": 0.2
+        }
+      },
+      {
+        "beatIndex": 2,
+        "phase": "climax",
+        "tStart": 0.35,
+        "tEnd": 0.72,
+        "ease": "power2.out",
+        "energy": 0.9,
+        "zoomDelta": 0.03,
+        "subjectAction": "Orbital particle density reaches peak luminosity pulse; coastal wave crests and rolls onto shore.",
+        "environmentReaction": "Ambient starfields and mountain snow highlights sparkle brightly under enhanced moonlight.",
+        "cameraMove": "Hold steady with gentle floating drift.",
+        "vfxCues": [
+          "maximum ring luminescence and starlight sparkle"
+        ],
+        "camera": {
+          "zoom": 1.03,
+          "panX": -0.003,
+          "panY": 0.002,
+          "shake": 0.05
+        },
+        "fgMotion": {
+          "scale": 1.02,
+          "shiftX": -0.004,
+          "shiftY": -0.004,
+          "swayDeg": 0.6
+        },
+        "vfx": {
+          "charge": 0.8,
+          "climax": 0.9,
+          "bloom": 0.6,
+          "beamLen": 0.0,
+          "ringExpand": 0.5
+        }
+      },
+      {
+        "beatIndex": 3,
+        "phase": "recovery",
+        "tStart": 0.72,
+        "tEnd": 1.0,
+        "ease": "power2.inOut",
+        "energy": 0.1,
+        "zoomDelta": 0.0,
+        "subjectAction": "Orbital particles decelerate smoothly returning to exact frame-0 constellation pattern.",
+        "environmentReaction": "Coastal wave recedes fully, leaving shoreline and water ripples in exact opening state.",
+        "cameraMove": "Camera returns smoothly to original opening framing and scale.",
+        "vfxCues": [
+          "ring glow normalizes to baseline",
+          "return"
+        ],
+        "camera": {
+          "zoom": 1.0,
+          "panX": 0.0,
+          "panY": 0.0,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.0,
+          "shiftX": 0.0,
+          "shiftY": 0.0,
+          "swayDeg": 0.0
+        },
+        "vfx": {
+          "charge": 0.1,
+          "climax": 0.0,
+          "bloom": 0.1,
+          "beamLen": 0.0,
+          "ringExpand": 0.0
+        }
+      }
+    ],
+    "hyperframes": {
+      "composition": "16:9",
+      "durationSeconds": 5.0,
+      "fps": 60,
+      "isPixelArt": false,
+      "vfxEffects": {
+        "snow": true,
+        "stars": true,
+        "embers": false,
+        "water": true,
+        "sunbeams": false,
+        "lightning": false,
+        "smoke": false,
+        "wind": true,
+        "bokeh": true
+      },
+      "layers": [
+        {
+          "id": "background",
+          "role": "world_backdrop",
+          "parallaxDepth": 0.45,
+          "source": "bg"
+        },
+        {
+          "id": "midground_atmosphere",
+          "role": "depth_atmosphere",
+          "parallaxDepth": 0.75,
+          "elements": [
+            "drifting starry particle rings",
+            "rolling ocean waves",
+            "subtle cloud drift",
+            "film grain texture"
+          ]
+        },
+        {
+          "id": "foreground_subject",
+          "role": "hero_subject",
+          "parallaxDepth": 1.15,
+          "bbox": {
+            "x": 0.35,
+            "y": 0.15,
+            "w": 0.3,
+            "h": 0.45
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.375
+          },
+          "animatedParts": [
+            "orbital rings particle drift",
+            "ambient stellar dust swirl"
+          ]
+        },
+        {
+          "id": "foreground_vfx",
+          "role": "particles_and_energy",
+          "parallaxDepth": 1.35,
+          "hotspots": [
+            {
+              "x": 0.5,
+              "y": 0.35,
+              "r": 0.22,
+              "role": "core"
+            }
+          ],
+          "activeEffects": [
+            "snow",
+            "stars",
+            "water",
+            "wind",
+            "bokeh"
+          ]
+        },
+        {
+          "id": "lighting_grade",
+          "role": "color_and_bloom",
+          "parallaxDepth": 1.0,
+          "palette": {
+            "primary": "#2a3b4c",
+            "secondary": "#0d141c"
+          }
+        }
+      ],
+      "parallax": {
+        "bgScaleMax": 1.03,
+        "fgScaleMax": 1.02,
+        "subjectBbox": {
+          "x": 0.35,
+          "y": 0.15,
+          "w": 0.3,
+          "h": 0.45
+        },
+        "subjectAnchor": {
+          "x": 0.5,
+          "y": 0.375
+        }
+      },
+      "loopBoundary": {
+        "strategy": "cyclic_return",
+        "resetWindowNorm": 0.1,
+        "seamless": true
+      },
+      "hyperframesPlan": {
+        "depthLayers": [
+          {
+            "id": "sky_backdrop",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": -0.8,
+            "motionType": "drift"
+          },
+          {
+            "id": "midground",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.25,
+              "w": 1.0,
+              "h": 0.75
+            },
+            "zDepth": -0.25,
+            "motionType": "pulse"
+          },
+          {
+            "id": "hero_subject",
+            "bbox": {
+              "x": 0.35,
+              "y": 0.15,
+              "w": 0.3,
+              "h": 0.45
+            },
+            "zDepth": 0.4,
+            "motionType": "sway"
+          },
+          {
+            "id": "foreground_frame",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": 0.85,
+            "motionType": "orbit"
+          }
+        ],
+        "focalMotionZones": [
+          {
+            "id": "zone_1",
+            "label": "orbital rings particle drift",
+            "bbox": {
+              "x": 0.28,
+              "y": 0.13,
+              "w": 0.44,
+              "h": 0.44
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.85,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_2",
+            "label": "ambient stellar dust swirl",
+            "bbox": {
+              "x": 0.35,
+              "y": 0.15,
+              "w": 0.3,
+              "h": 0.45
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          }
+        ],
+        "cameraTrajectory": {
+          "type": "slow_push_orbit",
+          "zoomRange": [
+            1.0,
+            1.03
+          ],
+          "panX": 0.003,
+          "panY": 0.002,
+          "tiltDeg": 0.3
+        },
+        "lightingCues": {
+          "keyLightOrigin": {
+            "x": 0.5,
+            "y": 0.35
+          },
+          "rimColor": "#0d141c",
+          "sweepType": "corona_pulse",
+          "intensity": 0.65
+        },
+        "registryPresets": [
+          "starfield",
+          "snow",
+          "aurora-drift",
+          "light-sweep-pass",
+          "organic-light-leak-overlay",
+          "lens-flare",
+          "grain-overlay"
+        ]
+      }
+    },
+    "hyperframesPlan": {
+      "depthLayers": [
+        {
+          "id": "sky_backdrop",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": -0.8,
+          "motionType": "drift"
+        },
+        {
+          "id": "midground",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.25,
+            "w": 1.0,
+            "h": 0.75
+          },
+          "zDepth": -0.25,
+          "motionType": "pulse"
+        },
+        {
+          "id": "hero_subject",
+          "bbox": {
+            "x": 0.35,
+            "y": 0.15,
+            "w": 0.3,
+            "h": 0.45
+          },
+          "zDepth": 0.4,
+          "motionType": "sway"
+        },
+        {
+          "id": "foreground_frame",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": 0.85,
+          "motionType": "orbit"
+        }
+      ],
+      "focalMotionZones": [
+        {
+          "id": "zone_1",
+          "label": "orbital rings particle drift",
+          "bbox": {
+            "x": 0.28,
+            "y": 0.13,
+            "w": 0.44,
+            "h": 0.44
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.85,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_2",
+          "label": "ambient stellar dust swirl",
+          "bbox": {
+            "x": 0.35,
+            "y": 0.15,
+            "w": 0.3,
+            "h": 0.45
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        }
+      ],
+      "cameraTrajectory": {
+        "type": "slow_push_orbit",
+        "zoomRange": [
+          1.0,
+          1.03
+        ],
+        "panX": 0.003,
+        "panY": 0.002,
+        "tiltDeg": 0.3
+      },
+      "lightingCues": {
+        "keyLightOrigin": {
+          "x": 0.5,
+          "y": 0.35
+        },
+        "rimColor": "#0d141c",
+        "sweepType": "corona_pulse",
+        "intensity": 0.65
+      },
+      "registryPresets": [
+        "starfield",
+        "snow",
+        "aurora-drift",
+        "light-sweep-pass",
+        "organic-light-leak-overlay",
+        "lens-flare",
+        "grain-overlay"
+      ]
+    },
+    "negativePrompt": "sudden camera jumps, color shifting, morphing mountains, deformed celestial sphere, jerky motion, low resolution, artifacts",
+    "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A massive dark celestial orb with orbital rings hangs ominously in a textured, starry, cloudy sky above jagged snow-capped mountain peaks and a dark shoreline; The cosmic sphere floats motionless while its starry orbital rings slowly rotate and coastal waves lap gently against the dark shore). Predicted physical motion: A continuous 5-second gentle cosmic pulse where orbital rings glide fluidly along their tracks, clouds drift across the upper atmosphere, and tides roll in and out before seamlessly resetting. Beat 1 (anticipation): Orbital particle rings begin smooth counter-clockwise glide along their elliptical axes, Cloud texture drifts slightly rightwards as cosmic wind picks up, Subtle slow push-in toward the dark central celestial sphere. Beat 2 (climax): Orbital particle density reaches peak luminosity pulse; coastal wave crests and rolls onto shore, Ambient starfields and mountain snow highlights sparkle brightly under enhanced moonlight, Hold steady with gentle floating drift. Beat 3 (recovery): Orbital particles decelerate smoothly returning to exact frame-0 constellation pattern, Coastal wave recedes fully, leaving shoreline and water ripples in exact opening state, Camera returns smoothly to original opening framing and scale. Secondary physics: sparkling pinpricks of light along orbital tracks shifting positions, snow dusting drifting off mountain peaks in cosmic wind, subtle rippling of water surface reflections. Seamless loop closure: Orbital particles complete one fractional oscillation cycle and return precisely to their starting constellation coordinates while tide and camera parameters ease back to 1.0 scale and 0.0 offset. Strict fidelity: preserve exact character face, identity, digital mixed-media photographic collage and composite illustration (textured cosmic composite with heavy analog film grain and sharp high-contrast tonal grading) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering."
+  },
+  "characters": [
+    {
+      "identity": "Dark celestial orb",
+      "role": "focal_object",
+      "appearance": "A colossal matte-black spherical celestial body filled with subtle starfield texture, encircled by multiple tilted luminous orbital rings composed of dense starry particle clusters.",
+      "anatomyAndAttire": "A colossal matte-black spherical celestial body filled with subtle starfield texture, encircled by multiple tilted luminous orbital rings composed of dense starry particle clusters.",
+      "pose": "Centered in the upper-middle sky, perfectly round and static at frame 0.",
+      "expression": "Inanimate cosmic entity",
+      "movableParts": [
+        "orbital rings particle drift",
+        "ambient stellar dust swirl"
+      ],
+      "props": [],
+      "bbox": {
+        "x": 0.35,
+        "y": 0.15,
+        "w": 0.3,
+        "h": 0.45
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.375
+      }
+    },
+    {
+      "identity": "Snow-capped mountain range",
+      "role": "creature",
+      "appearance": "Jagged, dark, rocky mountain peaks with dramatic white snow streaks filling ridges and gullies across the midground.",
+      "anatomyAndAttire": "Jagged, dark, rocky mountain peaks with dramatic white snow streaks filling ridges and gullies across the midground.",
+      "pose": "Fixed geological formation spanning the lower horizon.",
+      "expression": "Inanimate",
+      "movableParts": [
+        "drifting snow dust on ridges"
+      ],
+      "props": [],
+      "bbox": {
+        "x": 0.0,
+        "y": 0.65,
+        "w": 1.0,
+        "h": 0.25
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.775
+      }
+    },
+    {
+      "identity": "Coastal shoreline and dark waters",
+      "role": "focal_object",
+      "appearance": "Dark reflective sandy beach and rolling ocean water along the bottom foreground under cold atmospheric lighting.",
+      "anatomyAndAttire": "Dark reflective sandy beach and rolling ocean water along the bottom foreground under cold atmospheric lighting.",
+      "pose": "Stationary baseline foreground layer.",
+      "expression": "Inanimate",
+      "movableParts": [
+        "rolling coastal waves",
+        "water surface reflections"
+      ],
+      "props": [],
+      "bbox": {
+        "x": 0.0,
+        "y": 0.85,
+        "w": 1.0,
+        "h": 0.15
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.925
+      }
+    }
+  ],
+  "setting": {
+    "location": "Surreal planetary landscape with a gigantic celestial eclipse and coastal mountains",
+    "timeOfDay": "timeless",
+    "weather": "cosmic_wind",
+    "lighting": "Diffused cool silver-blue ambient moonlight casting dramatic highlights across clouds and mountain snow ridges.",
+    "atmosphere": "Ethereal, cold, cosmic, heavy with starry particulate matter and textured atmospheric grain.",
+    "depthLayers": [
+      "foreground coastal waves and dark sand",
+      "midground jagged snow mountains",
+      "background celestial sky with dark orb and tilted starry orbital rings"
+    ]
+  },
+  "genre": "cosmic fantasy",
+  "artStyle": {
+    "medium": "digital mixed-media photographic collage and composite illustration",
+    "renderingTechnique": "textured cosmic composite with heavy analog film grain and sharp high-contrast tonal grading",
+    "isPixelArt": false,
+    "palette": {
+      "primary": "#2a3b4c",
+      "secondary": "#0d141c"
+    }
+  },
+  "currentSituation": "The cosmic sphere floats motionless while its starry orbital rings slowly rotate and coastal waves lap gently against the dark shore.",
+  "continuationScript": {
+    "narrativeSummary": "The starry orbital rings glide smoothly around the massive dark celestial sphere while coastal waves lap rhythmically against the shore in a hypnotic cosmic loop.",
+    "durationSeconds": 5.0,
+    "motionMode": "ambient",
+    "loopStrategy": "cyclic_return",
+    "loopClosurePlan": "Orbital particles complete one fractional oscillation cycle and return precisely to their starting constellation coordinates while tide and camera parameters ease back to 1.0 scale and 0.0 offset.",
+    "beats": [
+      {
+        "beatIndex": 1,
+        "phase": "anticipation",
+        "tStart": 0.0,
+        "tEnd": 0.35,
+        "ease": "sine.inOut",
+        "energy": 0.3,
+        "zoomDelta": 0.015,
+        "subjectAction": "Orbital particle rings begin smooth counter-clockwise glide along their elliptical axes.",
+        "environmentReaction": "Cloud texture drifts slightly rightwards as cosmic wind picks up.",
+        "cameraMove": "Subtle slow push-in toward the dark central celestial sphere.",
+        "vfxCues": [
+          "starry particle shimmer intensifies along rings"
+        ],
+        "camera": {
+          "zoom": 1.015,
+          "panX": 0.002,
+          "panY": -0.001,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.01,
+          "shiftX": 0.003,
+          "shiftY": -0.002,
+          "swayDeg": 0.3
+        },
+        "vfx": {
+          "charge": 0.4,
+          "climax": 0.2,
+          "bloom": 0.3,
+          "beamLen": 0.0,
+          "ringExpand": 0.2
+        }
+      },
+      {
+        "beatIndex": 2,
+        "phase": "climax",
+        "tStart": 0.35,
+        "tEnd": 0.72,
+        "ease": "power2.out",
+        "energy": 0.9,
+        "zoomDelta": 0.03,
+        "subjectAction": "Orbital particle density reaches peak luminosity pulse; coastal wave crests and rolls onto shore.",
+        "environmentReaction": "Ambient starfields and mountain snow highlights sparkle brightly under enhanced moonlight.",
+        "cameraMove": "Hold steady with gentle floating drift.",
+        "vfxCues": [
+          "maximum ring luminescence and starlight sparkle"
+        ],
+        "camera": {
+          "zoom": 1.03,
+          "panX": -0.003,
+          "panY": 0.002,
+          "shake": 0.05
+        },
+        "fgMotion": {
+          "scale": 1.02,
+          "shiftX": -0.004,
+          "shiftY": -0.004,
+          "swayDeg": 0.6
+        },
+        "vfx": {
+          "charge": 0.8,
+          "climax": 0.9,
+          "bloom": 0.6,
+          "beamLen": 0.0,
+          "ringExpand": 0.5
+        }
+      },
+      {
+        "beatIndex": 3,
+        "phase": "recovery",
+        "tStart": 0.72,
+        "tEnd": 1.0,
+        "ease": "power2.inOut",
+        "energy": 0.1,
+        "zoomDelta": 0.0,
+        "subjectAction": "Orbital particles decelerate smoothly returning to exact frame-0 constellation pattern.",
+        "environmentReaction": "Coastal wave recedes fully, leaving shoreline and water ripples in exact opening state.",
+        "cameraMove": "Camera returns smoothly to original opening framing and scale.",
+        "vfxCues": [
+          "ring glow normalizes to baseline",
+          "return"
+        ],
+        "camera": {
+          "zoom": 1.0,
+          "panX": 0.0,
+          "panY": 0.0,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.0,
+          "shiftX": 0.0,
+          "shiftY": 0.0,
+          "swayDeg": 0.0
+        },
+        "vfx": {
+          "charge": 0.1,
+          "climax": 0.0,
+          "bloom": 0.1,
+          "beamLen": 0.0,
+          "ringExpand": 0.0
+        }
+      }
+    ]
+  },
+  "motionMode": "ambient",
+  "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A massive dark celestial orb with orbital rings hangs ominously in a textured, starry, cloudy sky above jagged snow-capped mountain peaks and a dark shoreline; The cosmic sphere floats motionless while its starry orbital rings slowly rotate and coastal waves lap gently against the dark shore). Predicted physical motion: A continuous 5-second gentle cosmic pulse where orbital rings glide fluidly along their tracks, clouds drift across the upper atmosphere, and tides roll in and out before seamlessly resetting. Beat 1 (anticipation): Orbital particle rings begin smooth counter-clockwise glide along their elliptical axes, Cloud texture drifts slightly rightwards as cosmic wind picks up, Subtle slow push-in toward the dark central celestial sphere. Beat 2 (climax): Orbital particle density reaches peak luminosity pulse; coastal wave crests and rolls onto shore, Ambient starfields and mountain snow highlights sparkle brightly under enhanced moonlight, Hold steady with gentle floating drift. Beat 3 (recovery): Orbital particles decelerate smoothly returning to exact frame-0 constellation pattern, Coastal wave recedes fully, leaving shoreline and water ripples in exact opening state, Camera returns smoothly to original opening framing and scale. Secondary physics: sparkling pinpricks of light along orbital tracks shifting positions, snow dusting drifting off mountain peaks in cosmic wind, subtle rippling of water surface reflections. Seamless loop closure: Orbital particles complete one fractional oscillation cycle and return precisely to their starting constellation coordinates while tide and camera parameters ease back to 1.0 scale and 0.0 offset. Strict fidelity: preserve exact character face, identity, digital mixed-media photographic collage and composite illustration (textured cosmic composite with heavy analog film grain and sharp high-contrast tonal grading) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering.",
+  "stagesValid": true
+}

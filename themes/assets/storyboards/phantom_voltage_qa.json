@@ -1,0 +1,90 @@
+{
+  "ok": true,
+  "passed": true,
+  "score": 88.9,
+  "video": "themes\\assets\\phantom_voltage_live.mp4",
+  "stream": {
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "frameCount": 302,
+    "durationSec": 5.033
+  },
+  "checks": {
+    "streamIntegrity": {
+      "ok": true,
+      "width": 3840,
+      "height": 2160,
+      "fps": 60.0,
+      "frameCount": 302,
+      "durationSec": 5.033
+    },
+    "temporalMotion": {
+      "ok": true,
+      "zero_step_ratio": 0.0,
+      "mean_consec_mad": 4.8302,
+      "mean_step_mad": 33.706,
+      "median_step_mad": 32.825,
+      "max_dev_f0": 77.935,
+      "mean_flow_px": 6.826,
+      "flow_spatial_std_px": 4.908,
+      "frozen_interval_ratio": 0.0,
+      "subjectFlow": {
+        "subjectFlowMean": 5.517,
+        "bgFlowMean": 7.614,
+        "ratio": 0.725,
+        "animatedParts": [
+          "jaw",
+          "tongue",
+          "arms",
+          "claws",
+          "dorsal spikes",
+          "ears"
+        ]
+      }
+    },
+    "temporalStability": {
+      "ok": true,
+      "max_step_mad": 43.39,
+      "spike_ratio": 1.322,
+      "flicker_ratio": 0.0
+    },
+    "loopSeam": {
+      "ok": true,
+      "seam_mad": 0.675,
+      "seam_corr": 0.9999,
+      "allow_open_seam": false
+    },
+    "sourceFidelity": {
+      "ok": true,
+      "checked": true,
+      "src_mad": 22.275,
+      "src_corr": 0.8683
+    },
+    "visionStoryboard": {
+      "ok": true,
+      "ran": true,
+      "model": "gemini-3.5-flash-lite",
+      "scores": {
+        "subjectPreservation": 9.0,
+        "motionRealism": 8.0,
+        "storyboardAlignment": 9.0,
+        "artifactFree": 9.0
+      },
+      "averageScore": 8.75,
+      "verdict": "pass",
+      "notes": "The phantom creature maintains its pop-art comic identity and style with dynamic smoke progression and a clean looping return."
+    },
+    "contentCheck": {
+      "ok": true,
+      "ran": false,
+      "reason": "Ollama HTTP 404 for model gemma3:12b (run: ollama pull gemma3:12b)",
+      "skipped": true
+    }
+  },
+  "reasons": [],
+  "warnings": [
+    "Subject moves less than background (subject_flow=5.517px, bg_flow=7.614px, ratio=0.72) - background drift dominates; subject may look static",
+    "Content check skipped (optional local Ollama unavailable: Ollama HTTP 404 for model gemma3:12b (run: ollama pull gemma3:12b))"
+  ]
+}

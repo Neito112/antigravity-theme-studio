@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=3840, height=2160" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      #bg-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="3840"
+      data-height="2160"
+    >
+      <div id="stage-clip" class="clip" data-start="0" data-duration="6" data-track-index="0" style="position:absolute;inset:0;">
+        <canvas id="bg-canvas" data-layout-allow-overflow width="3840" height="2160"></canvas>
+      </div>
+    </div>
+    <script>
+      (function () {
+        const BASE_W = 3840;
+        const BASE_H = 2160;
+        let W = BASE_W;
+        let H = BASE_H;
+        const DUR = 6;
+        const SLUG = "pixel_kaiju";
+        const PROFILE = "kaiju_pixel";
+        const MOOD = "pixel_retro";
+        const HOTSPOTS = [{"x_norm":0.4131,"y_norm":0.6992,"radius_norm":0.1465,"r":233,"g":135,"b":48},{"x_norm":0.8873,"y_norm":0.2813,"radius_norm":0.1805,"r":201,"g":236,"b":88},{"x_norm":0.6526,"y_norm":0.5292,"radius_norm":0.1502,"r":200,"g":235,"b":87}];
+        const SCENE = "kaiju";
+        const PRI = "#2dd4bf";
+        const SEC = "#fb923c";
+        const OVERLAY_RGB = "8, 76, 90";
+        const FX = {"snow":false,"stars":false,"embers":true,"water":false,"sunbeams":false,"lightning":false,"smoke":true,"wind":false};
+        const BG_FILE = "assets/bg.webp";
+        const FG_FILE = "assets/fg.png";
+        const KF_FILES = [];
+        const HAS_IMG = true;
+
+        function hexToRgba(hex, alpha) {
+          const s = String(hex || '').replace('#', '').trim();
+          const full = s.length === 3 ? s.split('').map(c => c + c).join('') : s;
+          if (!/^[0-9a-f]{6}$/i.test(full)) return 'rgba(56, 189, 248, ' + alpha + ')';
+          const r = parseInt(full.slice(0, 2), 16);
+          const g = parseInt(full.slice(2, 4), 16);
+          const b = parseInt(full.slice(4, 6), 16);
+          return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+        }
+
+        function smoothstep(x) {
+          const c = Math.max(0, Math.min(1, x));
+          return c * c * (3 - 2 * c);
+        }
+
+        function mulberry32(seed) {
+          let a = seed >>> 0;
+          return function () {
+            a |= 0; a = (a + 0x6D2B79F5) | 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+
+        const rand = mulberry32((PROFILE + ':' + SCENE).split('').reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 1337));
+
+        // Pre-seeded deterministic data
+        const particles = Array.from({ length: 76 }, (_, i) => ({
+          x: rand(),
+          y: rand(),
+          r: 1.4 + rand() * 3.2,
+          speedX: (rand() < 0.5 ? -1 : 1) * (1 + Math.floor(rand() * 2)),
+          speedY: (FX.snow || SCENE === 'water') ? (1 + Math.floor(rand() * 2)) : -(1 + Math.floor(rand() * 2)),
+          phase: rand() * Math.PI * 2,
+          freq: 1 + Math.floor(rand() * 2),
+          useSec: i % 2 === 1,
+          isWhite: i % 4 === 0,
+        }));
+
+        // Eclipse dust grains on tilted orbital ellipses matching celestial_eclipse.webp (-12.6 deg)
+        const eclipseDust = Array.from({ length: 110 }, (_, i) => ({
+          rxNorm: 0.28 + rand() * 0.34,
+          ryNorm: 0.075 + rand() * 0.13,
+          rot: -0.22 + (rand() - 0.5) * 0.06,
+          phase: rand() * Math.PI * 2,
+          dir: i % 5 === 0 ? -1 : 1,
+          size: 1.0 + rand() * 1.8,
+          alpha: 0.35 + rand() * 0.55,
+        }));
+
+        // Comic lightning bolts radiating outward from Gengar's silhouette (51%, 48%) into the yellow sky
+        const electricBolts = Array.from({ length: 14 }, (_, i) => {
+          const baseAngles = [-2.75, -2.42, -2.08, -1.72, -1.35, -0.96, -0.58, -0.24, -2.92, -0.10, -2.25, -0.78, -1.55, -1.15];
+          const ang = baseAngles[i % baseAngles.length] + (rand() - 0.5) * 0.14;
+          const r0 = (155 + rand() * 70) / 1920;
+          const len = (180 + rand() * 290) / 1920;
+          const cx = 0.51, cy = 0.48;
+          const x0 = cx + Math.cos(ang) * r0;
+          const y0 = cy + Math.sin(ang) * r0 * 1.52;
+          const segs = 6 + Math.floor(rand() * 4);
+          const pts = [{ x: x0, y: y0 }];
+          const ux = Math.cos(ang), uy = Math.sin(ang);
+          const nx = -uy, ny = ux;
+          for (let s = 1; s <= segs; s++) {
+            const jit = s < segs ? ((rand() - 0.5) * 46) / 1920 : 0;
+            pts.push({
+              x: x0 + ux * (len / segs) * s + nx * jit,
+              y: y0 + (uy * (len / segs) * s + ny * jit) * (16 / 9),
+            });
+          }
+          const colMode = i % 3; // 0: white+pink, 1: white+cyan, 2: white+navy
+          return { pts, peak: (i + 0.35) / 14, width: 0.042 + rand() * 0.025, colMode };
+        });
+
+        // WLOP city-light twinkle points along Earth horizon arc & continents
+        const wlopTwinkles = Array.from({ length: 48 }, (_, i) => {
+          let x, y;
+          if (i < 24) {
+            const u = rand();
+            x = (0.08 + u * 0.46) + (rand() - 0.5) * 0.036;
+            y = (0.64 - u * 0.46) + (rand() - 0.5) * 0.05;
+          } else {
+            x = 0.04 + rand() * 0.92;
+            y = 0.08 + rand() * 0.84;
+          }
+          return { x, y, r: 2.2 + rand() * 4.5, phase: rand() * Math.PI * 2, gold: i % 4 !== 0 };
+        });
+
+        // Kaiju Crimson building window / neon sign flickers (left x:0..26%, right x:74%..100%)
+        const neonWindows = Array.from({ length: 28 }, (_, i) => {
+          const leftSide = i % 2 === 0;
+          const x = leftSide ? (0.02 + rand() * 0.22) : (0.76 + rand() * 0.22);
+          const y = 0.30 + rand() * 0.52;
+          return {
+            x,
+            y,
+            w: (12 + Math.floor(rand() * 20)) / 1920,
+            h: (8 + Math.floor(rand() * 14)) / 1080,
+            phase: rand() * Math.PI * 2,
+            col: i % 3 === 0 ? '#fbbf24' : (i % 3 === 1 ? '#fb7850' : '#f472b6'),
+          };
+        });
+
+        // Pixel Kaiju explosion & dorsal embers
+        const kaijuSparks = Array.from({ length: 56 }, (_, i) => ({
+          x0: 0.31 + rand() * 0.22,
+          y0: 0.70 + rand() * 0.14,
+          vx: (rand() - 0.45) * 0.14,
+          vy: -(0.18 + rand() * 0.32),
+          sz: 4 + Math.floor(rand() * 6),
+          phase: rand(),
+          col: i % 3 === 0 ? '#ffffff' : (i % 3 === 1 ? '#fde047' : '#fb923c'),
+        }));
+
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Offscreen buffer for deterministic wave/smoke strip displacement
+        const waveCanvas = document.createElement('canvas');
+        waveCanvas.width = W;
+        waveCanvas.height = H;
+        const waveCtx = waveCanvas.getContext('2d');
+
+        const imgs = [];
+        let bgImg = null;
+        let fgImg = null;
+        let loadedCount = 0;
+        const filesToLoad = HAS_IMG ? [BG_FILE, ...(FG_FILE ? [FG_FILE] : []), ...KF_FILES] : [];
+        const totalToLoad = filesToLoad.length;
+        function notifyParentReady() {
+          if (window.parent && window.parent !== window) {
+            try { window.parent.postMessage({ type: 'hf-ready', slug: SLUG, duration: DUR }, '*'); } catch (_) {}
+          }
+        }
+        const readyPromise = new Promise((resolve) => {
+          if (totalToLoad === 0) {
+            renderAt(0);
+            notifyParentReady();
+            resolve();
+            return;
+          }
+          filesToLoad.forEach((src, idx) => {
+            const im = new Image();
+            imgs[idx] = im;
+            if (idx === 0) bgImg = im;
+            else if (FG_FILE && idx === 1) fgImg = im;
+            im.onload = () => {
+              loadedCount++;
+              if (loadedCount === totalToLoad) {
+                renderAt(0);
+                notifyParentReady();
+                resolve();
+              }
+            };
+            im.onerror = () => {
+              loadedCount++;
+              if (loadedCount === totalToLoad) {
+                renderAt(0);
+                notifyParentReady();
+                resolve();
+              }
+            };
+            im.src = src;
+          });
+        });
+
+        function syncCanvasSize() {
+          const vw = window.innerWidth || BASE_W;
+          const vh = window.innerHeight || BASE_H;
+          if (vw > 0 && vh > 0) {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const nextW = Math.min(BASE_W, Math.max(320, Math.round(vw * dpr)));
+            const nextH = Math.min(BASE_H, Math.max(180, Math.round(vh * dpr)));
+            if (canvas.width !== nextW || canvas.height !== nextH) {
+              canvas.width = nextW;
+              canvas.height = nextH;
+            }
+            if (waveCanvas.width !== nextW || waveCanvas.height !== nextH) {
+              waveCanvas.width = nextW;
+              waveCanvas.height = nextH;
+            }
+            W = nextW;
+            H = nextH;
+          }
+        }
+
+        function drawImageCover(targetCtx, img, scale, dx, dy, alpha, pixelArt) {
+          if (!img || !img.complete || !img.naturalWidth) return;
+          targetCtx.save();
+          targetCtx.globalAlpha = alpha;
+          targetCtx.imageSmoothingEnabled = !pixelArt;
+          const iw = img.naturalWidth || W;
+          const ih = img.naturalHeight || H;
+          const baseScale = Math.max(W / iw, H / ih) * scale;
+          const dw = iw * baseScale;
+          const dh = ih * baseScale;
+          targetCtx.drawImage(img, (W - dw) * 0.5 + dx, (H - dh) * 0.5 + dy, dw, dh);
+          targetCtx.restore();
+        }
+
+        function drawFgCover(targetCtx, img, scaleX, scaleY, dx, dy, alpha, pixelArt) {
+          if (!img || !img.complete || !img.naturalWidth) return;
+          targetCtx.save();
+          targetCtx.globalAlpha = alpha;
+          targetCtx.imageSmoothingEnabled = !pixelArt;
+          const iw = img.naturalWidth || W;
+          const ih = img.naturalHeight || H;
+          const baseScale = Math.max(W / iw, H / ih);
+          const dw = iw * baseScale * scaleX;
+          const dh = ih * baseScale * scaleY;
+          // Anchor near lower-center (85% H) so breathing/anticipation rises naturally from ground
+          const ax = W * 0.5 + dx;
+          const ay = H * 0.85 + dy;
+          targetCtx.drawImage(img, ax - dw * 0.5, ay - dh * 0.85, dw, dh);
+          targetCtx.restore();
+        }
+
+        function drawWaveBand(yStartPx, yEndPx, ampX, freqY, speedCycles, ang) {
+          waveCtx.clearRect(0, 0, W, H);
+          waveCtx.drawImage(canvas, 0, 0);
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          const step = 2;
+          for (let y = yStartPx; y < yEndPx; y += step) {
+            const normY = (y - yStartPx) / Math.max(1, yEndPx - yStartPx);
+            const env = Math.sin(normY * Math.PI);
+            const shift = Math.sin(y * freqY + ang * speedCycles) * ampX * env;
+            ctx.drawImage(waveCanvas, 0, y, W, step, shift, y, W, step);
+          }
+          ctx.restore();
+        }
+
+        function drawStar4(x, y, size, color) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(0, -size);
+          ctx.quadraticCurveTo(size * 0.14, -size * 0.14, size, 0);
+          ctx.quadraticCurveTo(size * 0.14, size * 0.14, 0, size);
+          ctx.quadraticCurveTo(-size * 0.14, size * 0.14, -size, 0);
+          ctx.quadraticCurveTo(-size * 0.14, -size * 0.14, 0, -size);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function renderProcedural(t, ang, s1, c1, S) {
+          // Deep dark backdrop derived from theme overlayRgb
+          ctx.fillStyle = 'rgb(' + OVERLAY_RGB + ')';
+          ctx.fillRect(0, 0, W, H);
+          const darkWash = ctx.createLinearGradient(0, 0, W, H);
+          darkWash.addColorStop(0, 'rgba(6, 9, 16, 0.72)');
+          darkWash.addColorStop(0.5, 'rgba(8, 12, 22, 0.58)');
+          darkWash.addColorStop(1, 'rgba(4, 6, 12, 0.82)');
+          ctx.fillStyle = darkWash;
+          ctx.fillRect(0, 0, W, H);
+
+          // Soft drifting ambient nebula/glow orbs
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const orbs = [
+            { cx: 0.28 + 0.04 * s1, cy: 0.34 + 0.03 * c1, r: 520 * S, col: PRI, a: 0.16 },
+            { cx: 0.74 - 0.04 * s1, cy: 0.66 - 0.03 * c1, r: 580 * S, col: SEC, a: 0.12 },
+            { cx: 0.50 + 0.03 * c1, cy: 0.50 + 0.02 * s1, r: 420 * S, col: PRI, a: 0.09 },
+          ];
+          for (const o of orbs) {
+            const g = ctx.createRadialGradient(o.cx * W, o.cy * H, 20 * S, o.cx * W, o.cy * H, o.r);
+            g.addColorStop(0, hexToRgba(o.col, o.a));
+            g.addColorStop(0.55, hexToRgba(o.col, o.a * 0.35));
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, W, H);
+          }
+
+          if (PROFILE === 'procedural_codex') {
+            // Concentric telemetry arcs + subtle precision grid
+            ctx.strokeStyle = hexToRgba(PRI, 0.10);
+            ctx.lineWidth = Math.max(1, S);
+            const grid = 80 * S;
+            for (let gx = 0; gx < W; gx += grid) {
+              ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+            }
+            for (let gy = 0; gy < H; gy += grid) {
+              ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+            }
+            ctx.save();
+            ctx.translate(W * 0.5, H * 0.5);
+            [240 * S, 380 * S, 520 * S].forEach((rad, idx) => {
+              ctx.save();
+              ctx.rotate(ang * (idx % 2 === 0 ? 1 : -1) * 0.5);
+              ctx.strokeStyle = hexToRgba(idx === 1 ? SEC : PRI, 0.18);
+              ctx.lineWidth = 1.5 * S;
+              ctx.setLineDash([28 * S, 18 * S, 8 * S, 18 * S]);
+              ctx.beginPath();
+              ctx.arc(0, 0, rad, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            });
+            ctx.restore();
+          } else if (PROFILE === 'procedural_claude') {
+            // Warm editorial silk light ribbons
+            for (let i = 0; i < 3; i++) {
+              ctx.beginPath();
+              const yBase = H * (0.32 + i * 0.18);
+              const xStep = Math.max(20, 60 * S);
+              for (let x = 0; x <= W; x += xStep) {
+                const y = yBase + Math.sin((x / S) * 0.003 + ang + i * 1.4) * 55 * S;
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+              }
+              ctx.strokeStyle = hexToRgba(i % 2 === 0 ? PRI : SEC, 0.15);
+              ctx.lineWidth = (42 - i * 10) * S;
+              ctx.stroke();
+            }
+          } else {
+            // Midnight Obsidian: subtle orbital arc + constellation dots
+            ctx.save();
+            ctx.translate(W * 0.5, H * 0.48);
+            ctx.rotate(-0.22);
+            ctx.strokeStyle = hexToRgba(PRI, 0.16);
+            ctx.lineWidth = 1.5 * S;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 560 * S, 170 * S, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Subtle floating particles (integer-cycle seamless wrap)
+          for (const p of particles.slice(0, 42)) {
+            const px = (((p.x + p.speedX * t) % 1) + 1) % 1 * W;
+            const py = (((p.y + p.speedY * t) % 1) + 1) % 1 * H;
+            const tw = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(ang * 2 + p.phase));
+            ctx.fillStyle = hexToRgba(p.useSec ? SEC : PRI, 0.45 * tw);
+            ctx.beginPath();
+            ctx.arc(px, py, p.r * 0.8 * S, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        const fxState = {
+          bgScale: 1.0,
+          bgX: 0,
+          bgY: 0,
+          fgScale: 1.0,
+          fgScaleY: 1.0,
+          fgX: 0,
+          fgY: 0,
+          charge: 0,
+          climax: 0,
+          shake: 0,
+          bloom: 0,
+          beamLen: 0,
+          ringExpand: 0,
+        };
+
+        let tl = null;
+        if (typeof gsap !== 'undefined') {
+          tl = gsap.timeline({ paused: true });
+          const b1 = DUR * 0.30;   // 0.0 -> 1.8s
+          const b2a = DUR * 0.1833; // 1.8 -> 2.9s
+          const b2b = DUR * 0.1833; // 2.9 -> 4.0s
+          const b3 = DUR - b1 - b2a - b2b; // 4.0 -> 6.0s
+
+          // Beat 1: Energy charge & hero anticipation rise
+          tl.to(fxState, {
+            bgScale: 1.016,
+            bgX: -0.004,
+            bgY: -0.002,
+            fgScale: 1.010,
+            fgScaleY: 1.018,
+            fgX: 0.003,
+            fgY: -0.005,
+            charge: 1.0,
+            climax: 0.12,
+            bloom: 0.35,
+            duration: b1,
+            ease: 'sine.inOut',
+          }, 0);
+
+          // Beat 2: Climax surge
+          tl.to(fxState, {
+            bgScale: 1.035,
+            bgX: 0.004,
+            bgY: 0.003,
+            fgScale: 1.024,
+            fgScaleY: 1.032,
+            fgX: -0.004,
+            fgY: -0.011,
+            charge: 0.85,
+            climax: 1.0,
+            shake: 1.0,
+            bloom: 0.85,
+            beamLen: 1.0,
+            duration: b2a,
+            ease: 'power2.out',
+          }, b1);
+
+          tl.to(fxState, {
+            ringExpand: 1.0,
+            climax: 0.82,
+            shake: 0.50,
+            bloom: 0.65,
+            duration: b2b,
+            ease: 'power1.inOut',
+          }, b1 + b2a);
+
+          // Beat 3: Smooth expo.out settle back to exact 0.0s state
+          tl.to(fxState, {
+            bgScale: 1.0,
+            bgX: 0,
+            bgY: 0,
+            fgScale: 1.0,
+            fgScaleY: 1.0,
+            fgX: 0,
+            fgY: 0,
+            charge: 0,
+            climax: 0,
+            shake: 0,
+            bloom: 0,
+            beamLen: 0,
+            ringExpand: 0,
+            duration: b3,
+            ease: 'expo.out',
+          }, b1 + b2a + b2b);
+
+          window.__timelines = window.__timelines || {};
+          window.__timelines['main'] = tl;
+        }
+
+        function renderAt(timeSec) {
+          syncCanvasSize();
+          const S = W / 1920;
+          const tSec = ((timeSec % DUR) + DUR) % DUR;
+          if (tl) tl.seek(tSec);
+          const t = tSec / DUR;
+          const ang = t * Math.PI * 2;
+          const s1 = Math.sin(ang);
+          const c1 = Math.cos(ang);
+
+          ctx.clearRect(0, 0, W, H);
+
+          if (!HAS_IMG) {
+            renderProcedural(t, ang, s1, c1, S);
+            return;
+          }
+
+          const isPixel = PROFILE === 'kaiju_pixel' || PROFILE === 'kaiju_crimson' || MOOD === 'pixel_retro';
+          const effMode = (
+            PROFILE === 'kaiju_crimson' || PROFILE === 'wlop_cosmic' || PROFILE === 'electric' ||
+            PROFILE === 'grotto' || PROFILE === 'eclipse' || PROFILE === 'kaiju_pixel'
+          ) ? PROFILE : MOOD;
+
+          const shakeAmp = (effMode === 'kaiju_crimson' || effMode === 'crimson_action' || effMode === 'kaiju_pixel' || effMode === 'pixel_retro')
+            ? fxState.shake * 5.0 * S
+            : fxState.shake * 1.4 * S;
+          const shakeX = Math.sin(ang * 14) * shakeAmp;
+          const shakeY = Math.cos(ang * 11) * shakeAmp * 0.7;
+
+          const bgZoom = isPixel ? (1.0 + (fxState.bgScale - 1.0) * 0.45) : fxState.bgScale;
+          const panX = fxState.bgX * W + shakeX;
+          const panY = fxState.bgY * H + shakeY;
+
+          // Plane 1: 4K Background (bg.webp)
+          drawImageCover(ctx, bgImg || imgs[0], bgZoom, panX, panY, 1, isPixel);
+
+          // Atmospheric color/bloom shift between background and foreground hero
+          if (fxState.bloom > 0.01) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            const hs0 = HOTSPOTS[0] || { x_norm: 0.5, y_norm: 0.4, r: 255, g: 180, b: 120 };
+            const atm = ctx.createRadialGradient(
+              hs0.x_norm * W + panX, hs0.y_norm * H + panY, 10 * S,
+              hs0.x_norm * W + panX, hs0.y_norm * H + panY, W * 0.55
+            );
+            atm.addColorStop(0, hexToRgba(PRI, 0.14 * fxState.bloom));
+            atm.addColorStop(0.55, hexToRgba(SEC, 0.06 * fxState.bloom));
+            atm.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = atm;
+            ctx.fillRect(0, 0, W, H);
+            ctx.restore();
+          }
+
+          // Plane 2: Feathered Foreground Hero (fg.png) with independent parallax + breathing/anticipation
+          const fgPanX = fxState.fgX * W + shakeX * 1.15;
+          const fgPanY = fxState.fgY * H + shakeY * 1.15;
+          if (fgImg && fgImg.complete && fgImg.naturalWidth) {
+            drawFgCover(ctx, fgImg, fxState.fgScale, fxState.fgScaleY, fgPanX, fgPanY, 1, isPixel);
+          }
+
+          if (effMode === 'eclipse' || effMode === 'solar_eclipse') {
+            const topHs = HOTSPOTS[0] || { x_norm: 0.5, y_norm: 0.375, radius_norm: 0.147 };
+            const isBuiltInEclipse = effMode === 'eclipse';
+            const ex = (isBuiltInEclipse ? W * 0.5 : W * topHs.x_norm) + panX;
+            const ey = (isBuiltInEclipse ? H * 0.375 : H * topHs.y_norm) + panY;
+            const er = (isBuiltInEclipse ? W * 0.147 : W * Math.max(0.10, topHs.radius_norm)) * bgZoom;
+
+            // 1. Subtle water ripple strictly on the lower shoreline
+            drawWaveBand(Math.round(H * 0.89), H, 2.5 + 1.5 * fxState.climax, 0.09, 2, ang);
+
+            // 2. Soft silver-white lunar rim corona + Beat 2 rotating corona rays
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const coronaPulse = 0.14 + 0.06 * fxState.charge + 0.12 * fxState.climax;
+            const cg = ctx.createRadialGradient(ex, ey, er * 0.99, ex, ey, er * (1.24 + 0.12 * fxState.climax));
+            cg.addColorStop(0, 'rgba(220, 236, 252, ' + coronaPulse.toFixed(3) + ')');
+            cg.addColorStop(0.45, 'rgba(160, 194, 224, ' + (coronaPulse * 0.45).toFixed(3) + ')');
+            cg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = cg;
+            ctx.beginPath();
+            ctx.arc(ex, ey, er * (1.28 + 0.12 * fxState.climax), 0, Math.PI * 2);
+            ctx.fill();
+
+            if (fxState.climax > 0.02) {
+              ctx.save();
+              ctx.translate(ex, ey);
+              ctx.rotate(ang * 0.5);
+              for (let r = 0; r < 12; r++) {
+                const a0 = (r / 12) * Math.PI * 2;
+                ctx.rotate((Math.PI * 2) / 12);
+                const rg = ctx.createLinearGradient(er * 0.95, 0, er * (1.45 + 0.35 * fxState.climax), 0);
+                rg.addColorStop(0, 'rgba(225, 240, 255, ' + (0.14 * fxState.climax).toFixed(3) + ')');
+                rg.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = rg;
+                ctx.beginPath();
+                ctx.moveTo(er * 0.95, -6 * S);
+                ctx.lineTo(er * (1.55 + 0.35 * fxState.climax), 0);
+                ctx.lineTo(er * 0.95, 6 * S);
+                ctx.closePath();
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+
+            // 3. Pinpoint silver-white dust grains gliding along the -12.6 deg elliptical rings
+            for (const d of eclipseDust) {
+              const oa = d.dir * ang + d.phase;
+              const lx = Math.cos(oa) * (d.rxNorm * W);
+              const ly = Math.sin(oa) * (d.ryNorm * H);
+              const ct = Math.cos(d.rot), st = Math.sin(d.rot);
+              const px = ex + (lx * ct - ly * st);
+              const py = ey + (lx * st + ly * ct);
+              const dist = Math.hypot(px - ex, py - ey);
+              if (Math.sin(oa) < 0 && dist < er * 1.01) continue;
+              const tw = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(ang * 2 + d.phase));
+              ctx.fillStyle = 'rgba(235, 245, 255, ' + (d.alpha * tw * (0.85 + 0.3 * fxState.climax)).toFixed(2) + ')';
+              ctx.beginPath();
+              ctx.arc(px, py, d.size * S, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          } else if (effMode === 'grotto' || effMode === 'bioluminescent') {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            // Stream caustic shimmer
+            for (let i = 0; i < 6; i++) {
+              const cx = W * (0.38 + i * 0.075) + Math.sin(ang + i * 1.4) * 18 * S;
+              const cy = H * (0.91 + (i % 2) * 0.035);
+              const ca = (0.04 + 0.035 * (0.5 + 0.5 * Math.sin(ang * 2 + i * 1.1))) * (0.8 + 0.5 * fxState.climax);
+              const cg = ctx.createRadialGradient(cx, cy, 4 * S, cx, cy, 68 * S);
+              cg.addColorStop(0, 'rgba(167, 243, 208, ' + ca.toFixed(3) + ')');
+              cg.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = cg;
+              ctx.beginPath();
+              ctx.ellipse(cx, cy, 68 * S, 16 * S, 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            // Swaying volumetric diagonal sunbeams (boosted in Beat 2)
+            const slantX = H * 1.15;
+            for (let i = 0; i < 5; i++) {
+              const bx = W * (-0.18 + i * 0.22) + Math.sin(ang + i * 1.3) * 24 * S;
+              const bw = (130 + (i % 2) * 50) * S;
+              const alpha = (0.055 + 0.035 * (0.5 + 0.5 * Math.sin(ang + i * 1.1))) * (0.75 + 0.65 * fxState.climax);
+              const grad = ctx.createLinearGradient(bx, 0, bx + slantX * 0.55, H * 0.9);
+              grad.addColorStop(0, 'rgba(225, 255, 248, ' + alpha.toFixed(3) + ')');
+              grad.addColorStop(0.55, hexToRgba(PRI, alpha * 0.55));
+              grad.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.moveTo(bx, 0);
+              ctx.lineTo(bx + bw, 0);
+              ctx.lineTo(bx + bw + slantX, H);
+              ctx.lineTo(bx + slantX, H);
+              ctx.closePath();
+              ctx.fill();
+            }
+
+            // Hotspot bioluminescent blooms (Beat 1 charge + Beat 2 pulse)
+            HOTSPOTS.forEach((hs, idx) => {
+              const pulse = (0.10 + 0.12 * fxState.charge + 0.14 * fxState.climax) * (0.7 + 0.3 * Math.sin(ang + idx * 1.2));
+              const rad = Math.max(90, hs.radius_norm * W * 0.9) * S * (W / 1920 > 1.2 ? 0.55 : 1.0);
+              const g = ctx.createRadialGradient(hs.x_norm * W + fgPanX, hs.y_norm * H + fgPanY, 6 * S, hs.x_norm * W + fgPanX, hs.y_norm * H + fgPanY, rad);
+              g.addColorStop(0, 'rgba(' + hs.r + ',' + hs.g + ',' + hs.b + ',' + pulse.toFixed(3) + ')');
+              g.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.arc(hs.x_norm * W + fgPanX, hs.y_norm * H + fgPanY, rad, 0, Math.PI * 2);
+              ctx.fill();
+            });
+
+            // Rising bioluminescent spores (seamless 1-cycle wrap)
+            for (const p of particles.slice(0, 52)) {
+              const px = (((p.x + Math.sin(ang + p.phase) * 0.018) % 1) + 1) % 1 * W;
+              const py = (((p.y - t) % 1) + 1) % 1 * H;
+              const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(ang * 2 + p.phase));
+              ctx.fillStyle = hexToRgba(p.isWhite ? '#fef9c3' : (p.useSec ? SEC : PRI), (0.52 + 0.25 * fxState.climax) * tw);
+              ctx.beginPath();
+              ctx.arc(px, py, p.r * 0.85 * S, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          } else if (effMode === 'electric' || effMode === 'neon_electric') {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            // 1. Hotspot energy surge (Beat 1 charge + Beat 2 climax)
+            const surge = 0.14 + 0.14 * fxState.charge + 0.18 * fxState.climax;
+            HOTSPOTS.forEach((hs, idx) => {
+              const eg = ctx.createRadialGradient(hs.x_norm * W + fgPanX, hs.y_norm * H + fgPanY, 10 * S, hs.x_norm * W + fgPanX, hs.y_norm * H + fgPanY, 190 * S);
+              eg.addColorStop(0, 'rgba(' + hs.r + ',' + hs.g + ',' + hs.b + ',' + (surge * (idx === 0 ? 1 : 0.7)).toFixed(3) + ')');
+              eg.addColorStop(0.5, hexToRgba(idx % 2 === 0 ? PRI : SEC, surge * 0.45));
+              eg.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = eg;
+              ctx.beginPath();
+              ctx.arc(hs.x_norm * W + fgPanX, hs.y_norm * H + fgPanY, 190 * S, 0, Math.PI * 2);
+              ctx.fill();
+            });
+
+            // 2. Crackling lightning arcs between detected hotspots during Beat 2 climax
+            if (fxState.climax > 0.08 && HOTSPOTS.length >= 2) {
+              for (let a = 0; a < HOTSPOTS.length; a++) {
+                const h1 = HOTSPOTS[a];
+                const h2 = HOTSPOTS[(a + 1) % HOTSPOTS.length];
+                const arcAlpha = fxState.climax * (0.45 + 0.55 * Math.abs(Math.sin(ang * 5 + a * 2.1)));
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                const steps = 8;
+                for (let s = 0; s <= steps; s++) {
+                  const u = s / steps;
+                  const jit = (s === 0 || s === steps) ? 0 : Math.sin(ang * 13 + s * 4.7 + a * 3) * 0.025;
+                  const lx = (h1.x_norm + (h2.x_norm - h1.x_norm) * u + jit) * W + fgPanX;
+                  const ly = (h1.y_norm + (h2.y_norm - h1.y_norm) * u - jit * 0.8) * H + fgPanY;
+                  if (s === 0) ctx.moveTo(lx, ly); else ctx.lineTo(lx, ly);
+                }
+                ctx.strokeStyle = hexToRgba(a % 2 === 0 ? PRI : SEC, 0.7 * arcAlpha);
+                ctx.lineWidth = 9 * S;
+                ctx.stroke();
+                ctx.strokeStyle = 'rgba(255,255,255,' + (0.9 * arcAlpha).toFixed(2) + ')';
+                ctx.lineWidth = 2.6 * S;
+                ctx.stroke();
+              }
+            }
+
+            // 3. Radiating comic lightning bolts
+            for (const b of electricBolts) {
+              const dt = Math.abs((((t - b.peak + 0.5) % 1) + 1) % 1 - 0.5);
+              const inten = Math.exp(-Math.pow(dt / b.width, 2)) * (0.55 + 0.65 * fxState.climax);
+              if (inten < 0.08) continue;
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+              const outerCol = b.colMode === 0 ? hexToRgba(PRI, 0.72 * inten) : (b.colMode === 1 ? hexToRgba(SEC, 0.72 * inten) : 'rgba(56, 189, 248, ' + (0.65 * inten).toFixed(2) + ')');
+              ctx.strokeStyle = outerCol;
+              ctx.lineWidth = 10 * S;
+              ctx.beginPath();
+              b.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x * W + fgPanX, pt.y * H + fgPanY) : ctx.lineTo(pt.x * W + fgPanX, pt.y * H + fgPanY));
+              ctx.stroke();
+              ctx.strokeStyle = 'rgba(255,255,255,' + (0.94 * Math.min(1, inten)).toFixed(2) + ')';
+              ctx.lineWidth = 3 * S;
+              ctx.stroke();
+            }
+
+            // 4. Pop-art halftone stars in upper sky
+            for (const p of particles.slice(0, 26)) {
+              if (p.y > 0.52) continue;
+              const tw = Math.max(0, Math.sin(ang * 2 + p.phase));
+              if (tw < 0.2) continue;
+              drawStar4(p.x * W, p.y * H, p.r * 2.2 * tw * S, hexToRgba(p.useSec ? SEC : PRI, 0.75 * tw));
+            }
+            ctx.restore();
+          } else if (effMode === 'kaiju_pixel' || effMode === 'pixel_retro') {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const blastHs = HOTSPOTS[0] || { x_norm: 0.40, y_norm: 0.76 };
+            const bx = (effMode === 'kaiju_pixel' ? 0.40 : blastHs.x_norm) * W + fgPanX;
+            const by = (effMode === 'kaiju_pixel' ? 0.76 : blastHs.y_norm) * H + fgPanY;
+            const blastPulse = 0.14 + 0.12 * fxState.charge + 0.16 * fxState.climax;
+            const bg = ctx.createRadialGradient(bx, by, 12 * S, bx, by, 240 * S);
+            bg.addColorStop(0, 'rgba(253, 224, 71, ' + blastPulse.toFixed(3) + ')');
+            bg.addColorStop(0.5, 'rgba(251, 146, 60, ' + (blastPulse * 0.6).toFixed(3) + ')');
+            bg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = bg;
+            ctx.beginPath();
+            ctx.arc(bx, by, 240 * S, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Crisp geometric shockwave in Beat 2
+            if (fxState.climax > 0.05) {
+              const ringR = (0.04 + 0.24 * fxState.ringExpand) * W;
+              ctx.strokeStyle = hexToRgba(PRI, 0.55 * fxState.climax);
+              ctx.lineWidth = Math.max(4, Math.round(6 * S));
+              ctx.strokeRect(bx - ringR * 0.7, by - ringR * 0.5, ringR * 1.4, ringR);
+            }
+
+            // Smooth gliding pixel sparks bursting from explosion
+            for (const sp of kaijuSparks) {
+              const lt = (t + sp.phase) % 1;
+              const px = (sp.x0 + sp.vx * lt) * W + fgPanX;
+              const py = (sp.y0 + sp.vy * lt) * H + fgPanY;
+              const alpha = Math.sin(lt * Math.PI) * (0.75 + 0.25 * fxState.climax);
+              ctx.globalAlpha = Math.min(1, alpha * 0.88);
+              ctx.fillStyle = sp.col;
+              const sz = Math.max(4, Math.round(sp.sz * S));
+              ctx.fillRect(px, py, sz, sz);
+            }
+            ctx.restore();
+          } else if (effMode === 'kaiju_crimson' || effMode === 'crimson_action') {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const charge = fxState.charge;
+            const blast = fxState.climax;
+
+            // 1. Beat 1: Energy charge pulses along detected hotspots + dorsal spine
+            if (effMode === 'kaiju_crimson') {
+              const spines = [
+                [0.57, 0.46], [0.56, 0.39], [0.55, 0.32], [0.53, 0.26], [0.50, 0.21]
+              ];
+              spines.forEach(([sx, sy], idx) => {
+                const wave = Math.max(0, Math.sin(ang - idx * 0.55));
+                const rad = (0.045 + 0.036 * wave * charge) * H;
+                const g = ctx.createRadialGradient(sx * W + fgPanX, sy * H + fgPanY, 0, sx * W + fgPanX, sy * H + fgPanY, rad);
+                g.addColorStop(0, 'rgba(255, 110, 60, ' + (0.48 * (0.25 + 0.75 * charge)).toFixed(3) + ')');
+                g.addColorStop(0.5, 'rgba(239, 68, 68, ' + (0.26 * (0.25 + 0.75 * charge)).toFixed(3) + ')');
+                g.addColorStop(1, 'rgba(239, 68, 68, 0)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(sx * W + fgPanX, sy * H + fgPanY, rad, 0, Math.PI * 2);
+                ctx.fill();
+              });
+            }
+            HOTSPOTS.forEach((hs, idx) => {
+              const wave = 0.5 + 0.5 * Math.sin(ang * 2 - idx * 0.9);
+              const rad = (0.05 + 0.05 * wave) * H * (0.4 + 0.8 * charge);
+              const g = ctx.createRadialGradient(hs.x_norm * W + fgPanX, hs.y_norm * H + fgPanY, 0, hs.x_norm * W + fgPanX, hs.y_norm * H + fgPanY, rad);
+              g.addColorStop(0, 'rgba(' + hs.r + ',' + hs.g + ',' + hs.b + ',' + (0.42 * charge).toFixed(3) + ')');
+              g.addColorStop(1, 'rgba(239, 68, 68, 0)');
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.arc(hs.x_norm * W + fgPanX, hs.y_norm * H + fgPanY, rad, 0, Math.PI * 2);
+              ctx.fill();
+            });
+
+            // 2. Beat 2: Blazing diagonal atomic-breath plasma beam from upper-center/jaw hotspot + sky shockwave ring
+            if (blast > 0.02) {
+              const sortedByY = HOTSPOTS.slice().sort((a, b) => a.y_norm - b.y_norm);
+              const jaw = effMode === 'kaiju_crimson' ? { x_norm: 0.43, y_norm: 0.16 } : (sortedByY[0] || { x_norm: 0.45, y_norm: 0.22 });
+              ctx.save();
+              ctx.translate(jaw.x_norm * W + fgPanX, jaw.y_norm * H + fgPanY);
+              ctx.rotate(-2.45);
+              const len = W * 0.68 * (0.35 + 0.65 * fxState.beamLen);
+              const bw = H * (0.040 + 0.062 * blast);
+              const bg = ctx.createLinearGradient(0, 0, len, 0);
+              bg.addColorStop(0, 'rgba(255, 244, 214, ' + (0.90 * blast).toFixed(3) + ')');
+              bg.addColorStop(0.18, 'rgba(255, 90, 40, ' + (0.74 * blast).toFixed(3) + ')');
+              bg.addColorStop(0.6, 'rgba(220, 38, 38, ' + (0.34 * blast).toFixed(3) + ')');
+              bg.addColorStop(1, 'rgba(220, 38, 38, 0)');
+              ctx.fillStyle = bg;
+              ctx.beginPath();
+              ctx.moveTo(0, -bw * 0.22);
+              ctx.lineTo(len, -bw);
+              ctx.lineTo(len, bw);
+              ctx.lineTo(0, bw * 0.22);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+
+              const ringR = (0.05 + 0.28 * fxState.ringExpand) * W;
+              ctx.strokeStyle = 'rgba(251, 146, 60, ' + (0.40 * blast).toFixed(3) + ')';
+              ctx.lineWidth = 3.5 * S;
+              ctx.beginPath();
+              ctx.arc((jaw.x_norm - 0.11) * W + panX, Math.max(0.06, jaw.y_norm - 0.08) * H + panY, ringR, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+
+            // 3. Wet street crimson firelight reflection pulse
+            const streetPulse = 0.5 + 0.5 * Math.sin(ang * 2);
+            const sg = ctx.createRadialGradient(0.54 * W, 0.96 * H, 0, 0.54 * W, 0.96 * H, 0.28 * W);
+            sg.addColorStop(0, 'rgba(249, 115, 22, ' + (0.16 + 0.18 * blast + 0.06 * streetPulse).toFixed(3) + ')');
+            sg.addColorStop(1, 'rgba(239, 68, 68, 0)');
+            ctx.fillStyle = sg;
+            ctx.fillRect(0.24 * W, 0.68 * H, 0.6 * W, 0.32 * H);
+
+            // 4. Flickering pixel neon windows on left/right alley buildings
+            for (const nw of neonWindows) {
+              const fl = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(ang * 3 + nw.phase));
+              ctx.globalAlpha = 0.22 * fl;
+              ctx.fillStyle = nw.col;
+              ctx.fillRect(nw.x * W + panX, nw.y * H + panY, nw.w * W, nw.h * H);
+            }
+
+            // 5. Smooth rising pixel embers (seamless 1-cycle wrap)
+            for (const p of particles.slice(0, 48)) {
+              const px = (((p.x + Math.sin(ang + p.phase) * 0.012) % 1) + 1) % 1 * W;
+              const py = (((p.y - t) % 1) + 1) % 1 * H;
+              const tw = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(ang * 2 + p.phase));
+              ctx.globalAlpha = (0.78 * tw) * (0.72 + 0.28 * blast);
+              ctx.fillStyle = p.isWhite ? '#fde68a' : (p.useSec ? SEC : PRI);
+              const sz = Math.max(4, Math.round(p.r * 1.4 * S));
+              ctx.fillRect(px, py, sz, sz);
+            }
+            ctx.restore();
+          } else if (effMode === 'wlop_cosmic' || effMode === 'cosmic_ethereal') {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            // Beat 1 & 2: Hotspot resonance aura
+            HOTSPOTS.forEach((hs, idx) => {
+              const a = (0.08 + 0.14 * fxState.charge + 0.16 * fxState.climax) * (0.75 + 0.25 * Math.sin(ang + idx));
+              const g = ctx.createRadialGradient(hs.x_norm * W + fgPanX, hs.y_norm * H + fgPanY, 6 * S, hs.x_norm * W + fgPanX, hs.y_norm * H + fgPanY, 180 * S);
+              g.addColorStop(0, 'rgba(' + hs.r + ',' + hs.g + ',' + hs.b + ',' + a.toFixed(3) + ')');
+              g.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.arc(hs.x_norm * W + fgPanX, hs.y_norm * H + fgPanY, 180 * S, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            // Beat 2: Orbital stardust ribbon
+            if (fxState.climax > 0.03) {
+              ctx.strokeStyle = hexToRgba(PRI, 0.22 * fxState.climax);
+              ctx.lineWidth = 3 * S;
+              ctx.beginPath();
+              for (let x = 0; x <= W; x += Math.max(24, 48 * S)) {
+                const u = x / W;
+                const y = H * (0.48 - 0.16 * Math.sin(u * Math.PI + ang * 0.5)) + Math.sin(u * 8 + ang) * 28 * S;
+                if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+              }
+              ctx.stroke();
+            }
+            // Twinkling golden city lights & orbital starlight along Earth horizon
+            for (const tw of wlopTwinkles) {
+              const b = (0.25 + 0.75 * (0.5 + 0.5 * Math.sin(ang * 2 + tw.phase))) * (0.8 + 0.35 * fxState.climax);
+              drawStar4(tw.x * W + panX, tw.y * H + panY, tw.r * b * S, tw.gold ? 'rgba(253, 224, 130, ' + (0.72 * Math.min(1, b)).toFixed(2) + ')' : 'rgba(186, 230, 253, ' + (0.68 * Math.min(1, b)).toFixed(2) + ')');
+            }
+            // Gentle stardust drifting around violinist bow (seamless 1-cycle wrap)
+            for (const p of particles.slice(0, 32)) {
+              const px = (((p.x + p.speedX * t) % 1) + 1) % 1 * W;
+              const py = (((p.y + p.speedY * t) % 1) + 1) % 1 * H;
+              const tw = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(ang * 2 + p.phase));
+              drawStar4(px, py, p.r * 1.6 * S, hexToRgba(p.useSec ? SEC : PRI, 0.55 * tw));
+            }
+            ctx.restore();
+          } else {
+            // Cinematic ambient & prompt-driven generic scene for any arbitrary image
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            HOTSPOTS.forEach((hs, idx) => {
+              const pulse = (0.08 + 0.10 * fxState.charge + 0.14 * fxState.climax) * (0.7 + 0.3 * Math.sin(ang + idx * 1.1));
+              const rad = Math.max(100, hs.radius_norm * W * 0.7) * S * (W / 1920 > 1.2 ? 0.55 : 1.0);
+              const g = ctx.createRadialGradient(hs.x_norm * W + fgPanX, hs.y_norm * H + fgPanY, 6 * S, hs.x_norm * W + fgPanX, hs.y_norm * H + fgPanY, rad);
+              g.addColorStop(0, 'rgba(' + hs.r + ',' + hs.g + ',' + hs.b + ',' + pulse.toFixed(3) + ')');
+              g.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.arc(hs.x_norm * W + fgPanX, hs.y_norm * H + fgPanY, rad, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            if (FX.sunbeams || fxState.climax > 0.15) {
+              const slantX = H * 0.9;
+              for (let i = 0; i < 4; i++) {
+                const bx = W * (0.05 + i * 0.25) + Math.sin(ang + i) * 20 * S;
+                const rayAlpha = (FX.sunbeams ? 0.08 : 0.045) * (0.6 + 0.6 * fxState.climax);
+                const grad = ctx.createLinearGradient(bx, 0, bx + slantX * 0.5, H * 0.85);
+                grad.addColorStop(0, hexToRgba(PRI, rayAlpha));
+                grad.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(bx, 0); ctx.lineTo(bx + 120 * S, 0);
+                ctx.lineTo(bx + 120 * S + slantX, H); ctx.lineTo(bx + slantX, H);
+                ctx.closePath(); ctx.fill();
+              }
+            }
+            for (const p of particles.slice(0, 48)) {
+              const px = (((p.x + p.speedX * t + Math.sin(ang + p.phase) * 0.015) % 1) + 1) % 1 * W;
+              const py = (((p.y + p.speedY * t) % 1) + 1) % 1 * H;
+              const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(ang * 2 + p.phase));
+              const col = p.isWhite ? 'rgba(255,255,255,' + (0.65 * tw).toFixed(2) + ')' : hexToRgba(p.useSec ? SEC : PRI, 0.65 * tw);
+              if (FX.stars && p.isWhite) {
+                drawStar4(px, py, p.r * 1.9 * S, col);
+              } else {
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.arc(px, py, p.r * S, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+            ctx.restore();
+          }
+        }
+
+        window.addEventListener('hf-seek', function (e) {
+          if (e && e.detail && typeof e.detail.waitUntil === 'function' && loadedCount < totalToLoad) {
+            e.detail.waitUntil(readyPromise);
+          }
+          renderAt((e && e.detail && typeof e.detail.time === 'number') ? e.detail.time : 0);
+        });
+        window.addEventListener('message', function (e) {
+          if (e && e.data && e.data.type === 'hf-seek' && typeof e.data.time === 'number') {
+            renderAt(e.data.time);
+          }
+        });
+        renderAt(0);
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,289 @@
+{
+  "ok": true,
+  "pipelineVersion": "7-stage-v1",
+  "model": "gemini-3.5-flash-lite",
+  "mood": "cosmic_ethereal",
+  "hotspots": [
+    {
+      "x": 0.5,
+      "y": 0.35,
+      "r": 0.2,
+      "role": "core"
+    }
+  ],
+  "isPixelArt": false,
+  "motionBudget": "subtle",
+  "negativePrompt": "shaking camera, erratic morphing, fast cuts, deformed mountains, blurry textures, watermark",
+  "palette": {
+    "primary": "#1A2634",
+    "secondary": "#C0D0E0"
+  },
+  "stages": {
+    "stage1_subjectAnalysis": {
+      "subjects": [
+        {
+          "identity": "Celestial Sphere / Black Hole",
+          "role": "focal_object",
+          "anatomyAndAttire": "A solid dark circular body filled with faint starry speckles, anchored against a textured cosmic sky.",
+          "pose": "Centered in the upper-midframe, stationary against the mountain horizon.",
+          "expression": "Impassive, colossal, cosmic presence.",
+          "movableParts": [
+            "orbiting ring dust particles",
+            "subtle surface twinkle variations"
+          ],
+          "props": [
+            "orbital dust rings"
+          ],
+          "bbox": {
+            "x": 0.35,
+            "y": 0.15,
+            "w": 0.3,
+            "h": 0.45
+          }
+        },
+        {
+          "identity": "Vestrahorn Mountain Range",
+          "role": "antagonist",
+          "anatomyAndAttire": "Rugged, sharp, dark mountain peaks with snow highlights along ridges, descending to a dark shoreline and sea.",
+          "pose": "Fixed along the lower midground horizon spanning across the frame width.",
+          "expression": "Eternal and stoic.",
+          "movableParts": [
+            "falling snow dust",
+            "drifting cloud formations overhead"
+          ],
+          "props": [
+            "shoreline water ripples"
+          ],
+          "bbox": {
+            "x": 0.05,
+            "y": 0.65,
+            "w": 0.9,
+            "h": 0.3
+          }
+        }
+      ],
+      "primarySubjectSummary": "A massive, deep-black celestial sphere (eclipse/black hole) hovering above jagged, snow-dusted mountains, surrounded by luminous orbiting rings of cosmic dust."
+    },
+    "stage2_contextAnalysis": {
+      "location": "A surreal Arctic coastal landscape under a cosmic anomaly.",
+      "timeOfDay": "timeless",
+      "weather": "cosmic_wind",
+      "lighting": "Subtle moonlight/starlight illumination catching mountain snow ridges and glistening along the orbital ring dust particles, cold blue-grey color palette.",
+      "atmosphere": "Heavy, mystical, quiet, and grainy with atmospheric noise.",
+      "depthLayers": [
+        "foreground sea and dark shore",
+        "midground jagged snow-capped mountains",
+        "background cosmic sky with dark sphere and tilted orbital rings"
+      ],
+      "genre": "cosmic fantasy",
+      "artStyle": {
+        "medium": "photorealistic composite / digital art",
+        "renderingTechnique": "textured film grain with high-contrast celestial lighting",
+        "isPixelArt": false,
+        "palette": {
+          "primary": "#1A2634",
+          "secondary": "#C0D0E0"
+        }
+      },
+      "environmentalElements": [
+        "dust particles drifting along orbital tracks",
+        "slow-rolling cloud layers",
+        "gentle tide movements on the shore"
+      ]
+    },
+    "stage3_currentActionAnalysis": {
+      "frame0Situation": "The cosmic sphere floats motionless in the sky while orbital dust streams slowly along its inclined tracks; clouds drift lazily behind the celestial body.",
+      "activeForces": [
+        "gravitational pull of the central sphere",
+        "upper atmospheric wind currents"
+      ],
+      "frozenMotionCues": [
+        "glistening specs of light caught mid-orbit along the ring trajectories",
+        "turbulent wisps of clouds wrapping around the horizon"
+      ],
+      "energyState": "pulsing",
+      "cameraFraming": "wide-angle cinematic landscape shot, locked off with deep focal depth"
+    },
+    "stage4_actionPrediction": {
+      "logicalNextActions": [
+        "dust particles continue streaming smoothly along the glowing elliptical orbital paths",
+        "upper cloud layers drift slowly across the background sky",
+        "tide gently laps against the foreground shore, returning to exact starting levels"
+      ],
+      "physicalCauseAndEffect": [
+        "orbital particles follow curved gravitational trajectories around the dark sphere",
+        "cloud cover shifts position gradually before seamlessly looping"
+      ],
+      "predictedTrajectory": "A steady, mesmerizing 5-second loop where orbital rings flow continuously and environmental lighting breathes subtly.",
+      "secondaryMotion": [
+        "glimmering sparkles pulsing gently along the orbital rings",
+        "subtle atmospheric shimmer across the sky"
+      ],
+      "avoidedIrreversibleEvents": [
+        "no sudden camera pans",
+        "no explosive celestial deformation",
+        "no abrupt changes in mountain geometry"
+      ]
+    },
+    "stage5_loopScriptInference": {
+      "narrativeSummary": "A mesmerizing cosmic vista where celestial rings continuously orbit a massive dark sphere above eternal snow-capped mountains.",
+      "motionMode": "ambient",
+      "loopStrategy": "cyclic_return",
+      "loopClosurePlan": "Particles on the elliptical rings complete a full circuit and re-enter their exact initial positions and opacities at t=1.0.",
+      "beats": [
+        {
+          "beatIndex": 1,
+          "phase": "anticipation",
+          "tStart": 0.0,
+          "tEnd": 0.35,
+          "subjectAction": "Orbital dust streams begin accelerating slightly along the glowing paths.",
+          "environmentReaction": "Clouds drift gently to the right behind the black sphere.",
+          "cameraMove": "Static locked-off wide shot.",
+          "vfxCues": [
+            "subtle brightening of ring sparkles"
+          ]
+        },
+        {
+          "beatIndex": 2,
+          "phase": "climax",
+          "tStart": 0.35,
+          "tEnd": 0.72,
+          "subjectAction": "Peak flow speed along the rings; stellar speckles inside the dark sphere pulse softly.",
+          "environmentReaction": "Foreground waves lap onto the dark sand shore.",
+          "cameraMove": "Imperceptible slow push-in.",
+          "vfxCues": [
+            "ambient cosmic glow intensity peak"
+          ]
+        },
+        {
+          "beatIndex": 3,
+          "phase": "recovery",
+          "tStart": 0.72,
+          "tEnd": 1.0,
+          "subjectAction": "Ring particles ease back into precise frame-0 positions and densities.",
+          "environmentReaction": "Clouds and waves settle back to initial state.",
+          "cameraMove": "Returns smoothly to opening framing.",
+          "vfxCues": [
+            "sparkle distribution matches exact frame-0 map",
+            "return"
+          ]
+        }
+      ],
+      "negativePrompt": "shaking camera, erratic morphing, fast cuts, deformed mountains, blurry textures, watermark",
+      "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A massive, deep-black celestial sphere (eclipse/black hole) hovering above jagged, snow-dusted mountains, surrounded by luminous orbiting rings of cosmic dust; The cosmic sphere floats motionless in the sky while orbital dust streams slowly along its inclined tracks; clouds drift lazily behind the celestial body). Predicted physical motion: A steady, mesmerizing 5-second loop where orbital rings flow continuously and environmental lighting breathes subtly. Beat 1 (anticipation): Orbital dust streams begin accelerating slightly along the glowing paths, Clouds drift gently to the right behind the black sphere, Static locked-off wide shot. Beat 2 (climax): Peak flow speed along the rings; stellar speckles inside the dark sphere pulse softly, Foreground waves lap onto the dark sand shore, Imperceptible slow push-in. Beat 3 (recovery): Ring particles ease back into precise frame-0 positions and densities, Clouds and waves settle back to initial state, Returns smoothly to opening framing. Secondary physics: glimmering sparkles pulsing gently along the orbital rings, subtle atmospheric shimmer across the sky. Seamless loop closure: Particles on the elliptical rings complete a full circuit and re-enter their exact initial positions and opacities at t=1.0. Strict fidelity: preserve exact character face, identity, photorealistic composite / digital art (textured film grain with high-contrast celestial lighting) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering."
+    }
+  },
+  "characters": [
+    {
+      "identity": "Celestial Sphere / Black Hole",
+      "role": "focal_object",
+      "anatomyAndAttire": "A solid dark circular body filled with faint starry speckles, anchored against a textured cosmic sky.",
+      "pose": "Centered in the upper-midframe, stationary against the mountain horizon.",
+      "expression": "Impassive, colossal, cosmic presence.",
+      "movableParts": [
+        "orbiting ring dust particles",
+        "subtle surface twinkle variations"
+      ],
+      "props": [
+        "orbital dust rings"
+      ],
+      "bbox": {
+        "x": 0.35,
+        "y": 0.15,
+        "w": 0.3,
+        "h": 0.45
+      }
+    },
+    {
+      "identity": "Vestrahorn Mountain Range",
+      "role": "antagonist",
+      "anatomyAndAttire": "Rugged, sharp, dark mountain peaks with snow highlights along ridges, descending to a dark shoreline and sea.",
+      "pose": "Fixed along the lower midground horizon spanning across the frame width.",
+      "expression": "Eternal and stoic.",
+      "movableParts": [
+        "falling snow dust",
+        "drifting cloud formations overhead"
+      ],
+      "props": [
+        "shoreline water ripples"
+      ],
+      "bbox": {
+        "x": 0.05,
+        "y": 0.65,
+        "w": 0.9,
+        "h": 0.3
+      }
+    }
+  ],
+  "setting": {
+    "location": "A surreal Arctic coastal landscape under a cosmic anomaly.",
+    "timeOfDay": "timeless",
+    "weather": "cosmic_wind",
+    "lighting": "Subtle moonlight/starlight illumination catching mountain snow ridges and glistening along the orbital ring dust particles, cold blue-grey color palette.",
+    "atmosphere": "Heavy, mystical, quiet, and grainy with atmospheric noise.",
+    "depthLayers": [
+      "foreground sea and dark shore",
+      "midground jagged snow-capped mountains",
+      "background cosmic sky with dark sphere and tilted orbital rings"
+    ]
+  },
+  "genre": "cosmic fantasy",
+  "artStyle": {
+    "medium": "photorealistic composite / digital art",
+    "renderingTechnique": "textured film grain with high-contrast celestial lighting",
+    "isPixelArt": false,
+    "palette": {
+      "primary": "#1A2634",
+      "secondary": "#C0D0E0"
+    }
+  },
+  "currentSituation": "The cosmic sphere floats motionless in the sky while orbital dust streams slowly along its inclined tracks; clouds drift lazily behind the celestial body.",
+  "continuationScript": {
+    "narrativeSummary": "A mesmerizing cosmic vista where celestial rings continuously orbit a massive dark sphere above eternal snow-capped mountains.",
+    "motionMode": "ambient",
+    "loopStrategy": "cyclic_return",
+    "loopClosurePlan": "Particles on the elliptical rings complete a full circuit and re-enter their exact initial positions and opacities at t=1.0.",
+    "beats": [
+      {
+        "beatIndex": 1,
+        "phase": "anticipation",
+        "tStart": 0.0,
+        "tEnd": 0.35,
+        "subjectAction": "Orbital dust streams begin accelerating slightly along the glowing paths.",
+        "environmentReaction": "Clouds drift gently to the right behind the black sphere.",
+        "cameraMove": "Static locked-off wide shot.",
+        "vfxCues": [
+          "subtle brightening of ring sparkles"
+        ]
+      },
+      {
+        "beatIndex": 2,
+        "phase": "climax",
+        "tStart": 0.35,
+        "tEnd": 0.72,
+        "subjectAction": "Peak flow speed along the rings; stellar speckles inside the dark sphere pulse softly.",
+        "environmentReaction": "Foreground waves lap onto the dark sand shore.",
+        "cameraMove": "Imperceptible slow push-in.",
+        "vfxCues": [
+          "ambient cosmic glow intensity peak"
+        ]
+      },
+      {
+        "beatIndex": 3,
+        "phase": "recovery",
+        "tStart": 0.72,
+        "tEnd": 1.0,
+        "subjectAction": "Ring particles ease back into precise frame-0 positions and densities.",
+        "environmentReaction": "Clouds and waves settle back to initial state.",
+        "cameraMove": "Returns smoothly to opening framing.",
+        "vfxCues": [
+          "sparkle distribution matches exact frame-0 map",
+          "return"
+        ]
+      }
+    ]
+  },
+  "motionMode": "ambient",
+  "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A massive, deep-black celestial sphere (eclipse/black hole) hovering above jagged, snow-dusted mountains, surrounded by luminous orbiting rings of cosmic dust; The cosmic sphere floats motionless in the sky while orbital dust streams slowly along its inclined tracks; clouds drift lazily behind the celestial body). Predicted physical motion: A steady, mesmerizing 5-second loop where orbital rings flow continuously and environmental lighting breathes subtly. Beat 1 (anticipation): Orbital dust streams begin accelerating slightly along the glowing paths, Clouds drift gently to the right behind the black sphere, Static locked-off wide shot. Beat 2 (climax): Peak flow speed along the rings; stellar speckles inside the dark sphere pulse softly, Foreground waves lap onto the dark sand shore, Imperceptible slow push-in. Beat 3 (recovery): Ring particles ease back into precise frame-0 positions and densities, Clouds and waves settle back to initial state, Returns smoothly to opening framing. Secondary physics: glimmering sparkles pulsing gently along the orbital rings, subtle atmospheric shimmer across the sky. Seamless loop closure: Particles on the elliptical rings complete a full circuit and re-enter their exact initial positions and opacities at t=1.0. Strict fidelity: preserve exact character face, identity, photorealistic composite / digital art (textured film grain with high-contrast celestial lighting) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering.",
+  "stagesValid": true
+}

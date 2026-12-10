@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "score": 94.4,
+  "video": "C:\\Users\\HOMIE\\.gemini\\config\\skills\\antigravity-custom-theme\\themes\\assets\\kaiju_crimson_live.mp4",
+  "stream": {
+    "width": 3840,
+    "height": 2160,
+    "fps": 60.0,
+    "frameCount": 242,
+    "durationSec": 4.033
+  },
+  "metrics": {
+    "meanStepMad": 18.825,
+    "medianStepMad": 17.076,
+    "maxStepMad": 43.619,
+    "maxDeviationFromFrame0": 60.869,
+    "meanOpticalFlowPx": 4.497,
+    "flowSpatialStdPx": 1.363,
+    "frozenIntervalRatio": 0.0,
+    "flickerRatio": 0.0,
+    "loopSeamMad": 0.403,
+    "loopSeamCorr": 0.9999,
+    "sourceFrame0Mad": 14.248,
+    "sourceFrame0Corr": 0.8684
+  },
+  "visionQc": {
+    "ran": true,
+    "model": "gemini-3.5-flash-lite",
+    "scores": {
+      "subjectPreservation": 9.0,
+      "motionRealism": 8.0,
+      "storyboardAlignment": 9.0,
+      "artifactFree": 9.0
+    },
+    "averageScore": 8.75,
+    "verdict": "pass",
+    "notes": "Good atmospheric loop featuring Godzilla's glowing dorsal plates charging up amidst the cityscape."
+  },
+  "failures": [],
+  "warnings": []
+}

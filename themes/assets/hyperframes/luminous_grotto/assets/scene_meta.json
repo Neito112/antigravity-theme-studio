@@ -1,0 +1,36 @@
+{
+  "width": 3840,
+  "height": 2160,
+  "fgRatio": 0.1353,
+  "mood": "cosmic_ethereal",
+  "palette": {
+    "primary": "#1c3b71",
+    "secondary": "#67cbba"
+  },
+  "hotspots": [
+    {
+      "x_norm": 0.6808,
+      "y_norm": 0.9276,
+      "radius_norm": 0.1069,
+      "r": 64,
+      "g": 162,
+      "b": 215
+    },
+    {
+      "x_norm": 0.8905,
+      "y_norm": 0.0056,
+      "radius_norm": 0.06,
+      "r": 141,
+      "g": 234,
+      "b": 254
+    },
+    {
+      "x_norm": 0.8967,
+      "y_norm": 0.6908,
+      "radius_norm": 0.06,
+      "r": 254,
+      "g": 140,
+      "b": 207
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "width": 3840,
+  "height": 2160,
+  "fgRatio": 0.2017,
+  "mood": "pixel_retro",
+  "palette": {
+    "primary": "#53b6ae",
+    "secondary": "#c7ea58"
+  },
+  "hotspots": [
+    {
+      "x_norm": 0.4131,
+      "y_norm": 0.6992,
+      "radius_norm": 0.1465,
+      "r": 233,
+      "g": 135,
+      "b": 48
+    },
+    {
+      "x_norm": 0.8873,
+      "y_norm": 0.2813,
+      "radius_norm": 0.1805,
+      "r": 201,
+      "g": 236,
+      "b": 88
+    },
+    {
+      "x_norm": 0.6526,
+      "y_norm": 0.5292,
+      "radius_norm": 0.1502,
+      "r": 200,
+      "g": 235,
+      "b": 87
+    }
+  ]
+}

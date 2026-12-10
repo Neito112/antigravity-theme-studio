@@ -1,0 +1,36 @@
+{
+  "width": 3840,
+  "height": 2160,
+  "fgRatio": 0.1737,
+  "mood": "cinematic_ambient",
+  "palette": {
+    "primary": "#3a627f",
+    "secondary": "#97675b"
+  },
+  "hotspots": [
+    {
+      "x_norm": 0.4883,
+      "y_norm": 0.5014,
+      "radius_norm": 0.0617,
+      "r": 212,
+      "g": 138,
+      "b": 69
+    },
+    {
+      "x_norm": 0.9781,
+      "y_norm": 0.7939,
+      "radius_norm": 0.073,
+      "r": 253,
+      "g": 239,
+      "b": 194
+    },
+    {
+      "x_norm": 0.1987,
+      "y_norm": 0.5292,
+      "radius_norm": 0.1133,
+      "r": 250,
+      "g": 232,
+      "b": 194
+    }
+  ]
+}

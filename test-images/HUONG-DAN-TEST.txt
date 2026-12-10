@@ -1,0 +1,28 @@
+TEST TINH NANG LOAD ANH MOI (any-image fallback) - Antigravity Theme Studio
+====================================================================
+Dat tai: .gemini\config\skills\antigravity-custom-theme\test-images\
+
+CACH TEST (luc nao ranh thi lam, moi anh mat < 1 phut):
+1. Mo Antigravity, bam nut ✨ tren topbar (hoac mo Custom Theme Studio).
+2. Keo-tha (drag & drop) mot anh trong thu muc nay vao, hoac bam vao o nhap anh roi chon file.
+3. DOI: AI se co ve 4K truoc (1-2 phut neu quota con). Neu quota het / AI loi,
+   theme VAN DUOC AP DUNG NGAY bang palette tu dong - do la tinh nang moi.
+4. Ket qua dung:
+   - Theme doi theo mau anh, nen 4K phu kin man hinh, chu van doc duoc.
+   - Hien dong chu: "AI khong dung duoc (...), da tao bang palette tu dong."
+   - Khong bao loi, khong mat anh.
+
+CAC ANH VA KY VONG:
+- 1-do-portrait.jpg  : anh doc do, chu de do dam.
+- 2-xam.png          : anh xam don sac -> accent xanh slate (khong do hong).
+- 3-trong-suot.png   : anh trong suot -> lay mau hinh tron xanh/vang, nen khong bi trang xoa.
+- 4-rat-nho.png      : anh 8x8 -> van ra theme xanh la, nen 4K khong vo.
+- 5-pastel.jpg        : anh pastel nhat -> theme van tuong phan doc duoc.
+- 6-sang-ban-ngay.jpg : anh sang choi -> kinh toi van dam, chu khong bi choi.
+
+KIEM TRA BAN CODE DANG CHAY (tuy chon, tren may):
+  cd .gemini\config\skills\antigravity-custom-theme
+  node scripts\verify_cdp.js
+  -> phai thay engineVersion: "any-image-fallback-1" va PASS.
+
+NEU THAT BAI: chup man hinh loi + ten file anh, gui Ni-Oh.

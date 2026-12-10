@@ -1,0 +1,1734 @@
+{
+  "ok": true,
+  "pipelineVersion": "7-stage-v1",
+  "model": "gemini-3.5-flash-lite",
+  "mood": "neon_electric",
+  "hotspots": [
+    {
+      "x": 0.5,
+      "y": 0.45,
+      "r": 0.18,
+      "role": "core"
+    },
+    {
+      "x": 0.51,
+      "y": 0.28,
+      "r": 0.08,
+      "role": "eyes"
+    }
+  ],
+  "isPixelArt": false,
+  "motionBudget": "dynamic",
+  "negativePrompt": "photorealistic, 3d render, blurry, deformed, low quality, extra limbs, muted colors, off-palette blue lasers",
+  "palette": {
+    "primary": "#ffe600",
+    "secondary": "#ff3399"
+  },
+  "hyperframes": {
+    "composition": "16:9",
+    "durationSeconds": 5.0,
+    "fps": 60,
+    "isPixelArt": false,
+    "vfxEffects": {
+      "snow": false,
+      "stars": true,
+      "embers": false,
+      "water": false,
+      "sunbeams": false,
+      "lightning": true,
+      "smoke": true,
+      "wind": true,
+      "bokeh": false
+    },
+    "layers": [
+      {
+        "id": "background",
+        "role": "world_backdrop",
+        "parallaxDepth": 0.45,
+        "source": "bg"
+      },
+      {
+        "id": "midground_atmosphere",
+        "role": "depth_atmosphere",
+        "parallaxDepth": 0.75,
+        "elements": [
+          "lightning bolts",
+          "comic smoke plumes",
+          "halftone dot patterns",
+          "sparkles and stars",
+          "cracked textured ground"
+        ]
+      },
+      {
+        "id": "foreground_subject",
+        "role": "hero_subject",
+        "parallaxDepth": 1.15,
+        "bbox": {
+          "x": 0.25,
+          "y": 0.08,
+          "w": 0.58,
+          "h": 0.65
+        },
+        "anchor": {
+          "x": 0.54,
+          "y": 0.405
+        },
+        "animatedParts": [
+          "jaw",
+          "tongue",
+          "arms",
+          "claws",
+          "dorsal spikes",
+          "ears"
+        ]
+      },
+      {
+        "id": "foreground_vfx",
+        "role": "particles_and_energy",
+        "parallaxDepth": 1.35,
+        "hotspots": [
+          {
+            "x": 0.5,
+            "y": 0.45,
+            "r": 0.18,
+            "role": "core"
+          },
+          {
+            "x": 0.51,
+            "y": 0.28,
+            "r": 0.08,
+            "role": "eyes"
+          }
+        ],
+        "activeEffects": [
+          "stars",
+          "lightning",
+          "smoke",
+          "wind"
+        ]
+      },
+      {
+        "id": "lighting_grade",
+        "role": "color_and_bloom",
+        "parallaxDepth": 1.0,
+        "palette": {
+          "primary": "#ffe600",
+          "secondary": "#ff3399"
+        }
+      }
+    ],
+    "parallax": {
+      "bgScaleMax": 1.04,
+      "fgScaleMax": 1.03,
+      "subjectBbox": {
+        "x": 0.25,
+        "y": 0.08,
+        "w": 0.58,
+        "h": 0.65
+      },
+      "subjectAnchor": {
+        "x": 0.54,
+        "y": 0.405
+      }
+    },
+    "loopBoundary": {
+      "strategy": "cyclic_return",
+      "resetWindowNorm": 0.1,
+      "seamless": true
+    },
+    "hyperframesPlan": {
+      "depthLayers": [
+        {
+          "id": "sky_backdrop",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": -0.8,
+          "motionType": "drift"
+        },
+        {
+          "id": "midground",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.25,
+            "w": 1.0,
+            "h": 0.75
+          },
+          "zDepth": -0.25,
+          "motionType": "pulse"
+        },
+        {
+          "id": "hero_subject",
+          "bbox": {
+            "x": 0.25,
+            "y": 0.08,
+            "w": 0.58,
+            "h": 0.65
+          },
+          "zDepth": 0.4,
+          "motionType": "sway"
+        },
+        {
+          "id": "foreground_frame",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": 0.85,
+          "motionType": "drift"
+        }
+      ],
+      "focalMotionZones": [
+        {
+          "id": "zone_1",
+          "label": "jaw",
+          "bbox": {
+            "x": 0.32,
+            "y": 0.27,
+            "w": 0.36,
+            "h": 0.36
+          },
+          "motion": "beam_charge",
+          "intensity": 0.85,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_2",
+          "label": "tongue",
+          "bbox": {
+            "x": 0.43,
+            "y": 0.2,
+            "w": 0.16,
+            "h": 0.16
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_3",
+          "label": "arms",
+          "bbox": {
+            "x": 0.25,
+            "y": 0.08,
+            "w": 0.58,
+            "h": 0.65
+          },
+          "motion": "bow_sweep",
+          "intensity": 0.65,
+          "directionDeg": 18
+        },
+        {
+          "id": "zone_4",
+          "label": "claws",
+          "bbox": {
+            "x": 0.25,
+            "y": 0.08,
+            "w": 0.58,
+            "h": 0.65
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        }
+      ],
+      "cameraTrajectory": {
+        "type": "pendulum_drift",
+        "zoomRange": [
+          1.0,
+          1.04
+        ],
+        "panX": 0.005,
+        "panY": 0.01,
+        "tiltDeg": 0.5
+      },
+      "lightingCues": {
+        "keyLightOrigin": {
+          "x": 0.5,
+          "y": 0.45
+        },
+        "rimColor": "#ff3399",
+        "sweepType": "flicker",
+        "intensity": 0.85
+      },
+      "registryPresets": [
+        "starfield",
+        "light-sweep-pass",
+        "grain-overlay"
+      ]
+    }
+  },
+  "hyperframesPlan": {
+    "depthLayers": [
+      {
+        "id": "sky_backdrop",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.0,
+          "w": 1.0,
+          "h": 1.0
+        },
+        "zDepth": -0.8,
+        "motionType": "drift"
+      },
+      {
+        "id": "midground",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.25,
+          "w": 1.0,
+          "h": 0.75
+        },
+        "zDepth": -0.25,
+        "motionType": "pulse"
+      },
+      {
+        "id": "hero_subject",
+        "bbox": {
+          "x": 0.25,
+          "y": 0.08,
+          "w": 0.58,
+          "h": 0.65
+        },
+        "zDepth": 0.4,
+        "motionType": "sway"
+      },
+      {
+        "id": "foreground_frame",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.0,
+          "w": 1.0,
+          "h": 1.0
+        },
+        "zDepth": 0.85,
+        "motionType": "drift"
+      }
+    ],
+    "focalMotionZones": [
+      {
+        "id": "zone_1",
+        "label": "jaw",
+        "bbox": {
+          "x": 0.32,
+          "y": 0.27,
+          "w": 0.36,
+          "h": 0.36
+        },
+        "motion": "beam_charge",
+        "intensity": 0.85,
+        "directionDeg": 0
+      },
+      {
+        "id": "zone_2",
+        "label": "tongue",
+        "bbox": {
+          "x": 0.43,
+          "y": 0.2,
+          "w": 0.16,
+          "h": 0.16
+        },
+        "motion": "glow_pulse",
+        "intensity": 0.65,
+        "directionDeg": 0
+      },
+      {
+        "id": "zone_3",
+        "label": "arms",
+        "bbox": {
+          "x": 0.25,
+          "y": 0.08,
+          "w": 0.58,
+          "h": 0.65
+        },
+        "motion": "bow_sweep",
+        "intensity": 0.65,
+        "directionDeg": 18
+      },
+      {
+        "id": "zone_4",
+        "label": "claws",
+        "bbox": {
+          "x": 0.25,
+          "y": 0.08,
+          "w": 0.58,
+          "h": 0.65
+        },
+        "motion": "glow_pulse",
+        "intensity": 0.65,
+        "directionDeg": 0
+      }
+    ],
+    "cameraTrajectory": {
+      "type": "pendulum_drift",
+      "zoomRange": [
+        1.0,
+        1.04
+      ],
+      "panX": 0.005,
+      "panY": 0.01,
+      "tiltDeg": 0.5
+    },
+    "lightingCues": {
+      "keyLightOrigin": {
+        "x": 0.5,
+        "y": 0.45
+      },
+      "rimColor": "#ff3399",
+      "sweepType": "flicker",
+      "intensity": 0.85
+    },
+    "registryPresets": [
+      "starfield",
+      "light-sweep-pass",
+      "grain-overlay"
+    ]
+  },
+  "stages": {
+    "stage1_subjectAnalysis": {
+      "subjects": [
+        {
+          "identity": "Phantom Beast (Gengar-inspired)",
+          "role": "protagonist",
+          "appearance": "Dark violet/black body with spiky ears and dorsal spikes, bright yellow eyes with reddish pupils, sharp white teeth in a wide grin, long draping magenta/pink tongue.",
+          "anatomyAndAttire": "Dark violet/black body with spiky ears and dorsal spikes, bright yellow eyes with reddish pupils, sharp white teeth in a wide grin, long draping magenta/pink tongue.",
+          "pose": "Lunging forward with arms raised and claws extended, mouth agape, tongue lolling out.",
+          "expression": "Ferocious, howling, maniacal excitement.",
+          "movableParts": [
+            "jaw",
+            "tongue",
+            "arms",
+            "claws",
+            "dorsal spikes",
+            "ears"
+          ],
+          "props": [],
+          "bbox": {
+            "x": 0.25,
+            "y": 0.08,
+            "w": 0.58,
+            "h": 0.65
+          },
+          "anchor": {
+            "x": 0.54,
+            "y": 0.405
+          }
+        }
+      ],
+      "primarySubjectSummary": "A fierce black, spike-backed phantom creature with glowing yellow eyes, wide-open jaws, and an extended pink tongue lunging forward amidst vibrant pop-art comic smoke clouds."
+    },
+    "stage2_contextAnalysis": {
+      "location": "A pop-art comic book dimension filled with electric yellow halftone patterns, comic burst lines, and dynamic pink-and-teal smoke explosions.",
+      "timeOfDay": "timeless",
+      "weather": "storm",
+      "lighting": "High-contrast comic shading with bright yellow ambient wash, pink rim lighting, and white lightning bolts.",
+      "atmosphere": "Energetic, chaotic, electric, vibrant pop-art aura.",
+      "depthLayers": [
+        "foreground magenta-teal smoke plumes and cracked ground",
+        "midground phantom creature lunging and particle bursts",
+        "background yellow halftone comic sky with lightning bolts and stars"
+      ],
+      "genre": "pop-art comic action",
+      "artStyle": {
+        "medium": "comic pop-art digital illustration",
+        "renderingTechnique": "Bold black ink linework, flat and cel-shaded digital colors, halftone dot overlays, vibrant ink washes.",
+        "isPixelArt": false,
+        "palette": {
+          "primary": "#ffe600",
+          "secondary": "#ff3399"
+        }
+      },
+      "environmentalElements": [
+        "lightning bolts",
+        "comic smoke plumes",
+        "halftone dot patterns",
+        "sparkles and stars",
+        "cracked textured ground"
+      ]
+    },
+    "stage3_currentActionAnalysis": {
+      "frame0Situation": "The phantom creature is bursting forward out of an explosion of pink and teal smoke, roaring with a protruding tongue amidst flashing lightning.",
+      "momentum": "Dynamic forward rush and explosive outward expansion of smoke and energy.",
+      "tension": "High-tension burst of visceral pop-art energy ready to unleash a sonic or ghostly shockwave.",
+      "activeForces": [
+        "outward explosive expansion",
+        "electric lightning strikes",
+        "upward rising smoke drift"
+      ],
+      "frozenMotionCues": [
+        "flying debris",
+        "stretched tongue motion lines",
+        "jagged lightning cracks",
+        "radial comic speed lines"
+      ],
+      "energyState": "dynamic",
+      "cameraFraming": "Medium-wide action shot with a dynamic low-angle perspective looking up at the lunging creature."
+    },
+    "stage4_actionPrediction": {
+      "logicalNextActions": [
+        "The phantom creature surges further forward as its jaws snap wider and tongue pulsates.",
+        "Smoke plumes billow and churn outward, expanding across the foreground and midground.",
+        "Lightning bolts crackle and flash across the yellow background sky, settling back into the initial pose."
+      ],
+      "physicalCauseAndEffect": [
+        "creature lunge -> smoke and debris billow outward",
+        "electric charge -> background lightning flashes intensify",
+        "rebound -> smoke settles and creature returns to initial dynamic frame-0 stance"
+      ],
+      "predictedTrajectory": "A powerful 3-beat explosion of forward energy, peak roar and smoke billowing, followed by a smooth cyclic settling back to the exact starting frame.",
+      "secondaryMotion": [
+        "smoke clouds billowing and swirling continuously",
+        "tongue pulsing and waving flexibly",
+        "lightning branches flickering on and off",
+        "halftone dots shifting subtly with parallax depth"
+      ],
+      "avoidedIrreversibleEvents": [
+        "do not let the creature permanently leave the frame",
+        "do not alter the color palette or background composition",
+        "do not introduce out-of-place photorealistic elements"
+      ]
+    },
+    "stage5_loopScriptInference": {
+      "narrativeSummary": "The phantom beast surges forward with an explosive roar and billows of comic smoke, unleashing a pulse of pop-art energy before looping seamlessly back to the starting frame.",
+      "durationSeconds": 5.0,
+      "motionMode": "progressive",
+      "loopStrategy": "cyclic_return",
+      "loopClosurePlan": "Beat 3 decelerates all smoke expansion, retracts the jaw/tongue slightly, and returns camera and lighting values precisely to frame-0 baseline.",
+      "beats": [
+        {
+          "beatIndex": 1,
+          "phase": "anticipation",
+          "tStart": 0.0,
+          "tEnd": 0.35,
+          "ease": "sine.inOut",
+          "energy": 0.6,
+          "zoomDelta": 0.02,
+          "subjectAction": "Creature pulls its shoulders back slightly and opens its jaws wider, charging energy.",
+          "environmentReaction": "Smoke clouds begin to churn and compress inward momentarily before expanding.",
+          "cameraMove": "Slight push-in toward the creature's roaring maw.",
+          "vfxCues": [
+            "lightning flicker",
+            "smoke compression"
+          ],
+          "camera": {
+            "zoom": 1.02,
+            "panX": 0.0,
+            "panY": -0.01,
+            "shake": 0.05
+          },
+          "fgMotion": {
+            "scale": 1.015,
+            "shiftX": 0.0,
+            "shiftY": -0.005,
+            "swayDeg": 0.5
+          },
+          "vfx": {
+            "charge": 0.8,
+            "climax": 0.2,
+            "bloom": 0.4,
+            "beamLen": 0.3,
+            "ringExpand": 0.2
+          }
+        },
+        {
+          "beatIndex": 2,
+          "phase": "climax",
+          "tStart": 0.35,
+          "tEnd": 0.72,
+          "ease": "power2.out",
+          "energy": 1.0,
+          "zoomDelta": 0.04,
+          "subjectAction": "Creature thrusts forward dynamically, tongue waves vigorously, claws flex.",
+          "environmentReaction": "Smoke plumes explode outward in vibrant pink and teal waves; lightning bolts flash brightly across the yellow background.",
+          "cameraMove": "Subtle dynamic shake and recoil away from the impact.",
+          "vfxCues": [
+            "intense lightning flash",
+            "smoke billowing"
+          ],
+          "camera": {
+            "zoom": 1.04,
+            "panX": 0.005,
+            "panY": 0.005,
+            "shake": 0.2
+          },
+          "fgMotion": {
+            "scale": 1.03,
+            "shiftX": 0.01,
+            "shiftY": 0.01,
+            "swayDeg": 1.0
+          },
+          "vfx": {
+            "charge": 0.5,
+            "climax": 1.0,
+            "bloom": 0.9,
+            "beamLen": 0.8,
+            "ringExpand": 0.7
+          }
+        },
+        {
+          "beatIndex": 3,
+          "phase": "recovery",
+          "tStart": 0.72,
+          "tEnd": 1.0,
+          "ease": "power2.inOut",
+          "energy": 0.1,
+          "zoomDelta": 0.0,
+          "subjectAction": "Creature settles smoothly back into the exact frame-0 opening pose and expression.",
+          "environmentReaction": "Smoke dispersion stabilizes into the original composition; lightning fades back to static comic bolts.",
+          "cameraMove": "Camera returns smoothly to the exact opening framing.",
+          "vfxCues": [
+            "smoke settling",
+            "glow normalization",
+            "return"
+          ],
+          "camera": {
+            "zoom": 1.0,
+            "panX": 0.0,
+            "panY": 0.0,
+            "shake": 0.0
+          },
+          "fgMotion": {
+            "scale": 1.0,
+            "shiftX": 0.0,
+            "shiftY": 0.0,
+            "swayDeg": 0.0
+          },
+          "vfx": {
+            "charge": 0.1,
+            "climax": 0.05,
+            "bloom": 0.15,
+            "beamLen": 0.0,
+            "ringExpand": 0.0
+          }
+        }
+      ],
+      "hyperframes": {
+        "composition": "16:9",
+        "durationSeconds": 5.0,
+        "fps": 60,
+        "isPixelArt": false,
+        "vfxEffects": {
+          "snow": false,
+          "stars": true,
+          "embers": false,
+          "water": false,
+          "sunbeams": false,
+          "lightning": true,
+          "smoke": true,
+          "wind": true,
+          "bokeh": false
+        },
+        "layers": [
+          {
+            "id": "background",
+            "role": "world_backdrop",
+            "parallaxDepth": 0.45,
+            "source": "bg"
+          },
+          {
+            "id": "midground_atmosphere",
+            "role": "depth_atmosphere",
+            "parallaxDepth": 0.75,
+            "elements": [
+              "lightning bolts",
+              "comic smoke plumes",
+              "halftone dot patterns",
+              "sparkles and stars",
+              "cracked textured ground"
+            ]
+          },
+          {
+            "id": "foreground_subject",
+            "role": "hero_subject",
+            "parallaxDepth": 1.15,
+            "bbox": {
+              "x": 0.25,
+              "y": 0.08,
+              "w": 0.58,
+              "h": 0.65
+            },
+            "anchor": {
+              "x": 0.54,
+              "y": 0.405
+            },
+            "animatedParts": [
+              "jaw",
+              "tongue",
+              "arms",
+              "claws",
+              "dorsal spikes",
+              "ears"
+            ]
+          },
+          {
+            "id": "foreground_vfx",
+            "role": "particles_and_energy",
+            "parallaxDepth": 1.35,
+            "hotspots": [
+              {
+                "x": 0.5,
+                "y": 0.45,
+                "r": 0.18,
+                "role": "core"
+              },
+              {
+                "x": 0.51,
+                "y": 0.28,
+                "r": 0.08,
+                "role": "eyes"
+              }
+            ],
+            "activeEffects": [
+              "stars",
+              "lightning",
+              "smoke",
+              "wind"
+            ]
+          },
+          {
+            "id": "lighting_grade",
+            "role": "color_and_bloom",
+            "parallaxDepth": 1.0,
+            "palette": {
+              "primary": "#ffe600",
+              "secondary": "#ff3399"
+            }
+          }
+        ],
+        "parallax": {
+          "bgScaleMax": 1.04,
+          "fgScaleMax": 1.03,
+          "subjectBbox": {
+            "x": 0.25,
+            "y": 0.08,
+            "w": 0.58,
+            "h": 0.65
+          },
+          "subjectAnchor": {
+            "x": 0.54,
+            "y": 0.405
+          }
+        },
+        "loopBoundary": {
+          "strategy": "cyclic_return",
+          "resetWindowNorm": 0.1,
+          "seamless": true
+        },
+        "hyperframesPlan": {
+          "depthLayers": [
+            {
+              "id": "sky_backdrop",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 1.0,
+                "h": 1.0
+              },
+              "zDepth": -0.8,
+              "motionType": "drift"
+            },
+            {
+              "id": "midground",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.25,
+                "w": 1.0,
+                "h": 0.75
+              },
+              "zDepth": -0.25,
+              "motionType": "pulse"
+            },
+            {
+              "id": "hero_subject",
+              "bbox": {
+                "x": 0.25,
+                "y": 0.08,
+                "w": 0.58,
+                "h": 0.65
+              },
+              "zDepth": 0.4,
+              "motionType": "sway"
+            },
+            {
+              "id": "foreground_frame",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 1.0,
+                "h": 1.0
+              },
+              "zDepth": 0.85,
+              "motionType": "drift"
+            }
+          ],
+          "focalMotionZones": [
+            {
+              "id": "zone_1",
+              "label": "jaw",
+              "bbox": {
+                "x": 0.32,
+                "y": 0.27,
+                "w": 0.36,
+                "h": 0.36
+              },
+              "motion": "beam_charge",
+              "intensity": 0.85,
+              "directionDeg": 0
+            },
+            {
+              "id": "zone_2",
+              "label": "tongue",
+              "bbox": {
+                "x": 0.43,
+                "y": 0.2,
+                "w": 0.16,
+                "h": 0.16
+              },
+              "motion": "glow_pulse",
+              "intensity": 0.65,
+              "directionDeg": 0
+            },
+            {
+              "id": "zone_3",
+              "label": "arms",
+              "bbox": {
+                "x": 0.25,
+                "y": 0.08,
+                "w": 0.58,
+                "h": 0.65
+              },
+              "motion": "bow_sweep",
+              "intensity": 0.65,
+              "directionDeg": 18
+            },
+            {
+              "id": "zone_4",
+              "label": "claws",
+              "bbox": {
+                "x": 0.25,
+                "y": 0.08,
+                "w": 0.58,
+                "h": 0.65
+              },
+              "motion": "glow_pulse",
+              "intensity": 0.65,
+              "directionDeg": 0
+            }
+          ],
+          "cameraTrajectory": {
+            "type": "pendulum_drift",
+            "zoomRange": [
+              1.0,
+              1.04
+            ],
+            "panX": 0.005,
+            "panY": 0.01,
+            "tiltDeg": 0.5
+          },
+          "lightingCues": {
+            "keyLightOrigin": {
+              "x": 0.5,
+              "y": 0.45
+            },
+            "rimColor": "#ff3399",
+            "sweepType": "flicker",
+            "intensity": 0.85
+          },
+          "registryPresets": [
+            "starfield",
+            "light-sweep-pass",
+            "grain-overlay"
+          ]
+        }
+      },
+      "hyperframesPlan": {
+        "depthLayers": [
+          {
+            "id": "sky_backdrop",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": -0.8,
+            "motionType": "drift"
+          },
+          {
+            "id": "midground",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.25,
+              "w": 1.0,
+              "h": 0.75
+            },
+            "zDepth": -0.25,
+            "motionType": "pulse"
+          },
+          {
+            "id": "hero_subject",
+            "bbox": {
+              "x": 0.25,
+              "y": 0.08,
+              "w": 0.58,
+              "h": 0.65
+            },
+            "zDepth": 0.4,
+            "motionType": "sway"
+          },
+          {
+            "id": "foreground_frame",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": 0.85,
+            "motionType": "drift"
+          }
+        ],
+        "focalMotionZones": [
+          {
+            "id": "zone_1",
+            "label": "jaw",
+            "bbox": {
+              "x": 0.32,
+              "y": 0.27,
+              "w": 0.36,
+              "h": 0.36
+            },
+            "motion": "beam_charge",
+            "intensity": 0.85,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_2",
+            "label": "tongue",
+            "bbox": {
+              "x": 0.43,
+              "y": 0.2,
+              "w": 0.16,
+              "h": 0.16
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_3",
+            "label": "arms",
+            "bbox": {
+              "x": 0.25,
+              "y": 0.08,
+              "w": 0.58,
+              "h": 0.65
+            },
+            "motion": "bow_sweep",
+            "intensity": 0.65,
+            "directionDeg": 18
+          },
+          {
+            "id": "zone_4",
+            "label": "claws",
+            "bbox": {
+              "x": 0.25,
+              "y": 0.08,
+              "w": 0.58,
+              "h": 0.65
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          }
+        ],
+        "cameraTrajectory": {
+          "type": "pendulum_drift",
+          "zoomRange": [
+            1.0,
+            1.04
+          ],
+          "panX": 0.005,
+          "panY": 0.01,
+          "tiltDeg": 0.5
+        },
+        "lightingCues": {
+          "keyLightOrigin": {
+            "x": 0.5,
+            "y": 0.45
+          },
+          "rimColor": "#ff3399",
+          "sweepType": "flicker",
+          "intensity": 0.85
+        },
+        "registryPresets": [
+          "starfield",
+          "light-sweep-pass",
+          "grain-overlay"
+        ]
+      },
+      "negativePrompt": "photorealistic, 3d render, blurry, deformed, low quality, extra limbs, muted colors, off-palette blue lasers",
+      "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A fierce black, spike-backed phantom creature with glowing yellow eyes, wide-open jaws, and an extended pink tongue lunging forward amidst vibrant pop-art comic smoke clouds; The phantom creature is bursting forward out of an explosion of pink and teal smoke, roaring with a protruding tongue amidst flashing lightning). Predicted physical motion: A powerful 3-beat explosion of forward energy, peak roar and smoke billowing, followed by a smooth cyclic settling back to the exact starting frame. Beat 1 (anticipation): Creature pulls its shoulders back slightly and opens its jaws wider, charging energy, Smoke clouds begin to churn and compress inward momentarily before expanding, Slight push-in toward the creature's roaring maw. Beat 2 (climax): Creature thrusts forward dynamically, tongue waves vigorously, claws flex, Smoke plumes explode outward in vibrant pink and teal waves; lightning bolts flash brightly across the yellow background, Subtle dynamic shake and recoil away from the impact. Beat 3 (recovery): Creature settles smoothly back into the exact frame-0 opening pose and expression, Smoke dispersion stabilizes into the original composition; lightning fades back to static comic bolts, Camera returns smoothly to the exact opening framing. Secondary physics: smoke clouds billowing and swirling continuously, tongue pulsing and waving flexibly, lightning branches flickering on and off, halftone dots shifting subtly with parallax depth. Seamless loop closure: Beat 3 decelerates all smoke expansion, retracts the jaw/tongue slightly, and returns camera and lighting values precisely to frame-0 baseline. Strict fidelity: preserve exact character face, identity, comic pop-art digital illustration (Bold black ink linework, flat and cel-shaded digital colors, halftone dot overlays, vibrant ink washes.) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering."
+    }
+  },
+  "subjectAnalysis": {
+    "subjects": [
+      {
+        "identity": "Phantom Beast (Gengar-inspired)",
+        "role": "protagonist",
+        "appearance": "Dark violet/black body with spiky ears and dorsal spikes, bright yellow eyes with reddish pupils, sharp white teeth in a wide grin, long draping magenta/pink tongue.",
+        "anatomyAndAttire": "Dark violet/black body with spiky ears and dorsal spikes, bright yellow eyes with reddish pupils, sharp white teeth in a wide grin, long draping magenta/pink tongue.",
+        "pose": "Lunging forward with arms raised and claws extended, mouth agape, tongue lolling out.",
+        "expression": "Ferocious, howling, maniacal excitement.",
+        "movableParts": [
+          "jaw",
+          "tongue",
+          "arms",
+          "claws",
+          "dorsal spikes",
+          "ears"
+        ],
+        "props": [],
+        "bbox": {
+          "x": 0.25,
+          "y": 0.08,
+          "w": 0.58,
+          "h": 0.65
+        },
+        "anchor": {
+          "x": 0.54,
+          "y": 0.405
+        }
+      }
+    ],
+    "primarySubjectSummary": "A fierce black, spike-backed phantom creature with glowing yellow eyes, wide-open jaws, and an extended pink tongue lunging forward amidst vibrant pop-art comic smoke clouds."
+  },
+  "contextAnalysis": {
+    "location": "A pop-art comic book dimension filled with electric yellow halftone patterns, comic burst lines, and dynamic pink-and-teal smoke explosions.",
+    "timeOfDay": "timeless",
+    "weather": "storm",
+    "lighting": "High-contrast comic shading with bright yellow ambient wash, pink rim lighting, and white lightning bolts.",
+    "atmosphere": "Energetic, chaotic, electric, vibrant pop-art aura.",
+    "depthLayers": [
+      "foreground magenta-teal smoke plumes and cracked ground",
+      "midground phantom creature lunging and particle bursts",
+      "background yellow halftone comic sky with lightning bolts and stars"
+    ],
+    "genre": "pop-art comic action",
+    "artStyle": {
+      "medium": "comic pop-art digital illustration",
+      "renderingTechnique": "Bold black ink linework, flat and cel-shaded digital colors, halftone dot overlays, vibrant ink washes.",
+      "isPixelArt": false,
+      "palette": {
+        "primary": "#ffe600",
+        "secondary": "#ff3399"
+      }
+    },
+    "environmentalElements": [
+      "lightning bolts",
+      "comic smoke plumes",
+      "halftone dot patterns",
+      "sparkles and stars",
+      "cracked textured ground"
+    ]
+  },
+  "actionAnalysis": {
+    "frame0Situation": "The phantom creature is bursting forward out of an explosion of pink and teal smoke, roaring with a protruding tongue amidst flashing lightning.",
+    "momentum": "Dynamic forward rush and explosive outward expansion of smoke and energy.",
+    "tension": "High-tension burst of visceral pop-art energy ready to unleash a sonic or ghostly shockwave.",
+    "activeForces": [
+      "outward explosive expansion",
+      "electric lightning strikes",
+      "upward rising smoke drift"
+    ],
+    "frozenMotionCues": [
+      "flying debris",
+      "stretched tongue motion lines",
+      "jagged lightning cracks",
+      "radial comic speed lines"
+    ],
+    "energyState": "dynamic",
+    "cameraFraming": "Medium-wide action shot with a dynamic low-angle perspective looking up at the lunging creature."
+  },
+  "actionPrediction": {
+    "logicalNextActions": [
+      "The phantom creature surges further forward as its jaws snap wider and tongue pulsates.",
+      "Smoke plumes billow and churn outward, expanding across the foreground and midground.",
+      "Lightning bolts crackle and flash across the yellow background sky, settling back into the initial pose."
+    ],
+    "physicalCauseAndEffect": [
+      "creature lunge -> smoke and debris billow outward",
+      "electric charge -> background lightning flashes intensify",
+      "rebound -> smoke settles and creature returns to initial dynamic frame-0 stance"
+    ],
+    "predictedTrajectory": "A powerful 3-beat explosion of forward energy, peak roar and smoke billowing, followed by a smooth cyclic settling back to the exact starting frame.",
+    "secondaryMotion": [
+      "smoke clouds billowing and swirling continuously",
+      "tongue pulsing and waving flexibly",
+      "lightning branches flickering on and off",
+      "halftone dots shifting subtly with parallax depth"
+    ],
+    "avoidedIrreversibleEvents": [
+      "do not let the creature permanently leave the frame",
+      "do not alter the color palette or background composition",
+      "do not introduce out-of-place photorealistic elements"
+    ]
+  },
+  "loopScript": {
+    "narrativeSummary": "The phantom beast surges forward with an explosive roar and billows of comic smoke, unleashing a pulse of pop-art energy before looping seamlessly back to the starting frame.",
+    "durationSeconds": 5.0,
+    "motionMode": "progressive",
+    "loopStrategy": "cyclic_return",
+    "loopClosurePlan": "Beat 3 decelerates all smoke expansion, retracts the jaw/tongue slightly, and returns camera and lighting values precisely to frame-0 baseline.",
+    "beats": [
+      {
+        "beatIndex": 1,
+        "phase": "anticipation",
+        "tStart": 0.0,
+        "tEnd": 0.35,
+        "ease": "sine.inOut",
+        "energy": 0.6,
+        "zoomDelta": 0.02,
+        "subjectAction": "Creature pulls its shoulders back slightly and opens its jaws wider, charging energy.",
+        "environmentReaction": "Smoke clouds begin to churn and compress inward momentarily before expanding.",
+        "cameraMove": "Slight push-in toward the creature's roaring maw.",
+        "vfxCues": [
+          "lightning flicker",
+          "smoke compression"
+        ],
+        "camera": {
+          "zoom": 1.02,
+          "panX": 0.0,
+          "panY": -0.01,
+          "shake": 0.05
+        },
+        "fgMotion": {
+          "scale": 1.015,
+          "shiftX": 0.0,
+          "shiftY": -0.005,
+          "swayDeg": 0.5
+        },
+        "vfx": {
+          "charge": 0.8,
+          "climax": 0.2,
+          "bloom": 0.4,
+          "beamLen": 0.3,
+          "ringExpand": 0.2
+        }
+      },
+      {
+        "beatIndex": 2,
+        "phase": "climax",
+        "tStart": 0.35,
+        "tEnd": 0.72,
+        "ease": "power2.out",
+        "energy": 1.0,
+        "zoomDelta": 0.04,
+        "subjectAction": "Creature thrusts forward dynamically, tongue waves vigorously, claws flex.",
+        "environmentReaction": "Smoke plumes explode outward in vibrant pink and teal waves; lightning bolts flash brightly across the yellow background.",
+        "cameraMove": "Subtle dynamic shake and recoil away from the impact.",
+        "vfxCues": [
+          "intense lightning flash",
+          "smoke billowing"
+        ],
+        "camera": {
+          "zoom": 1.04,
+          "panX": 0.005,
+          "panY": 0.005,
+          "shake": 0.2
+        },
+        "fgMotion": {
+          "scale": 1.03,
+          "shiftX": 0.01,
+          "shiftY": 0.01,
+          "swayDeg": 1.0
+        },
+        "vfx": {
+          "charge": 0.5,
+          "climax": 1.0,
+          "bloom": 0.9,
+          "beamLen": 0.8,
+          "ringExpand": 0.7
+        }
+      },
+      {
+        "beatIndex": 3,
+        "phase": "recovery",
+        "tStart": 0.72,
+        "tEnd": 1.0,
+        "ease": "power2.inOut",
+        "energy": 0.1,
+        "zoomDelta": 0.0,
+        "subjectAction": "Creature settles smoothly back into the exact frame-0 opening pose and expression.",
+        "environmentReaction": "Smoke dispersion stabilizes into the original composition; lightning fades back to static comic bolts.",
+        "cameraMove": "Camera returns smoothly to the exact opening framing.",
+        "vfxCues": [
+          "smoke settling",
+          "glow normalization",
+          "return"
+        ],
+        "camera": {
+          "zoom": 1.0,
+          "panX": 0.0,
+          "panY": 0.0,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.0,
+          "shiftX": 0.0,
+          "shiftY": 0.0,
+          "swayDeg": 0.0
+        },
+        "vfx": {
+          "charge": 0.1,
+          "climax": 0.05,
+          "bloom": 0.15,
+          "beamLen": 0.0,
+          "ringExpand": 0.0
+        }
+      }
+    ],
+    "hyperframes": {
+      "composition": "16:9",
+      "durationSeconds": 5.0,
+      "fps": 60,
+      "isPixelArt": false,
+      "vfxEffects": {
+        "snow": false,
+        "stars": true,
+        "embers": false,
+        "water": false,
+        "sunbeams": false,
+        "lightning": true,
+        "smoke": true,
+        "wind": true,
+        "bokeh": false
+      },
+      "layers": [
+        {
+          "id": "background",
+          "role": "world_backdrop",
+          "parallaxDepth": 0.45,
+          "source": "bg"
+        },
+        {
+          "id": "midground_atmosphere",
+          "role": "depth_atmosphere",
+          "parallaxDepth": 0.75,
+          "elements": [
+            "lightning bolts",
+            "comic smoke plumes",
+            "halftone dot patterns",
+            "sparkles and stars",
+            "cracked textured ground"
+          ]
+        },
+        {
+          "id": "foreground_subject",
+          "role": "hero_subject",
+          "parallaxDepth": 1.15,
+          "bbox": {
+            "x": 0.25,
+            "y": 0.08,
+            "w": 0.58,
+            "h": 0.65
+          },
+          "anchor": {
+            "x": 0.54,
+            "y": 0.405
+          },
+          "animatedParts": [
+            "jaw",
+            "tongue",
+            "arms",
+            "claws",
+            "dorsal spikes",
+            "ears"
+          ]
+        },
+        {
+          "id": "foreground_vfx",
+          "role": "particles_and_energy",
+          "parallaxDepth": 1.35,
+          "hotspots": [
+            {
+              "x": 0.5,
+              "y": 0.45,
+              "r": 0.18,
+              "role": "core"
+            },
+            {
+              "x": 0.51,
+              "y": 0.28,
+              "r": 0.08,
+              "role": "eyes"
+            }
+          ],
+          "activeEffects": [
+            "stars",
+            "lightning",
+            "smoke",
+            "wind"
+          ]
+        },
+        {
+          "id": "lighting_grade",
+          "role": "color_and_bloom",
+          "parallaxDepth": 1.0,
+          "palette": {
+            "primary": "#ffe600",
+            "secondary": "#ff3399"
+          }
+        }
+      ],
+      "parallax": {
+        "bgScaleMax": 1.04,
+        "fgScaleMax": 1.03,
+        "subjectBbox": {
+          "x": 0.25,
+          "y": 0.08,
+          "w": 0.58,
+          "h": 0.65
+        },
+        "subjectAnchor": {
+          "x": 0.54,
+          "y": 0.405
+        }
+      },
+      "loopBoundary": {
+        "strategy": "cyclic_return",
+        "resetWindowNorm": 0.1,
+        "seamless": true
+      },
+      "hyperframesPlan": {
+        "depthLayers": [
+          {
+            "id": "sky_backdrop",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": -0.8,
+            "motionType": "drift"
+          },
+          {
+            "id": "midground",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.25,
+              "w": 1.0,
+              "h": 0.75
+            },
+            "zDepth": -0.25,
+            "motionType": "pulse"
+          },
+          {
+            "id": "hero_subject",
+            "bbox": {
+              "x": 0.25,
+              "y": 0.08,
+              "w": 0.58,
+              "h": 0.65
+            },
+            "zDepth": 0.4,
+            "motionType": "sway"
+          },
+          {
+            "id": "foreground_frame",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": 0.85,
+            "motionType": "drift"
+          }
+        ],
+        "focalMotionZones": [
+          {
+            "id": "zone_1",
+            "label": "jaw",
+            "bbox": {
+              "x": 0.32,
+              "y": 0.27,
+              "w": 0.36,
+              "h": 0.36
+            },
+            "motion": "beam_charge",
+            "intensity": 0.85,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_2",
+            "label": "tongue",
+            "bbox": {
+              "x": 0.43,
+              "y": 0.2,
+              "w": 0.16,
+              "h": 0.16
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_3",
+            "label": "arms",
+            "bbox": {
+              "x": 0.25,
+              "y": 0.08,
+              "w": 0.58,
+              "h": 0.65
+            },
+            "motion": "bow_sweep",
+            "intensity": 0.65,
+            "directionDeg": 18
+          },
+          {
+            "id": "zone_4",
+            "label": "claws",
+            "bbox": {
+              "x": 0.25,
+              "y": 0.08,
+              "w": 0.58,
+              "h": 0.65
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          }
+        ],
+        "cameraTrajectory": {
+          "type": "pendulum_drift",
+          "zoomRange": [
+            1.0,
+            1.04
+          ],
+          "panX": 0.005,
+          "panY": 0.01,
+          "tiltDeg": 0.5
+        },
+        "lightingCues": {
+          "keyLightOrigin": {
+            "x": 0.5,
+            "y": 0.45
+          },
+          "rimColor": "#ff3399",
+          "sweepType": "flicker",
+          "intensity": 0.85
+        },
+        "registryPresets": [
+          "starfield",
+          "light-sweep-pass",
+          "grain-overlay"
+        ]
+      }
+    },
+    "hyperframesPlan": {
+      "depthLayers": [
+        {
+          "id": "sky_backdrop",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": -0.8,
+          "motionType": "drift"
+        },
+        {
+          "id": "midground",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.25,
+            "w": 1.0,
+            "h": 0.75
+          },
+          "zDepth": -0.25,
+          "motionType": "pulse"
+        },
+        {
+          "id": "hero_subject",
+          "bbox": {
+            "x": 0.25,
+            "y": 0.08,
+            "w": 0.58,
+            "h": 0.65
+          },
+          "zDepth": 0.4,
+          "motionType": "sway"
+        },
+        {
+          "id": "foreground_frame",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": 0.85,
+          "motionType": "drift"
+        }
+      ],
+      "focalMotionZones": [
+        {
+          "id": "zone_1",
+          "label": "jaw",
+          "bbox": {
+            "x": 0.32,
+            "y": 0.27,
+            "w": 0.36,
+            "h": 0.36
+          },
+          "motion": "beam_charge",
+          "intensity": 0.85,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_2",
+          "label": "tongue",
+          "bbox": {
+            "x": 0.43,
+            "y": 0.2,
+            "w": 0.16,
+            "h": 0.16
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_3",
+          "label": "arms",
+          "bbox": {
+            "x": 0.25,
+            "y": 0.08,
+            "w": 0.58,
+            "h": 0.65
+          },
+          "motion": "bow_sweep",
+          "intensity": 0.65,
+          "directionDeg": 18
+        },
+        {
+          "id": "zone_4",
+          "label": "claws",
+          "bbox": {
+            "x": 0.25,
+            "y": 0.08,
+            "w": 0.58,
+            "h": 0.65
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        }
+      ],
+      "cameraTrajectory": {
+        "type": "pendulum_drift",
+        "zoomRange": [
+          1.0,
+          1.04
+        ],
+        "panX": 0.005,
+        "panY": 0.01,
+        "tiltDeg": 0.5
+      },
+      "lightingCues": {
+        "keyLightOrigin": {
+          "x": 0.5,
+          "y": 0.45
+        },
+        "rimColor": "#ff3399",
+        "sweepType": "flicker",
+        "intensity": 0.85
+      },
+      "registryPresets": [
+        "starfield",
+        "light-sweep-pass",
+        "grain-overlay"
+      ]
+    },
+    "negativePrompt": "photorealistic, 3d render, blurry, deformed, low quality, extra limbs, muted colors, off-palette blue lasers",
+    "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A fierce black, spike-backed phantom creature with glowing yellow eyes, wide-open jaws, and an extended pink tongue lunging forward amidst vibrant pop-art comic smoke clouds; The phantom creature is bursting forward out of an explosion of pink and teal smoke, roaring with a protruding tongue amidst flashing lightning). Predicted physical motion: A powerful 3-beat explosion of forward energy, peak roar and smoke billowing, followed by a smooth cyclic settling back to the exact starting frame. Beat 1 (anticipation): Creature pulls its shoulders back slightly and opens its jaws wider, charging energy, Smoke clouds begin to churn and compress inward momentarily before expanding, Slight push-in toward the creature's roaring maw. Beat 2 (climax): Creature thrusts forward dynamically, tongue waves vigorously, claws flex, Smoke plumes explode outward in vibrant pink and teal waves; lightning bolts flash brightly across the yellow background, Subtle dynamic shake and recoil away from the impact. Beat 3 (recovery): Creature settles smoothly back into the exact frame-0 opening pose and expression, Smoke dispersion stabilizes into the original composition; lightning fades back to static comic bolts, Camera returns smoothly to the exact opening framing. Secondary physics: smoke clouds billowing and swirling continuously, tongue pulsing and waving flexibly, lightning branches flickering on and off, halftone dots shifting subtly with parallax depth. Seamless loop closure: Beat 3 decelerates all smoke expansion, retracts the jaw/tongue slightly, and returns camera and lighting values precisely to frame-0 baseline. Strict fidelity: preserve exact character face, identity, comic pop-art digital illustration (Bold black ink linework, flat and cel-shaded digital colors, halftone dot overlays, vibrant ink washes.) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering."
+  },
+  "characters": [
+    {
+      "identity": "Phantom Beast (Gengar-inspired)",
+      "role": "protagonist",
+      "appearance": "Dark violet/black body with spiky ears and dorsal spikes, bright yellow eyes with reddish pupils, sharp white teeth in a wide grin, long draping magenta/pink tongue.",
+      "anatomyAndAttire": "Dark violet/black body with spiky ears and dorsal spikes, bright yellow eyes with reddish pupils, sharp white teeth in a wide grin, long draping magenta/pink tongue.",
+      "pose": "Lunging forward with arms raised and claws extended, mouth agape, tongue lolling out.",
+      "expression": "Ferocious, howling, maniacal excitement.",
+      "movableParts": [
+        "jaw",
+        "tongue",
+        "arms",
+        "claws",
+        "dorsal spikes",
+        "ears"
+      ],
+      "props": [],
+      "bbox": {
+        "x": 0.25,
+        "y": 0.08,
+        "w": 0.58,
+        "h": 0.65
+      },
+      "anchor": {
+        "x": 0.54,
+        "y": 0.405
+      }
+    }
+  ],
+  "setting": {
+    "location": "A pop-art comic book dimension filled with electric yellow halftone patterns, comic burst lines, and dynamic pink-and-teal smoke explosions.",
+    "timeOfDay": "timeless",
+    "weather": "storm",
+    "lighting": "High-contrast comic shading with bright yellow ambient wash, pink rim lighting, and white lightning bolts.",
+    "atmosphere": "Energetic, chaotic, electric, vibrant pop-art aura.",
+    "depthLayers": [
+      "foreground magenta-teal smoke plumes and cracked ground",
+      "midground phantom creature lunging and particle bursts",
+      "background yellow halftone comic sky with lightning bolts and stars"
+    ]
+  },
+  "genre": "pop-art comic action",
+  "artStyle": {
+    "medium": "comic pop-art digital illustration",
+    "renderingTechnique": "Bold black ink linework, flat and cel-shaded digital colors, halftone dot overlays, vibrant ink washes.",
+    "isPixelArt": false,
+    "palette": {
+      "primary": "#ffe600",
+      "secondary": "#ff3399"
+    }
+  },
+  "currentSituation": "The phantom creature is bursting forward out of an explosion of pink and teal smoke, roaring with a protruding tongue amidst flashing lightning.",
+  "continuationScript": {
+    "narrativeSummary": "The phantom beast surges forward with an explosive roar and billows of comic smoke, unleashing a pulse of pop-art energy before looping seamlessly back to the starting frame.",
+    "durationSeconds": 5.0,
+    "motionMode": "progressive",
+    "loopStrategy": "cyclic_return",
+    "loopClosurePlan": "Beat 3 decelerates all smoke expansion, retracts the jaw/tongue slightly, and returns camera and lighting values precisely to frame-0 baseline.",
+    "beats": [
+      {
+        "beatIndex": 1,
+        "phase": "anticipation",
+        "tStart": 0.0,
+        "tEnd": 0.35,
+        "ease": "sine.inOut",
+        "energy": 0.6,
+        "zoomDelta": 0.02,
+        "subjectAction": "Creature pulls its shoulders back slightly and opens its jaws wider, charging energy.",
+        "environmentReaction": "Smoke clouds begin to churn and compress inward momentarily before expanding.",
+        "cameraMove": "Slight push-in toward the creature's roaring maw.",
+        "vfxCues": [
+          "lightning flicker",
+          "smoke compression"
+        ],
+        "camera": {
+          "zoom": 1.02,
+          "panX": 0.0,
+          "panY": -0.01,
+          "shake": 0.05
+        },
+        "fgMotion": {
+          "scale": 1.015,
+          "shiftX": 0.0,
+          "shiftY": -0.005,
+          "swayDeg": 0.5
+        },
+        "vfx": {
+          "charge": 0.8,
+          "climax": 0.2,
+          "bloom": 0.4,
+          "beamLen": 0.3,
+          "ringExpand": 0.2
+        }
+      },
+      {
+        "beatIndex": 2,
+        "phase": "climax",
+        "tStart": 0.35,
+        "tEnd": 0.72,
+        "ease": "power2.out",
+        "energy": 1.0,
+        "zoomDelta": 0.04,
+        "subjectAction": "Creature thrusts forward dynamically, tongue waves vigorously, claws flex.",
+        "environmentReaction": "Smoke plumes explode outward in vibrant pink and teal waves; lightning bolts flash brightly across the yellow background.",
+        "cameraMove": "Subtle dynamic shake and recoil away from the impact.",
+        "vfxCues": [
+          "intense lightning flash",
+          "smoke billowing"
+        ],
+        "camera": {
+          "zoom": 1.04,
+          "panX": 0.005,
+          "panY": 0.005,
+          "shake": 0.2
+        },
+        "fgMotion": {
+          "scale": 1.03,
+          "shiftX": 0.01,
+          "shiftY": 0.01,
+          "swayDeg": 1.0
+        },
+        "vfx": {
+          "charge": 0.5,
+          "climax": 1.0,
+          "bloom": 0.9,
+          "beamLen": 0.8,
+          "ringExpand": 0.7
+        }
+      },
+      {
+        "beatIndex": 3,
+        "phase": "recovery",
+        "tStart": 0.72,
+        "tEnd": 1.0,
+        "ease": "power2.inOut",
+        "energy": 0.1,
+        "zoomDelta": 0.0,
+        "subjectAction": "Creature settles smoothly back into the exact frame-0 opening pose and expression.",
+        "environmentReaction": "Smoke dispersion stabilizes into the original composition; lightning fades back to static comic bolts.",
+        "cameraMove": "Camera returns smoothly to the exact opening framing.",
+        "vfxCues": [
+          "smoke settling",
+          "glow normalization",
+          "return"
+        ],
+        "camera": {
+          "zoom": 1.0,
+          "panX": 0.0,
+          "panY": 0.0,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.0,
+          "shiftX": 0.0,
+          "shiftY": 0.0,
+          "swayDeg": 0.0
+        },
+        "vfx": {
+          "charge": 0.1,
+          "climax": 0.05,
+          "bloom": 0.15,
+          "beamLen": 0.0,
+          "ringExpand": 0.0
+        }
+      }
+    ]
+  },
+  "motionMode": "progressive",
+  "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A fierce black, spike-backed phantom creature with glowing yellow eyes, wide-open jaws, and an extended pink tongue lunging forward amidst vibrant pop-art comic smoke clouds; The phantom creature is bursting forward out of an explosion of pink and teal smoke, roaring with a protruding tongue amidst flashing lightning). Predicted physical motion: A powerful 3-beat explosion of forward energy, peak roar and smoke billowing, followed by a smooth cyclic settling back to the exact starting frame. Beat 1 (anticipation): Creature pulls its shoulders back slightly and opens its jaws wider, charging energy, Smoke clouds begin to churn and compress inward momentarily before expanding, Slight push-in toward the creature's roaring maw. Beat 2 (climax): Creature thrusts forward dynamically, tongue waves vigorously, claws flex, Smoke plumes explode outward in vibrant pink and teal waves; lightning bolts flash brightly across the yellow background, Subtle dynamic shake and recoil away from the impact. Beat 3 (recovery): Creature settles smoothly back into the exact frame-0 opening pose and expression, Smoke dispersion stabilizes into the original composition; lightning fades back to static comic bolts, Camera returns smoothly to the exact opening framing. Secondary physics: smoke clouds billowing and swirling continuously, tongue pulsing and waving flexibly, lightning branches flickering on and off, halftone dots shifting subtly with parallax depth. Seamless loop closure: Beat 3 decelerates all smoke expansion, retracts the jaw/tongue slightly, and returns camera and lighting values precisely to frame-0 baseline. Strict fidelity: preserve exact character face, identity, comic pop-art digital illustration (Bold black ink linework, flat and cel-shaded digital colors, halftone dot overlays, vibrant ink washes.) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering.",
+  "stagesValid": true
+}

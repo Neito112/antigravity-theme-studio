@@ -7,17 +7,17 @@
 | Key | Type | Required | Purpose |
 | :--- | :--- | :--- | :--- |
 | `concept` | string | Yes | Short subtitle shown in the theme selector modal |
-| `primary` | hex/css color | Yes | Primary accent color (composer focus border, active highlights, accents) |
-| `secondary` | hex/css color | Yes | Secondary accent color (paired gradient highlight) |
-| `glow` | rgba string | Yes | Primary ambient glow behind active composer / bubbles |
-| `secondaryGlow` | rgba string | Yes | Secondary ambient glow |
-| `bg` | css background | Yes | User chat bubble gradient/background |
-| `frameBg` | css background | Yes | Border/frame gradient around user message / composer frame |
+| `primary` | hex/css color | Yes | Primary OKLCH accent (`L ≈ 0.72–0.84, C ≈ 0.11–0.19`, WCAG `>= 5.5:1` on dark glass; drives focus ring, links, active tabs, and `--primary` with dynamic `--primary-foreground`) |
+| `secondary` | hex/css color | Yes | Secondary OKLCH accent (analogous `22°–74°` partner or crisp silver/champagne highlight `L ≈ 0.85–0.91, C <= 0.045`, WCAG `>= 4.8:1`; never overwrites native `--secondary`) |
+| `glow` | rgba string | Yes | Primary ambient glow behind active composer / bubbles (`~0.28` alpha) |
+| `secondaryGlow` | rgba string | Yes | Secondary ambient glow (`~0.20` alpha) |
+| `bg` | css background | Yes | User chat bubble elevated gradient (`ovElevated -> overlayRgb`) |
+| `frameBg` | css background | Yes | Mud-free translucent border/frame gradient (`0.44–0.64` alpha; inserts a luminous champagne/pearl specular midpoint bridge whenever `primary` and `secondary` are `> 85°` apart in OKLCH hue) |
 | `textColor` | hex string | Yes | Foreground text inside user bubble (`#f8fafc` recommended) |
-| `borderColor` | rgba string | Yes | Subtle border color for composer & interactive cards |
-| `innerBorder` | css border | Yes | Inner border shorthand for cards/frames |
+| `borderColor` | rgba string | Yes | Subtle theme-tinted accent border for interactive cards & modals (`~0.36` alpha) |
+| `innerBorder` | css border | Yes | Inner hairline border shorthand for cards/frames (`1px solid rgba(primary, 0.22)`) |
 | `clearBackdrop` | boolean | Yes | Removes heavy default opaque panels so wallpaper / pureBg breathes |
-| `overlayRgb` | `"R, G, B"` | Yes | Base RGB triplet for wallpaper tint/scrim and unified glass overlay |
+| `overlayRgb` | `"R, G, B"` | Yes | Jewel/obsidian base RGB triplet (`L ≈ 0.16–0.21` in OKLCH, channels typically `12..36`; warm artworks stay warm obsidian/espresso, cool artworks stay sapphire/teal/amethyst — never forced to cold blue or flat black) |
 | `bgPosition` | css background-position | Optional | Focal point alignment (`"center center"`, `"center 20%"`, etc.) |
 | `pureBg` | css background | Optional | Pure-CSS multi-layer gradient used when `wallpaper` is `""` |
 | `wallpaper` | string | Yes | Relative asset path (`"assets/foo.webp"`), `data:` URI, or `""` for CSS-only |

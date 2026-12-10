@@ -1,0 +1,81 @@
+{
+  "ok": true,
+  "passed": true,
+  "score": 91.6,
+  "video": "C:\\Users\\HOMIE\\AppData\\Local\\Temp\\agy_7stage_wlop_cosmic_ahYQJJ\\wlop_cosmic_stage6_60fps_try0.mp4",
+  "stream": {
+    "width": 832,
+    "height": 480,
+    "fps": 30.0,
+    "frameCount": 123,
+    "durationSec": 4.1
+  },
+  "checks": {
+    "streamIntegrity": {
+      "ok": true,
+      "width": 832,
+      "height": 480,
+      "fps": 30.0,
+      "frameCount": 123,
+      "durationSec": 4.1
+    },
+    "temporalMotion": {
+      "ok": true,
+      "zero_step_ratio": 0.0,
+      "mean_consec_mad": 3.2554,
+      "mean_step_mad": 12.579,
+      "median_step_mad": 13.386,
+      "max_dev_f0": 30.122,
+      "mean_flow_px": 2.84,
+      "flow_spatial_std_px": 1.095,
+      "frozen_interval_ratio": 0.0,
+      "subjectFlow": {
+        "subjectFlowMean": 2.749,
+        "bgFlowMean": 2.886,
+        "ratio": 0.952,
+        "animatedParts": [
+          "hair strands floating in zero-g",
+          "right arm and wrist moving the bow",
+          "left fingers shifting on the violin neck",
+          "fabric folds of the black gown"
+        ]
+      }
+    },
+    "temporalStability": {
+      "ok": true,
+      "max_step_mad": 16.66,
+      "spike_ratio": 1.245,
+      "flicker_ratio": 0.0
+    },
+    "loopSeam": {
+      "ok": true,
+      "seam_mad": 5.424,
+      "seam_corr": 0.9896,
+      "allow_open_seam": false
+    },
+    "sourceFidelity": {
+      "ok": true,
+      "checked": true,
+      "src_mad": 10.307,
+      "src_corr": 0.918
+    },
+    "visionStoryboard": {
+      "ok": true,
+      "ran": true,
+      "model": "gemini-3.5-flash-lite",
+      "scores": {
+        "subjectPreservation": 9.0,
+        "motionRealism": 8.0,
+        "storyboardAlignment": 9.0,
+        "artifactFree": 9.0
+      },
+      "averageScore": 8.75,
+      "verdict": "pass",
+      "notes": "The character, violin, and orbital background maintain high visual fidelity and natural zero-gravity motion across all frames."
+    }
+  },
+  "reasons": [],
+  "warnings": [
+    "Subject moves less than background (subject_flow=2.749px, bg_flow=2.886px, ratio=0.95) - background drift dominates; subject may look static"
+  ]
+}

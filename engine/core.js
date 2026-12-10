@@ -1,7 +1,7 @@
 (() => {
   // Live-code version marker: verify_cdp.js reports this, so an install can
   // be proven live inside Antigravity instead of only on disk.
-  window.__AGY_ENGINE_VERSION__ = 'fusion-unified-2';
+  window.__AGY_ENGINE_VERSION__ = 'oklch-harmony-4';
   const THEMES = /*__THEMES_PLACEHOLDER__*/{};
   const BOOT_ASSETS = /*__BOOT_ASSETS_PLACEHOLDER__*/{};
   const BUILD_VER = /*__BUILD_VER_PLACEHOLDER__*/"dev";
@@ -19,13 +19,13 @@
     window.__AGY_LOADED_MODS__ = {};
   }
 
-  function loadLazyModule(name) {
+  function loadLazyModule(name, attempt = 0) {
     const mods = window.__AGY_LOADED_MODS__ || (window.__AGY_LOADED_MODS__ = {});
     const globalKey = `__AGY_LAZY_${name.toUpperCase()}__`;
     if (mods[name] === true && typeof window[globalKey] === 'function') {
       return Promise.resolve(window[globalKey]);
     }
-    if (mods[name] && typeof mods[name].then === 'function') {
+    if (attempt === 0 && mods[name] && typeof mods[name].then === 'function') {
       return mods[name];
     }
     const base = (typeof window !== 'undefined' && window.__AGY_MEDIA_BASE_URL__)
@@ -33,21 +33,33 @@
       : MEDIA_BASE;
     const promise = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = `${base}/engine/${name}.js?v=${encodeURIComponent(BUILD_VER)}&ev=${encodeURIComponent(window.__AGY_ENGINE_VERSION__)}`;
+      s.src = `${base}/engine/${name}.js?v=${encodeURIComponent(BUILD_VER)}&ev=${encodeURIComponent(window.__AGY_ENGINE_VERSION__)}&r=${attempt}`;
       s.async = true;
       s.onload = () => {
         s.remove();
-        mods[name] = true;
-        resolve(window[globalKey]);
+        if (typeof window[globalKey] === 'function') {
+          mods[name] = true;
+          resolve(window[globalKey]);
+        } else {
+          delete mods[name];
+          reject(new Error(`Lazy module missing export: ${name}`));
+        }
       };
       s.onerror = () => {
         s.remove();
         delete mods[name];
+        const retryDelays = [350, 800, 1600];
+        if (attempt < retryDelays.length) {
+          setTimeout(() => {
+            loadLazyModule(name, attempt + 1).then(resolve, reject);
+          }, retryDelays[attempt]);
+          return;
+        }
         reject(new Error(`Failed to load lazy module: ${name}`));
       };
       (document.head || document.documentElement).appendChild(s);
     });
-    mods[name] = promise;
+    if (attempt === 0) mods[name] = promise;
     return promise;
   }
 
@@ -82,11 +94,11 @@
   const STORAGE_TAWA_GREETING = 'agy_tawa_greeting_v1';
   const STORAGE_PET_ENABLED = 'agy_pet_enabled_v1';
   const STORAGE_PET_CHAT_DOCK = 'agy_pet_chat_dock_v1';
-  const STORAGE_DESKTOP_OVERLAY = 'agy_desktop_overlay_mode_v1';
   const STORAGE_PET_POS = 'agy_pet_pos_v1';
   const STORAGE_PET_COMP_W = 'agy_pet_comp_w_v2';
   const STORAGE_COLLAPSE_LEFT = 'agy_collapse_left_v1';
   const STORAGE_COLLAPSE_RIGHT = 'agy_collapse_right_v1';
+  const STORAGE_CHAT_FEED_HIDDEN = 'agy_custom_theme_chat_feed_hidden';
   const GREETING_RX = /^(?:Hey\s+[^,]{1,40},\s+what\s+should\s+we\s+build\s+today\??|Good\s+to\s+see\s+you,\s+[^.]{1,40}\.\s+What'?s\s+next\??|What\s+(?:should|are)\s+we\s+build(?:ing)?\s+today\??|Welcome\s+back[,.!\s]+[^.!?]{0,40}(?:[.!?]\s*(?:Where\s+should\s+we\s+pick\s+up|What'?s\s+next|What\s+should\s+we\s+build)[^.!?]{0,40}[.!?]?)?|Where\s+should\s+we\s+pick\s+up\??|Ready\s+(?:to\s+build|when\s+you\s+are)[,.!\s]*.*)$/i;
 
   const CHECK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
@@ -227,11 +239,67 @@
     return s.trim();
   }
 
+  function themeFontPairingMap() {
+    return {
+      serif: {
+        heading: '"Cormorant Garamond", "Playfair Display", Georgia, serif',
+        body: '"Be Vietnam Pro", "Segoe UI", system-ui, sans-serif',
+      },
+      literary: {
+        heading: '"Lora", Georgia, serif',
+        body: '"Lora", "Be Vietnam Pro", Georgia, serif',
+      },
+      rounded: {
+        heading: '"Quicksand", "Nunito", "Segoe UI", sans-serif',
+        body: '"Nunito", "Be Vietnam Pro", "Segoe UI", sans-serif',
+      },
+      cyber: {
+        heading: '"Chakra Petch", "Space Grotesk", "Segoe UI", sans-serif',
+        body: '"Space Grotesk", "Be Vietnam Pro", "Segoe UI", sans-serif',
+      },
+      display: {
+        heading: '"Chakra Petch", "Space Grotesk", "Segoe UI", sans-serif',
+        body: '"Space Grotesk", "Be Vietnam Pro", "Segoe UI", sans-serif',
+      },
+      pixel: {
+        heading: '"Chakra Petch", "JetBrains Mono", Consolas, monospace',
+        body: '"Be Vietnam Pro", "Space Grotesk", "Segoe UI", sans-serif',
+      },
+      mono: {
+        heading: '"JetBrains Mono", "Cascadia Code", Consolas, monospace',
+        body: '"JetBrains Mono", "Be Vietnam Pro", Consolas, monospace',
+      },
+      sans: {
+        heading: '"Plus Jakarta Sans", "Be Vietnam Pro", "Segoe UI", sans-serif',
+        body: '"Be Vietnam Pro", "Plus Jakarta Sans", "Segoe UI", sans-serif',
+      },
+    };
+  }
+
   function getFontVibeStack(fontVibe) {
-    if (fontVibe === 'mono') return 'ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace';
-    if (fontVibe === 'serif') return 'Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif';
-    if (fontVibe === 'display') return '"Orbitron", "Rajdhani", "Segoe UI", system-ui, sans-serif';
-    return 'system-ui, -apple-system, "Segoe UI", sans-serif';
+    const pairings = themeFontPairingMap();
+    return (pairings[fontVibe] || pairings.sans).heading;
+  }
+
+  function getThemeFontPairing(theme, pack) {
+    const pairings = themeFontPairingMap();
+    const t = theme || {};
+    const uiVibe = pack && pack.uiDesign && pack.uiDesign.fontVibe;
+    let vibe = (typeof t.fontVibe === 'string' && pairings[t.fontVibe])
+      ? t.fontVibe
+      : ((typeof uiVibe === 'string' && pairings[uiVibe]) ? uiVibe : '');
+    if (!vibe) {
+      const s = `${t.name || ''} ${t.concept || ''} ${pack?.archetype || ''}`.toLowerCase();
+      if (/pixel|kaiju|arcade|8-?bit|retro/.test(s)) vibe = 'pixel';
+      else if (/cyber|miku|phantom|voltage|neon|synth|mecha|hud/.test(s)) vibe = 'cyber';
+      else if (/codex|mono|terminal|code/.test(s)) vibe = 'mono';
+      else if (/claude|obsidian|warm|literary|editorial|scroll/.test(s)) vibe = 'literary';
+      else if (/gemini|grotto|pastel|anime|chibi|dreamy|cozy/.test(s)) vibe = 'rounded';
+      else if (/wlop|furina|celestial|concerto|fontaine|eclipse|arcane|fantasy/.test(s)) vibe = 'serif';
+      else vibe = 'sans';
+    }
+    const pair = pairings[vibe] || pairings.sans;
+    return { vibe, heading: pair.heading, body: pair.body };
   }
 
   function resolveDynamicPack(theme) {
@@ -252,9 +320,10 @@
     const borderStyle = ['double', 'dashed', 'glow-frame', 'chamfered', 'solid'].includes(rawUi.borderStyle)
       ? rawUi.borderStyle
       : 'solid';
-    const fontVibe = ['mono', 'serif', 'display', 'sans'].includes(rawUi.fontVibe)
-      ? rawUi.fontVibe
-      : 'sans';
+    const validVibes = ['mono', 'serif', 'literary', 'rounded', 'cyber', 'pixel', 'display', 'sans'];
+    const fontVibe = validVibes.includes(t.fontVibe)
+      ? t.fontVibe
+      : (validVibes.includes(rawUi.fontVibe) ? rawUi.fontVibe : 'sans');
     const accentGlowIntensity = Number.isFinite(Number(rawUi.accentGlowIntensity))
       ? Math.min(2, Math.max(0, Number(rawUi.accentGlowIntensity)))
       : 1;
@@ -440,6 +509,28 @@
     if (isMuted) return 0;
     const rawVol = localStorage.getItem(STORAGE_SOUND_VOLUME);
     return rawVol !== null ? Math.min(1, Math.max(0, parseFloat(rawVol))) : 0.38;
+  }
+
+  // Live video wallpaper sound: the <video> element plays the audio track
+  // muxed into the video file (Stage 7d), at the user's sound volume.
+  // Sound is NOT background music: it is the scene's own sound, looping
+  // with the video. Autoplay with sound needs a user gesture; when the
+  // browser blocks it, fall back to muted so the wallpaper still moves.
+  function syncLiveVideoSound() {
+    const videoEl = document.getElementById('agy-live-bg-video');
+    if (!videoEl) return;
+    const vol = getSoundVolume();
+    videoEl.volume = vol;
+    videoEl.muted = vol === 0;
+  }
+  function playLiveBgVideo() {
+    syncLiveVideoSound();
+    const videoEl = document.getElementById('agy-live-bg-video');
+    if (!videoEl) return;
+    videoEl.play().catch(() => {
+      videoEl.muted = true;
+      videoEl.play().catch(() => {});
+    });
   }
 
   function isSoundEnabled() {
@@ -1059,7 +1150,7 @@
       : (init.introEnabled !== undefined ? init.introEnabled : true);
     const bootIntro = localStorage.getItem(STORAGE_BOOT_INTRO) !== null
       ? localStorage.getItem(STORAGE_BOOT_INTRO) !== 'false'
-      : (init.bootIntro !== undefined ? init.bootIntro : true);
+      : (init.bootIntro !== undefined ? Boolean(init.bootIntro) : false);
     const sketchReveal = localStorage.getItem(STORAGE_SKETCH_REVEAL) !== null
       ? localStorage.getItem(STORAGE_SKETCH_REVEAL) !== 'false'
       : (init.sketchReveal !== undefined ? init.sketchReveal : true);
@@ -1074,15 +1165,13 @@
     const petChatDocked = rawPetChatDock !== null
       ? rawPetChatDock !== 'false'
       : (init.petChatDocked !== undefined ? Boolean(init.petChatDocked) : true);
-    const rawDesktopOverlay = localStorage.getItem(STORAGE_DESKTOP_OVERLAY) || init.desktopOverlayMode || 'auto';
-    const desktopOverlayMode = (rawDesktopOverlay === 'always' || rawDesktopOverlay === 'off') ? rawDesktopOverlay : 'auto';
     return {
       themeName, bubbleName, inputStyle, dimming, wpEnabled, wpMode,
       customWp, customVideo, savedImages, savedVideos,
       taskVoices, taskVoiceEnabled, taskVoiceVol, syncPetVoice, petVoiceOverrides, customGreetings,
       userAvatar, agentAvatar, glassBlur, avatarSize, avatarRadius,
       themeMode, soundMuted, soundVolume, voiceEnabled, introEnabled,
-      bootIntro, sketchReveal, tawaGreeting, petEnabled, petChatDocked, desktopOverlayMode
+      bootIntro, sketchReveal, tawaGreeting, petEnabled, petChatDocked
     };
   }
 
@@ -1116,48 +1205,10 @@
     reader.readAsDataURL(file);
   }
 
-  // Pre-bake L-shaped header/sidebar glass blur once per theme/dimming change to avoid per-frame GPU backdrop readback
-  function syncPrebakedGlass(wpUrl, overlayRgb, overlayAlpha, tintBg, blurStr) {
+  // Retained as lightweight no-op: modern multi-zone glass uses pure OKLCH translucent layers (zero live blur, zero unused canvas encode)
+  function syncPrebakedGlass() {
     const shell = document.querySelector('.agy-shell');
-    if (!wpUrl) {
-      if (shell) shell.style.removeProperty('--agy-l-glass-bg');
-      return;
-    }
-    const key = `${wpUrl.slice(0, 64)}|${wpUrl.length}|${overlayRgb}|${overlayAlpha.toFixed(3)}|${tintBg}|${blurStr}`;
-    window.__AGY_BLUR_CACHE__ = window.__AGY_BLUR_CACHE__ || {};
-    const cached = window.__AGY_BLUR_CACHE__[key];
-    if (cached) {
-      if (shell) shell.style.setProperty('--agy-l-glass-bg', 'url("' + cached + '")');
-      return;
-    }
-    const img = new Image();
-    img.onload = () => {
-      try {
-        const w = 640;
-        const h = Math.max(180, Math.round((img.naturalHeight || 1440) * (w / (img.naturalWidth || 2560))));
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-        const pxMatch = String(blurStr !== undefined ? blurStr : '3px').match(/(\d+(?:\.\d+)?)/);
-        const scaledBlur = Math.max(0, Math.min(16, Math.round((pxMatch ? parseFloat(pxMatch[1]) : 3) * 0.75)));
-        ctx.filter = scaledBlur > 0 ? `blur(${scaledBlur}px)` : 'none';
-        ctx.drawImage(img, -12, -12, w + 24, h + 24);
-        ctx.filter = 'none';
-        ctx.fillStyle = `rgba(${overlayRgb}, ${Math.max(overlayAlpha, 0.45)})`;
-        ctx.fillRect(0, 0, w, h);
-        if (tintBg) {
-          ctx.fillStyle = tintBg;
-          ctx.fillRect(0, 0, w, h);
-        }
-        const baked = canvas.toDataURL('image/webp', 0.85);
-        window.__AGY_BLUR_CACHE__[key] = baked;
-        const curShell = document.querySelector('.agy-shell');
-        if (curShell) curShell.style.setProperty('--agy-l-glass-bg', 'url("' + baked + '")');
-      } catch (e) {}
-    };
-    img.src = wpUrl;
+    if (shell) shell.style.removeProperty('--agy-l-glass-bg');
   }
 
   function buildHudRingSvg(packOrStyle, primary, secondary, size = 340) {
@@ -1650,12 +1701,19 @@
   }
 
   function syncDynamicAppIcon(st, th, brandKey, primary, secondary, brandLogoUrl, svgSpec) {
-    if (!st || st.themeMode === 'static') {
+    if (!st) {
       restoreDynamicFavicon();
       return;
     }
-    const bgHex = (th && typeof th.bg === 'string' && /^#[0-9a-fA-F]{6}$/.test(th.bg.trim())) ? th.bg.trim() : '#0f172a';
-    const iconKey = `${brandKey}|${bgHex}|${st.themeMode}`;
+    let bgHex = (th && typeof th.bg === 'string' && /^#[0-9a-fA-F]{6}$/.test(th.bg.trim())) ? th.bg.trim() : '';
+    if (!bgHex && th && typeof th.overlayRgb === 'string') {
+      const pts = th.overlayRgb.split(',').map((n) => parseInt(n.trim(), 10));
+      if (pts.length === 3 && pts.every((n) => Number.isFinite(n))) {
+        bgHex = '#' + pts.map((n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, '0')).join('');
+      }
+    }
+    if (!bgHex) bgHex = '#0a1c56';
+    const iconKey = `${brandKey}|${bgHex}|${st.themeMode || 'dynamic'}`;
     if (__agyLastFaviconBrandKey === iconKey && __agyLastSentAppIconKey === iconKey) {
       return;
     }
@@ -2298,42 +2356,6 @@
     try {
       localStorage.setItem(STORAGE_PET_POS, JSON.stringify({ x: Math.round(nx), y: Math.round(ny) }));
     } catch (_) {}
-    syncInAppPetScreenPos(nx, ny);
-  }
-
-  function getWindowChromeTopOffset() {
-    return Math.max(0, (window.outerHeight || window.innerHeight) - window.innerHeight);
-  }
-
-  let _lastSyncedScreenPosKey = '';
-  function syncInAppPetScreenPos(nx, ny) {
-    try {
-      const sx = Math.round((window.screenX || 0) + nx);
-      const sy = Math.round((window.screenY || 0) + getWindowChromeTopOffset() + ny);
-      const key = `${sx},${sy}`;
-      if (key === _lastSyncedScreenPosKey) return;
-      _lastSyncedScreenPosKey = key;
-      if (typeof window.agySaveThemeConfig === 'function') {
-        window.agySaveThemeConfig(JSON.stringify({ desktopOverlayPos: { x: sx, y: sy } }));
-      }
-    } catch (_) {}
-  }
-
-  if (typeof window !== 'undefined' && !window.__AGY_SET_INAPP_PET_HIDDEN__) {
-    window.__AGY_OVERLAY_VISIBLE__ = false;
-    window.__AGY_SET_INAPP_PET_HIDDEN__ = (hidden) => {
-      window.__AGY_OVERLAY_VISIBLE__ = Boolean(hidden);
-      const petEl = document.getElementById('agy-better-pet');
-      if (petEl) petEl.style.display = hidden ? 'none' : '';
-      const rL = document.getElementById('agy-pet-comp-resize-l');
-      const rR = document.getElementById('agy-pet-comp-resize-r');
-      if (hidden) {
-        if (rL) rL.hidden = true;
-        if (rR) rR.hidden = true;
-      } else if (window.__AGY_BETTER_PET_CTRL__ && typeof window.__AGY_BETTER_PET_CTRL__.syncComposerAnchor === 'function') {
-        window.__AGY_BETTER_PET_CTRL__.syncComposerAnchor();
-      }
-    };
   }
 
   function mountBetterPet(theme) {
@@ -2379,8 +2401,10 @@
       <span id="agy-better-pet-pill-chevron" class="agy-better-pet-pill__chevron" aria-hidden="true">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
       </span>
+      <span id="agy-pet-win-overlay-btn" role="button" tabindex="0" title="Thu gọn Antigravity thành Pet Overlay trên màn hình" style="margin-left:4px;padding:0 4px;border-radius:6px;cursor:pointer;font-size:11px;line-height:1;opacity:0.86;">📌</span>
     `;
     pet.appendChild(pill);
+    const winOverlayBtn = pill.querySelector('#agy-pet-win-overlay-btn');
 
     // 2 tay cầm kéo dãn chiều rộng khung chat (mép trái & mép phải)
     const resizeL = document.createElement('div');
@@ -2459,6 +2483,131 @@
         || shell.querySelector('.surface-composer');
     };
 
+    let petWinOverlay = false;
+    let winRegionTimer = null;
+    let winRegionObs = null;
+    const getWinRegionBase = () => (typeof window !== 'undefined' && window.__AGY_MEDIA_BASE_URL__)
+      ? String(window.__AGY_MEDIA_BASE_URL__).replace(/\/+$/, '')
+      : '';
+
+    const collectOverlayRects = () => {
+      const rects = [];
+      const pushEl = (el, padX = 6, padY = 6, padTopExtra = 0, radius = 16) => {
+        if (!el || el.hidden) return;
+        const r = el.getBoundingClientRect();
+        if (!r || r.width < 4 || r.height < 4) return;
+        rects.push({
+          x: Math.max(0, Math.floor(r.left - padX)),
+          y: Math.max(0, Math.floor(r.top - padY - padTopExtra)),
+          w: Math.ceil(r.width + padX * 2),
+          h: Math.ceil(r.height + padY * 2 + padTopExtra),
+          r: radius,
+        });
+      };
+      pushEl(pet, 12, 10, 4, 24);
+      pushEl(pill, 8, 6, 0, 16);
+      if (!menu.hidden) pushEl(menu, 6, 6, 0, 14);
+      if (chatOpen) {
+        const compEl = getRealComposer();
+        const wrapEl = compEl ? (compEl.closest('[data-agy-composer-wrap="1"]') || compEl) : null;
+        if (wrapEl) pushEl(wrapEl, 12, 10, 22, 18);
+        if (!resizeL.hidden) pushEl(resizeL, 4, 4, 0, 6);
+        if (!resizeR.hidden) pushEl(resizeR, 4, 4, 0, 6);
+      }
+      document.querySelectorAll('[data-base-ui-portal] > *, [role="listbox"], [role="menu"], [role="dialog"], [data-radix-popper-content-wrapper]').forEach((node) => {
+        if (node === menu) return;
+        const stStyle = window.getComputedStyle(node);
+        if (stStyle.display === 'none' || stStyle.visibility === 'hidden' || Number(stStyle.opacity) === 0) return;
+        pushEl(node, 6, 6, 0, 12);
+      });
+      return rects;
+    };
+
+    const sendWinRegionNow = () => {
+      const base = getWinRegionBase();
+      if (!base) return;
+      if (!petWinOverlay) {
+        fetch(base + '/api/win-region', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ active: false }),
+        }).catch(() => {});
+        return;
+      }
+      const rects = collectOverlayRects();
+      if (!rects.length) return;
+      fetch(base + '/api/win-region', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: true, rects, dpr: window.devicePixelRatio || 1 }),
+      }).then((r) => r.json()).then((data) => {
+        if (data && data.ok === false && petWinOverlay) {
+          petWinOverlay = false;
+          document.body.dataset.agyPetWinOverlay = '0';
+          if (winOverlayBtn) {
+            winOverlayBtn.textContent = '📌';
+            winOverlayBtn.title = 'Cần chạy install-win.ps1 trong PowerShell ngoài Windows để bật Pet Overlay';
+          }
+          if (winRegionObs) { winRegionObs.disconnect(); winRegionObs = null; }
+        }
+      }).catch(() => {});
+    };
+
+    const scheduleWinRegionSync = (delay = 28) => {
+      if (!petWinOverlay) return;
+      clearTimeout(winRegionTimer);
+      winRegionTimer = setTimeout(sendWinRegionNow, delay);
+    };
+
+    const setPetWinOverlay = (nextActive) => {
+      petWinOverlay = Boolean(nextActive);
+      document.body.dataset.agyPetWinOverlay = petWinOverlay ? '1' : '0';
+      if (winOverlayBtn) {
+        winOverlayBtn.textContent = petWinOverlay ? '🖥️' : '📌';
+        winOverlayBtn.title = petWinOverlay
+          ? 'Bung lại toàn bộ cửa sổ Antigravity'
+          : 'Thu gọn Antigravity thành Pet Overlay trên màn hình';
+      }
+      if (petWinOverlay) {
+        if (!winRegionObs && typeof MutationObserver === 'function') {
+          winRegionObs = new MutationObserver(() => scheduleWinRegionSync(35));
+          winRegionObs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden', 'data-agy-pet-chat-open'] });
+        }
+        sendWinRegionNow();
+      } else {
+        if (winRegionObs) {
+          winRegionObs.disconnect();
+          winRegionObs = null;
+        }
+        clearTimeout(winRegionTimer);
+        sendWinRegionNow();
+      }
+    };
+
+    if (winOverlayBtn) {
+      winOverlayBtn.addEventListener('pointerdown', (e) => e.stopPropagation(), { signal: sig });
+      winOverlayBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeMenu();
+        setPetWinOverlay(!petWinOverlay);
+      }, { signal: sig });
+    }
+
+    const overlayMode = false;
+    let externalAnchor = null;
+
+    const getAnchorCoords = () => {
+      if (overlayMode && externalAnchor) {
+        return externalAnchor;
+      }
+      const pillRect = pill.getBoundingClientRect();
+      const pillHeightOffset = (pillRect && pillRect.height > 0 && pillRect.bottom >= y)
+        ? Math.round(pillRect.bottom - y)
+        : (PET_HEIGHT_PX + 28);
+      return { x, y, pillBottom: y + pillHeightOffset };
+    };
+
     const syncComposerAnchor = () => {
       const shell = findActiveShell() || document.querySelector('.agy-shell');
       if (!shell) return;
@@ -2468,6 +2617,7 @@
         delete document.body.dataset.agyPetChatOpen;
         resizeL.hidden = true;
         resizeR.hidden = true;
+        scheduleWinRegionSync(20);
         return;
       }
       const vw = window.innerWidth;
@@ -2476,13 +2626,10 @@
       const maxRight = vw - 12;
       const availW = Math.max(280, maxRight - minLeft);
       const cw = Math.min(Math.max(280, desiredCompW), Math.min(1100, availW));
-      const petCenterX = x + PET_WIDTH_PX / 2;
+      const anchor = getAnchorCoords();
+      const petCenterX = anchor.x + PET_WIDTH_PX / 2;
       const left = Math.min(Math.max(minLeft, Math.round(petCenterX - cw / 2)), Math.max(minLeft, maxRight - cw));
-      const pillRect = pill.getBoundingClientRect();
-      const pillHeightOffset = (pillRect && pillRect.height > 0 && pillRect.bottom >= y)
-        ? Math.round(pillRect.bottom - y)
-        : (PET_HEIGHT_PX + 28);
-      const pillBottom = y + pillHeightOffset;
+      const pillBottom = anchor.pillBottom;
       const compEl = getRealComposer();
       const wrapEl = compEl ? (compEl.closest('[data-agy-composer-wrap="1"]') || compEl) : null;
       const ytBarEl = document.getElementById('agy-yt-bar');
@@ -2506,6 +2653,7 @@
       resizeR.style.left = `${Math.min(vw - 12, left + cw - 5)}px`;
       resizeR.style.top = `${top + 8}px`;
       resizeR.style.height = `${Math.max(44, compH - 16)}px`;
+      scheduleWinRegionSync(20);
     };
 
     const place = (nx, ny, shouldPersist = false) => {
@@ -2514,6 +2662,7 @@
       pet.style.top = `${y}px`;
       if (shouldPersist) savePetPos(x, y);
       syncComposerAnchor();
+      scheduleWinRegionSync(24);
     };
 
     const syncChatControls = () => {
@@ -2568,31 +2717,29 @@
     const closeMenu = () => {
       menu.hidden = true;
       menu.innerHTML = '';
+      scheduleWinRegionSync(20);
     };
 
     const openMenu = (clientX, clientY) => {
       const stNow = getStateSafe();
       const docked = stNow.petChatDocked !== false;
-      const ovMode = stNow.desktopOverlayMode || 'auto';
-      const ovLabel = ovMode === 'always'
-        ? '📌 Overlay ngoài Desktop: Luôn hiện'
-        : (ovMode === 'off' ? '🙈 Overlay ngoài Desktop: Đang tắt' : '🖥️ Overlay ngoài Desktop: Khi chìm');
       menu.innerHTML = `
+        <button type="button" class="agy-better-pet-menu__item" data-act="toggle-win-overlay">${petWinOverlay ? '🖥️ Bung lại Antigravity' : '📌 Thu gọn ra Pet Overlay'}</button>
         <button type="button" class="agy-better-pet-menu__item" data-act="speak">🔊 Nghe ${escHtml(activePetName)} nói</button>
         <button type="button" class="agy-better-pet-menu__item" data-act="toggle-chat">${chatOpen ? '🔽 Đóng Pet Chat' : '💬 Mở Pet Chat'}</button>
         <button type="button" class="agy-better-pet-menu__item" data-act="toggle-dock">${docked ? '👁️ Hiện lại thanh chat gốc' : '🧲 Thu gọn vào dưới chân Pet'}</button>
-        <button type="button" class="agy-better-pet-menu__item" data-act="toggle-desktop-overlay">${ovLabel}</button>
         <button type="button" class="agy-better-pet-menu__item" data-act="gen-voice">🎙️ Tạo Voice cho ${escHtml(activePetName)}</button>
         <button type="button" class="agy-better-pet-menu__item" data-act="studio">🎨 Mở Custom Theme Studio</button>
         <button type="button" class="agy-better-pet-menu__item" data-act="hide-pet">🐾 Ẩn Pet</button>
       `;
       menu.hidden = false;
       const mw = 248;
-      const mh = 250;
+      const mh = 248;
       const ml = Math.min(Math.max(8, Math.round(clientX)), Math.max(8, window.innerWidth - mw - 8));
       const mt = Math.min(Math.max(8, Math.round(clientY - mh)), Math.max(8, window.innerHeight - mh - 8));
       menu.style.left = `${ml}px`;
       menu.style.top = `${mt}px`;
+      scheduleWinRegionSync(20);
     };
 
     const effectiveState = () => {
@@ -2829,7 +2976,9 @@
       if (!btn) return;
       const act = btn.dataset.act;
       closeMenu();
-      if (act === 'speak') {
+      if (act === 'toggle-win-overlay') {
+        setPetWinOverlay(!petWinOverlay);
+      } else if (act === 'speak') {
         reactionState = 'jumping';
         clearTimeout(reactionTimer);
         reactionTimer = setTimeout(() => { reactionState = null; refresh(); }, 1800);
@@ -2852,12 +3001,6 @@
             setTimeout(() => { try { compInput.focus(); } catch (_) {} }, 50);
           }
         }
-      } else if (act === 'toggle-desktop-overlay') {
-        const curOv = getStateSafe().desktopOverlayMode || 'auto';
-        const nextOv = curOv === 'auto' ? 'always' : (curOv === 'always' ? 'off' : 'auto');
-        applyTheme({ desktopOverlayMode: nextOv });
-        const ovSel = document.getElementById('agy-comp-desktop-overlay-mode');
-        if (ovSel) ovSel.value = nextOv;
       } else if (act === 'studio') {
         openCustomThemeModal();
       } else if (act === 'hide-pet') {
@@ -2868,7 +3011,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || !chatOpen) return;
-      if (document.querySelector('[data-base-ui-portal] [role="listbox"], [data-base-ui-portal] [role="menu"]')) return;
+      if (document.querySelector('[data-base-ui-portal] [role="listbox"], [data-base-ui-portal] [role="menu"], [data-base-ui-portal] [role="dialog"]')) return;
       if (document.getElementById('agy-custom-theme-modal-backdrop')?.style.display === 'flex') return;
       setChatOpen(false, false);
     }, { signal: sig });
@@ -2912,35 +3055,181 @@
     document.addEventListener('keyup', onCaret, { passive: true, signal: sig });
     window.addEventListener('resize', () => place(x, y, false), { passive: true, signal: sig });
 
-    place(x, y, false);
-    syncInAppPetScreenPos(x, y);
+    let lastThemeSnap = th || {};
+    let statePushTimer = null;
+    const pushOverlayStateNow = () => {
+      const base = (typeof window !== 'undefined' && window.__AGY_MEDIA_BASE_URL__)
+        ? String(window.__AGY_MEDIA_BASE_URL__).replace(/\/+$/, '')
+        : '';
+      if (!base) return;
+      const stCur = getStateSafe();
+      const t = lastThemeSnap || THEMES[stCur.themeName] || {};
+      const pack = typeof resolveDynamicPack === 'function' ? resolveDynamicPack(t) : {};
+      const pillMeta = getPetPillStatusMeta(statusState);
+      const comp = getRealComposer();
+      let modelName = '';
+      let permissionMode = '';
+      if (comp) {
+        const btns = comp.querySelectorAll('button, [role="button"]');
+        btns.forEach((b) => {
+          const txt = String(b.textContent || '').replace(/\s+/g, ' ').trim();
+          if (!txt || txt.length > 36) return;
+          if (!modelName && /(gemini|claude|gpt|o1|o3|o4|sonnet|opus|flash|pro)/i.test(txt)) {
+            modelName = txt;
+          } else if (!permissionMode && /(planning|fast|auto|ask|manual|turbo)/i.test(txt)) {
+            permissionMode = txt;
+          }
+        });
+      }
+      const meta = (t.petMeta && typeof t.petMeta === 'object') ? t.petMeta : {};
+      const dir = (t.petDirective && typeof t.petDirective === 'object') ? t.petDirective : {};
+      const petConcept = meta.personifiedConcept || dir.personifiedConcept || t.concept || '';
+      const radius = Math.min(18, Math.max(10, Number(pack.uiDesign && pack.uiDesign.cardRadiusPx) || 14));
+      let activeChatId = '';
+      let activeProjectId = '';
+      try {
+        const m = String(window.location.pathname || '').match(/\/c\/([^/?#]+)/);
+        if (m) activeChatId = decodeURIComponent(m[1]);
+        activeProjectId = String(new URLSearchParams(window.location.search).get('project') || '');
+      } catch (_) {}
+      const activeChatTitle = String(document.title || '').replace(/\s+-\s+[^-]+$/, '').trim();
+      const payload = {
+        antigravityOpen: true,
+        activeChatId,
+        activeProjectId,
+        activeChatTitle,
+        petSpriteUrl: t.petSpriteUrl || 'assets/pets/rocky.webp',
+        activePetName,
+        petConcept,
+        compW: desiredCompW,
+        statusState,
+        pillTone: pillMeta.tone,
+        pillLabel: `${activePetName} · ${pillMeta.label}`,
+        primary: t.primary || '#38bdf8',
+        secondary: t.secondary || t.primary || '#a855f7',
+        glow: t.glow || 'rgba(56, 189, 248, 0.28)',
+        surface: t.modalBg || t.aiCardBg || 'rgba(12, 16, 28, 0.90)',
+        borderColor: t.aiCardBorder || t.borderColor || 'rgba(255, 255, 255, 0.16)',
+        ink: t.uiTextColor || '#f8fafc',
+        muted: t.uiMutedColor || '#cbd5e1',
+        isLight: Boolean(t.isLight),
+        radius,
+        frameBg: t.frameBg || t.inputFrameBg || t.primary || '#38bdf8',
+        inputStyle: stCur.inputStyle || 'framed',
+        inputCardBg: t.inputCardBg || '',
+        inputGlassBg: t.inputGlassBg || '',
+        sticker: t.inputSticker || pack.sticker || t.sticker || '',
+        isOrnament: Boolean(t.inputStickerIsOrnament || pack.isOrnament),
+        stickerW: Number(t.stickerW || pack.stickerW) || 72,
+        stickerH: Number(t.stickerH || pack.stickerH) || 28,
+        stickerTop: Number(t.stickerTop ?? pack.stickerTop ?? -14),
+        stickerRight: Number(t.stickerRight ?? pack.stickerRight ?? 16),
+        modelName,
+        permissionMode,
+        petChatDocked: stCur.petChatDocked !== false,
+        voiceUrls: Array.isArray(t.petVoiceClips) ? t.petVoiceClips : (Array.isArray(stCur.petVoiceClips) ? stCur.petVoiceClips : []),
+      };
+      try {
+        fetch(base + '/api/pet-state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }).catch(() => {});
+      } catch (_) {}
+    };
+    const scheduleOverlayStatePush = () => {
+      if (!overlayMode) return;
+      clearTimeout(statePushTimer);
+      statePushTimer = setTimeout(pushOverlayStateNow, 120);
+    };
+
+    if (!overlayMode) {
+      place(x, y, false);
+    }
     updateTheme(th);
-    if (window.__AGY_OVERLAY_VISIBLE__) pet.style.display = 'none';
-    document.body.appendChild(pet);
+    if (!overlayMode) {
+      document.body.appendChild(pet);
+      document.body.appendChild(menu);
+      rebuild();
+    }
     document.body.appendChild(resizeL);
     document.body.appendChild(resizeR);
-    document.body.appendChild(menu);
-    rebuild();
     syncComposerAnchor();
+    scheduleOverlayStatePush();
     /* Marquer le shell comme pet-active pour masquer le sticker .surface-composer::before */
     const shellForPet = findActiveShell() || document.querySelector('.agy-shell');
     if (shellForPet) shellForPet.classList.add('agy-pet-active');
 
     const ctrl = {
-      updateTheme,
+      updateTheme: (nt) => {
+        lastThemeSnap = nt || lastThemeSnap;
+        updateTheme(nt);
+        scheduleOverlayStatePush();
+      },
       place,
       syncComposerAnchor,
       setChatOpen,
+      setExternalAnchor: (info) => {
+        if (!info || typeof info !== 'object') return;
+        const winSX = Number(window.screenX ?? window.screenLeft ?? 0) || 0;
+        const winSY = Number(window.screenY ?? window.screenTop ?? 0) || 0;
+        externalAnchor = {
+          x: Math.round((Number(info.screenX) || 0) - winSX),
+          y: Math.round((Number(info.screenY) || 0) - winSY),
+          pillBottom: Math.round((Number(info.pillBottomScreenY) || 0) - winSY),
+        };
+        syncComposerAnchor();
+      },
+      toggleExternalChat: (info) => {
+        if (info && typeof info === 'object') {
+          if (Number.isFinite(Number(info.compW)) && Number(info.compW) >= 280) {
+            desiredCompW = Number(info.compW);
+          }
+          const winSX = Number(window.screenX ?? window.screenLeft ?? 0) || 0;
+          const winSY = Number(window.screenY ?? window.screenTop ?? 0) || 0;
+          externalAnchor = {
+            x: Math.round((Number(info.screenX) || 0) - winSX),
+            y: Math.round((Number(info.screenY) || 0) - winSY),
+            pillBottom: Math.round((Number(info.pillBottomScreenY) || 0) - winSY),
+          };
+        }
+        setChatOpen(!chatOpen, true);
+        return chatOpen;
+      },
+      setExternalCompW: (w) => {
+        const nw = Math.max(280, Math.min(1100, Math.round(Number(w) || 340)));
+        desiredCompW = nw;
+        try { localStorage.setItem(STORAGE_PET_COMP_W, String(nw)); } catch (_) {}
+        syncComposerAnchor();
+      },
+      toggleExternalDock: () => {
+        const nextDock = getStateSafe().petChatDocked === false;
+        if (!nextDock) setChatOpen(false, false);
+        applyTheme({ petChatDocked: nextDock });
+        syncExtraToggleBtns((THEMES[getStateSafe().themeName] || th).primary);
+        syncChatControls();
+        scheduleOverlayStatePush();
+        return nextDock;
+      },
+      openVoiceGenerator: () => {
+        window.__AGY_STUDIO_TAB__ = 'companion';
+        openCustomThemeModal();
+      },
       syncState: () => {
         statusState = detectAntigravityPetState();
         refresh();
         const shell = findActiveShell() || document.querySelector('.agy-shell');
         if (shell) shell.dataset.agyAgentRunning = statusState === 'running' ? '1' : '0';
+        scheduleOverlayStatePush();
       },
       destroy: () => {
         disposed = true;
+        if (petWinOverlay) setPetWinOverlay(false);
         clearTimeout(frameTimer);
         clearTimeout(reactionTimer);
+        clearTimeout(statePushTimer);
+        clearTimeout(winRegionTimer);
+        if (winRegionObs) { winRegionObs.disconnect(); winRegionObs = null; }
         ac.abort();
         pet.remove();
         resizeL.remove();
@@ -2959,6 +3248,16 @@
     }
     mountBetterPet(theme);
   }
+
+  window.__AGY_SET_OVERLAY_PET_ACTIVE__ = (active) => {
+    window.__AGY_OVERLAY_PET_ACTIVE__ = Boolean(active);
+    try {
+      const st = getStateSafe();
+      const th = THEMES[st.themeName] || THEMES[getDefaultThemeKey()] || {};
+      removeBetterPet();
+      syncBetterPet(st.themeMode !== 'static', th, st.petEnabled !== false);
+    } catch (_) {}
+  };
 
   function syncBetterPetState() {
     const ctrl = window.__AGY_BETTER_PET_CTRL__;
@@ -3139,6 +3438,376 @@
     }
   }
 
+  function stopHyperframeFrame() {
+    if (window.__AGY_HF_FRAME_RAF__) {
+      cancelAnimationFrame(window.__AGY_HF_FRAME_RAF__);
+      window.__AGY_HF_FRAME_RAF__ = null;
+    }
+    if (window.__AGY_HF_FRAME_MSG__) {
+      window.removeEventListener('message', window.__AGY_HF_FRAME_MSG__);
+      window.__AGY_HF_FRAME_MSG__ = null;
+    }
+    if (window.__AGY_HF_FRAME_FALLBACK__) {
+      clearTimeout(window.__AGY_HF_FRAME_FALLBACK__);
+      window.__AGY_HF_FRAME_FALLBACK__ = null;
+    }
+    const f = document.getElementById('agy-hyperframe-frame');
+    if (f) {
+      f.onload = null;
+      f.style.opacity = '0';
+      f.style.display = 'none';
+      if (f.getAttribute('data-src')) {
+        f.removeAttribute('data-src');
+        try { f.src = 'about:blank'; } catch (_) {}
+      }
+    }
+  }
+
+  function syncHyperframeFrame(hfFrame, mainTheme, active) {
+    const hfUrl = active && mainTheme && mainTheme.hyperframeUrl
+      ? resolveMediaUrl(mainTheme.hyperframeUrl)
+      : '';
+    if (!hfFrame || !active || !hfUrl) {
+      stopHyperframeFrame();
+      return false;
+    }
+    if (hfFrame.getAttribute('data-src') === hfUrl && window.__AGY_HF_FRAME_RAF__) {
+      hfFrame.style.display = 'block';
+      return true;
+    }
+    stopHyperframeFrame();
+    hfFrame.style.display = 'block';
+    hfFrame.style.opacity = '0';
+    hfFrame.setAttribute('data-src', hfUrl);
+
+    let duration = 6.0;
+    const onMsg = (e) => {
+      if (!hfFrame.contentWindow || e.source !== hfFrame.contentWindow) return;
+      if (e.data && e.data.type === 'hf-ready') {
+        if (window.__AGY_HF_FRAME_FALLBACK__) {
+          clearTimeout(window.__AGY_HF_FRAME_FALLBACK__);
+          window.__AGY_HF_FRAME_FALLBACK__ = null;
+        }
+        if (Number(e.data.duration) > 0) duration = Number(e.data.duration);
+        hfFrame.style.opacity = '1';
+      }
+    };
+    window.__AGY_HF_FRAME_MSG__ = onMsg;
+    window.addEventListener('message', onMsg);
+    hfFrame.onload = () => {
+      if (hfFrame.getAttribute('data-src') === hfUrl && hfFrame.style.opacity !== '1') {
+        window.__AGY_HF_FRAME_FALLBACK__ = setTimeout(() => {
+          if (hfFrame.getAttribute('data-src') === hfUrl) {
+            hfFrame.style.opacity = '1';
+          }
+        }, 1200);
+      }
+    };
+    hfFrame.src = hfUrl;
+
+    const t0 = performance.now();
+    const tick = (now) => {
+      if (!document.body.contains(hfFrame) || hfFrame.style.display === 'none') {
+        window.__AGY_HF_FRAME_RAF__ = null;
+        return;
+      }
+      window.__AGY_HF_FRAME_RAF__ = requestAnimationFrame(tick);
+      if (document.hidden || !hfFrame.contentWindow) return;
+      const t = ((now - t0) * 0.001) % duration;
+      try {
+        hfFrame.contentWindow.postMessage({ type: 'hf-seek', time: t }, '*');
+      } catch (_) {}
+    };
+    window.__AGY_HF_FRAME_RAF__ = requestAnimationFrame(tick);
+    return true;
+  }
+
+  function stopHyperframeCanvas() {
+    if (window.__AGY_HF_RAF__) {
+      cancelAnimationFrame(window.__AGY_HF_RAF__);
+      window.__AGY_HF_RAF__ = null;
+    }
+    const c = document.getElementById('agy-hyperframe-canvas');
+    if (c) {
+      c.style.display = 'none';
+      const ctx = c.getContext('2d');
+      if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+    }
+    window.__AGY_HF_KEY__ = '';
+  }
+
+  function syncHyperframeCanvas(canvas, mainTheme, active) {
+    if (!canvas || !active || !mainTheme) {
+      stopHyperframeCanvas();
+      return;
+    }
+    const scene = String(mainTheme.hyperframeScene || (mainTheme.dynamicPack && mainTheme.dynamicPack.archetype) || 'default').toLowerCase();
+    const primary = mainTheme.primary || '#38bdf8';
+    const secondary = mainTheme.secondary || '#f472b6';
+    const key = `${scene}|${primary}|${secondary}`;
+    if (window.__AGY_HF_KEY__ === key && window.__AGY_HF_RAF__) {
+      canvas.style.display = 'block';
+      return;
+    }
+    stopHyperframeCanvas();
+    window.__AGY_HF_KEY__ = key;
+    canvas.style.display = 'block';
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Deterministic seeded particles
+    const particles = [];
+    let seed = 1337;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    const count = scene === 'pixel_kaiju' ? 56 : 72;
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: rand(),
+        y: rand(),
+        vx: (rand() - 0.5) * 0.04,
+        vy: -(0.02 + rand() * 0.06),
+        r: 1.2 + rand() * 3.4,
+        phase: rand() * Math.PI * 2,
+        alt: rand() > 0.5,
+      });
+    }
+
+    const drawBolt = (x1, y1, x2, y2, jitter, depth, color, alpha) => {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = depth;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      const segs = 7;
+      for (let i = 1; i < segs; i++) {
+        const t = i / segs;
+        const nx = x1 + (x2 - x1) * t + (Math.sin(t * 17 + alpha * 31 + i * 3.1) * jitter);
+        const ny = y1 + (y2 - y1) * t + (Math.cos(t * 13 + alpha * 19 + i * 2.7) * jitter * 0.65);
+        ctx.lineTo(nx, ny);
+      }
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const t0 = performance.now();
+    const render = (now) => {
+      if (!document.body.contains(canvas) || canvas.style.display === 'none') {
+        window.__AGY_HF_RAF__ = null;
+        return;
+      }
+      window.__AGY_HF_RAF__ = requestAnimationFrame(render);
+      if (document.hidden) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const rect = canvas.getBoundingClientRect();
+      const cw = Math.max(320, Math.round(rect.width * dpr));
+      const ch = Math.max(180, Math.round(rect.height * dpr));
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
+
+      const t = (now - t0) * 0.001;
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.globalCompositeOperation = 'lighter';
+
+      if (scene === 'kaiju_crimson') {
+        // 6.5s dramatic cycle: charge dorsal spines -> roar & crimson atomic breath -> ember aftermath
+        const cyc = (t % 6.5) / 6.5;
+        const charge = Math.max(0, Math.sin(Math.min(1, cyc / 0.42) * Math.PI));
+        const blast = cyc > 0.25 && cyc < 0.72 ? Math.sin(((cyc - 0.25) / 0.47) * Math.PI) : 0;
+
+        // Dorsal spines crimson energy pulses
+        const spines = [
+          [0.57, 0.46], [0.56, 0.39], [0.55, 0.32], [0.53, 0.26], [0.50, 0.21]
+        ];
+        spines.forEach(([sx, sy], idx) => {
+          const wave = Math.max(0, Math.sin(cyc * Math.PI * 2 - idx * 0.55));
+          const rad = (0.04 + 0.03 * wave) * ch;
+          const g = ctx.createRadialGradient(sx * cw, sy * ch, 0, sx * cw, sy * ch, rad);
+          g.addColorStop(0, `rgba(255, 110, 60, ${0.42 * (0.3 + 0.7 * charge)})`);
+          g.addColorStop(0.5, `rgba(239, 68, 68, ${0.22 * (0.3 + 0.7 * charge)})`);
+          g.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(sx * cw - rad, sy * ch - rad, rad * 2, rad * 2);
+        });
+
+        // Atomic breath beam from jaws (0.43, 0.16) upward-left into storm clouds
+        if (blast > 0.02) {
+          ctx.save();
+          ctx.translate(0.43 * cw, 0.16 * ch);
+          ctx.rotate(-2.45);
+          const len = cw * 0.65 * (0.5 + 0.5 * blast);
+          const bw = ch * (0.045 + 0.055 * blast);
+          const bg = ctx.createLinearGradient(0, 0, len, 0);
+          bg.addColorStop(0, `rgba(255, 240, 210, ${0.82 * blast})`);
+          bg.addColorStop(0.18, `rgba(255, 90, 40, ${0.65 * blast})`);
+          bg.addColorStop(0.6, `rgba(220, 38, 38, ${0.28 * blast})`);
+          bg.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.moveTo(0, -bw * 0.22);
+          ctx.lineTo(len, -bw);
+          ctx.lineTo(len, bw);
+          ctx.lineTo(0, bw * 0.22);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // Sky shockwave ring
+          const ringR = (0.06 + 0.26 * (1 - blast * 0.35)) * cw;
+          ctx.strokeStyle = `rgba(251, 146, 60, ${0.32 * blast})`;
+          ctx.lineWidth = 3 * dpr;
+          ctx.beginPath();
+          ctx.arc(0.32 * cw, 0.08 * ch, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Wet street crimson firelight reflection pulse + neon flicker
+        const pulse = 0.5 + 0.5 * Math.sin(t * 3.2);
+        const sg = ctx.createRadialGradient(0.54 * cw, 0.96 * ch, 0, 0.54 * cw, 0.96 * ch, 0.28 * cw);
+        sg.addColorStop(0, `rgba(249, 115, 22, ${0.18 + 0.14 * blast + 0.06 * pulse})`);
+        sg.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = sg;
+        ctx.fillRect(0.24 * cw, 0.68 * ch, 0.6 * cw, 0.32 * ch);
+
+        // Rising embers
+        particles.forEach((p) => {
+          const px = ((p.x + t * (0.03 + p.vx * 0.5)) % 1 + 1) % 1;
+          const py = ((p.y + t * p.vy * 1.4) % 1 + 1) % 1;
+          const a = (0.35 + 0.45 * Math.sin(t * 4 + p.phase)) * (0.7 + 0.3 * blast);
+          ctx.fillStyle = p.alt ? `rgba(251, 146, 60, ${a})` : `rgba(239, 68, 68, ${a})`;
+          ctx.beginPath();
+          ctx.arc(px * cw, py * ch, p.r * 0.85 * dpr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (scene === 'wlop_cosmic') {
+        // Earth horizon warm-cyan orbital glow sweep
+        const sweep = 0.5 + 0.5 * Math.sin(t * 0.7);
+        const hg = ctx.createRadialGradient(0.35 * cw, 0.44 * ch, 0, 0.35 * cw, 0.44 * ch, 0.42 * cw);
+        hg.addColorStop(0, `rgba(251, 191, 36, ${0.10 + 0.08 * sweep})`);
+        hg.addColorStop(0.5, `rgba(56, 189, 248, ${0.08 + 0.05 * sweep})`);
+        hg.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = hg;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Violin resonance aura around (0.48, 0.46)
+        const aura = 0.5 + 0.5 * Math.sin(t * 2.1);
+        const ag = ctx.createRadialGradient(0.48 * cw, 0.46 * ch, 0, 0.48 * cw, 0.46 * ch, (0.09 + 0.04 * aura) * cw);
+        ag.addColorStop(0, `rgba(251, 191, 36, ${0.22 * aura})`);
+        ag.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = ag;
+        ctx.fillRect(0.3 * cw, 0.25 * ch, 0.36 * cw, 0.42 * ch);
+
+        // Drifting cosmic stardust & golden bokeh
+        particles.forEach((p) => {
+          const px = ((p.x + t * (0.015 + p.vx * 0.4)) % 1 + 1) % 1;
+          const py = ((p.y + t * (p.vy * 0.55)) % 1 + 1) % 1;
+          const tw = 0.28 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.6 + p.phase));
+          ctx.fillStyle = p.alt ? `rgba(253, 224, 71, ${tw})` : `rgba(125, 211, 252, ${tw})`;
+          ctx.beginPath();
+          ctx.arc(px * cw, py * ch, p.r * dpr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (scene === 'pixel_kaiju') {
+        // Atomic shockwave pulse rings at (0.43, 0.72)
+        for (let k = 0; k < 2; k++) {
+          const ph = ((t * 0.32 + k * 0.5) % 1);
+          const rr = (0.05 + ph * 0.38) * cw;
+          ctx.strokeStyle = `rgba(251, 146, 60, ${0.42 * (1 - ph)})`;
+          ctx.lineWidth = (3.5 - ph * 2) * dpr;
+          ctx.beginPath();
+          ctx.arc(0.43 * cw, 0.72 * ch, rr, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        // Crisp square pixel embers
+        particles.forEach((p) => {
+          const px = ((p.x + t * p.vx * 0.9) % 1 + 1) % 1;
+          const py = ((p.y + t * p.vy * 1.5) % 1 + 1) % 1;
+          const sz = Math.round(p.r * 1.6 * dpr);
+          ctx.fillStyle = p.alt ? 'rgba(251, 146, 60, 0.72)' : 'rgba(56, 189, 248, 0.65)';
+          ctx.fillRect(Math.round(px * cw), Math.round(py * ch), sz, sz);
+        });
+      } else if (scene === 'phantom_voltage') {
+        // Crackling electric lightning arcs around Gengar (0.48, 0.36)
+        const step = Math.floor(t * 7);
+        if (step % 2 === 0 || (t * 7) % 1 < 0.65) {
+          const ox = 0.48 * cw;
+          const oy = 0.36 * ch;
+          const ang1 = (step * 1.9) % (Math.PI * 2);
+          const ang2 = (step * 3.1 + 2.1) % (Math.PI * 2);
+          drawBolt(ox, oy, ox + Math.cos(ang1) * 0.24 * cw, oy + Math.sin(ang1) * 0.22 * ch, 24 * dpr, 2.6 * dpr, '#facc15', 0.78);
+          drawBolt(ox, oy, ox + Math.cos(ang2) * 0.22 * cw, oy + Math.sin(ang2) * 0.20 * ch, 20 * dpr, 2.2 * dpr, '#f43f5e', 0.68);
+        }
+        // Neon smoke & stars
+        particles.forEach((p) => {
+          const px = ((p.x + t * p.vx * 0.7) % 1 + 1) % 1;
+          const py = ((p.y + t * p.vy * 0.9) % 1 + 1) % 1;
+          const tw = 0.3 + 0.6 * (0.5 + 0.5 * Math.sin(t * 5 + p.phase));
+          ctx.fillStyle = p.alt ? `rgba(250, 204, 21, ${tw})` : `rgba(45, 212, 191, ${tw})`;
+          ctx.beginPath();
+          ctx.arc(px * cw, py * ch, p.r * 0.9 * dpr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else if (scene === 'luminous_grotto') {
+        // Swaying volumetric cyan sunbeams
+        for (let b = 0; b < 3; b++) {
+          const shift = Math.sin(t * 0.55 + b * 1.4) * 0.04 * cw;
+          const xTop = (0.36 + b * 0.14) * cw + shift;
+          const bg = ctx.createLinearGradient(xTop, 0, xTop + 0.18 * cw, ch);
+          bg.addColorStop(0, 'rgba(34, 211, 238, 0.14)');
+          bg.addColorStop(0.7, 'rgba(45, 212, 191, 0.06)');
+          bg.addColorStop(1, 'rgba(34, 211, 238, 0)');
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.moveTo(xTop - 0.04 * cw, 0);
+          ctx.lineTo(xTop + 0.05 * cw, 0);
+          ctx.lineTo(xTop + 0.26 * cw, ch);
+          ctx.lineTo(xTop + 0.08 * cw, ch);
+          ctx.closePath();
+          ctx.fill();
+        }
+        // Bioluminescent spores
+        particles.forEach((p) => {
+          const px = ((p.x + Math.sin(t + p.phase) * 0.015) % 1 + 1) % 1;
+          const py = ((p.y + t * p.vy * 0.7) % 1 + 1) % 1;
+          const tw = 0.3 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.4 + p.phase));
+          ctx.fillStyle = p.alt ? `rgba(34, 211, 238, ${tw})` : `rgba(232, 121, 249, ${tw})`;
+          ctx.beginPath();
+          ctx.arc(px * cw, py * ch, p.r * dpr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else {
+        // celestial_eclipse & generic hyperframe
+        const pulse = 0.5 + 0.5 * Math.sin(t * 1.2);
+        const cg = ctx.createRadialGradient(0.5 * cw, 0.46 * ch, 0.06 * cw, 0.5 * cw, 0.46 * ch, (0.28 + 0.06 * pulse) * cw);
+        cg.addColorStop(0, `rgba(251, 191, 36, ${0.22 * pulse})`);
+        cg.addColorStop(0.5, `rgba(245, 158, 11, ${0.10 * pulse})`);
+        cg.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = cg;
+        ctx.fillRect(0, 0, cw, ch);
+        particles.forEach((p) => {
+          const px = ((p.x + t * p.vx * 0.6) % 1 + 1) % 1;
+          const py = ((p.y + t * p.vy * 0.6) % 1 + 1) % 1;
+          const tw = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2 + p.phase));
+          ctx.fillStyle = p.alt ? `rgba(253, 224, 71, ${tw})` : `rgba(255, 255, 255, ${tw * 0.8})`;
+          ctx.beginPath();
+          ctx.arc(px * cw, py * ch, p.r * 0.85 * dpr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+    };
+    window.__AGY_HF_RAF__ = requestAnimationFrame(render);
+  }
+
   function releaseVideoDecoder(videoEl) {
     if (!videoEl) return;
     try { videoEl.pause(); } catch (e) {}
@@ -3163,6 +3832,8 @@
     }
     if (!st.wpEnabled || st.themeMode === 'static') {
       clearRevealRaf();
+      stopHyperframeFrame();
+      stopHyperframeCanvas();
       releaseVideoDecoder(document.getElementById('agy-live-bg-video'));
       if (layer) layer.remove();
       return;
@@ -3174,8 +3845,10 @@
       layer.style.cssText = 'display:block;position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden;background:transparent;';
       layer.innerHTML = `
         <div id="agy-live-media-wrap" style="position:absolute;inset:0;overflow:hidden;">
-          <video id="agy-live-bg-video" autoplay muted loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;opacity:0;transition:opacity 0.3s ease;"></video>
+          <video id="agy-live-bg-video" autoplay loop playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;opacity:0;transition:opacity 0.3s ease;transform:translateZ(0);backface-visibility:hidden;contain:strict;"></video>
           <img id="agy-live-bg-img" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;" />
+          <iframe id="agy-hyperframe-frame" aria-hidden="true" tabindex="-1" style="position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1;pointer-events:none;display:none;opacity:0;"></iframe>
+          <canvas id="agy-hyperframe-canvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:none;"></canvas>
           <div id="agy-live-scrim" style="position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity 0.25s ease;"></div>
         </div>
         <canvas id="agy-sketch-reveal-canvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;display:none;"></canvas>
@@ -3187,6 +3860,22 @@
     const videoEl = document.getElementById('agy-live-bg-video');
     const imgEl = document.getElementById('agy-live-bg-img');
     const scrimEl = document.getElementById('agy-live-scrim');
+    let hfFrame = document.getElementById('agy-hyperframe-frame');
+    if (!hfFrame && mediaWrap) {
+      hfFrame = document.createElement('iframe');
+      hfFrame.id = 'agy-hyperframe-frame';
+      hfFrame.setAttribute('aria-hidden', 'true');
+      hfFrame.setAttribute('tabindex', '-1');
+      hfFrame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1;pointer-events:none;display:none;opacity:0;';
+      mediaWrap.insertBefore(hfFrame, scrimEl || null);
+    }
+    let hfCanvas = document.getElementById('agy-hyperframe-canvas');
+    if (!hfCanvas && mediaWrap) {
+      hfCanvas = document.createElement('canvas');
+      hfCanvas.id = 'agy-hyperframe-canvas';
+      hfCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:none;';
+      mediaWrap.insertBefore(hfCanvas, scrimEl || null);
+    }
 
     const secondaryGlowStop = mainTheme.secondaryGlow
       ? `, radial-gradient(circle at 22% 72%, ${mainTheme.secondaryGlow} 0%, transparent 55%)`
@@ -3199,8 +3888,14 @@
     if (imgEl) imgEl.style.objectPosition = bgPosition || 'center center';
 
     if (isVideoMode && wpVideoUrl) {
+      stopHyperframeFrame();
+      stopHyperframeCanvas();
       layer.classList.remove('agy-bg-hidden');
-      if (imgEl) imgEl.style.display = 'none';
+      if (imgEl) {
+        imgEl.classList.remove('agy-live-img-motion');
+        imgEl.style.display = 'none';
+      }
+      if (scrimEl) scrimEl.classList.remove('agy-live-caustic-sweep');
       if (videoEl) {
         videoEl.style.display = 'block';
         if (!/^(?:data|blob|file):/i.test(wpVideoUrl)) {
@@ -3253,7 +3948,7 @@
               videoEl.load();
               if (!document.hidden) {
                 delete videoEl.dataset.agyPausedByHidden;
-                videoEl.play().catch(() => {});
+                playLiveBgVideo();
               } else {
                 videoEl.dataset.agyPausedByHidden = '1';
               }
@@ -3266,14 +3961,14 @@
           videoEl.load();
           if (!document.hidden) {
             delete videoEl.dataset.agyPausedByHidden;
-            videoEl.play().catch(() => {});
+            playLiveBgVideo();
           } else {
             videoEl.dataset.agyPausedByHidden = '1';
           }
         } else if (videoEl.paused) {
           if (!document.hidden) {
             delete videoEl.dataset.agyPausedByHidden;
-            videoEl.play().catch(() => {});
+            playLiveBgVideo();
           } else {
             videoEl.dataset.agyPausedByHidden = '1';
           }
@@ -3286,8 +3981,9 @@
         mediaWrap.style.maskImage = 'none';
       }
     } else {
-      if (scrimEl) scrimEl.style.opacity = '0';
       releaseVideoDecoder(videoEl);
+      layer.classList.remove('agy-bg-hidden');
+      const isHyperframe = mainTheme.mediaType === 'hyperframe' && st.themeMode === 'dynamic' && !st.customWp;
       if (imgEl && wpImageUrl) {
         if (!/^(?:data|blob|file):/i.test(wpImageUrl)) {
           imgEl.crossOrigin = 'anonymous';
@@ -3295,15 +3991,32 @@
           imgEl.removeAttribute('crossorigin');
         }
         imgEl.style.display = 'block';
+        imgEl.classList.toggle('agy-live-img-motion', st.themeMode === 'dynamic' && !isHyperframe);
         if (imgEl.getAttribute('data-src') !== wpImageUrl) {
           imgEl.setAttribute('data-src', wpImageUrl);
           imgEl.src = wpImageUrl;
         }
       }
+      if (isHyperframe) {
+        if (mainTheme.hyperframeUrl && syncHyperframeFrame(hfFrame, mainTheme, true)) {
+          stopHyperframeCanvas();
+        } else {
+          stopHyperframeFrame();
+          syncHyperframeCanvas(hfCanvas, mainTheme, true);
+        }
+      } else {
+        stopHyperframeFrame();
+        stopHyperframeCanvas();
+      }
+      if (scrimEl) {
+        scrimEl.classList.toggle('agy-live-caustic-sweep', st.themeMode === 'dynamic' && !isHyperframe);
+        scrimEl.style.opacity = st.themeMode === 'dynamic' && !isHyperframe ? '1' : '0';
+      }
       if (!window.__AGY_REVEAL_DONE_ONCE__ && (!st.bootIntro || window.__AGY_BOOT_FINISHED__)) {
         scheduleRevealWhenReady(false);
-      } else if (!window.__AGY_REVEAL_RAF__) {
-        layer.classList.add('agy-bg-hidden');
+      } else if (!window.__AGY_REVEAL_RAF__ && mediaWrap) {
+        mediaWrap.style.webkitMaskImage = 'none';
+        mediaWrap.style.maskImage = 'none';
       }
     }
   }
@@ -3360,6 +4073,7 @@
       applyTheme({ themeMode: 'dynamic' });
     }
     window.__AGY_BOOT_PLAYED__ = true;
+    window.__AGY_BOOT_FINISHED__ = false;
     const activeThemeName = st.themeName || getDefaultThemeKey();
     const mainTheme = THEMES[activeThemeName] || THEMES[getDefaultThemeKey()] || {};
     const pack = resolveDynamicPack(mainTheme);
@@ -3384,20 +4098,29 @@
       hudWidget: ui.hudWidget || {},
       voiceWelcome: pack.voiceWelcome || mainTheme.voiceWelcome || ''
     };
+    const fallbackAfterBootFail = () => {
+      teardownBootOverlay();
+      window.__AGY_BOOT_FINISHED__ = true;
+      showThemeIntro(mainTheme, forceReplay);
+      scheduleRevealWhenReady(true);
+      syncDynamicFxLayer(true, mainTheme);
+      removeDynamicHudWidgets();
+      syncBetterPet(true, mainTheme, st.petEnabled !== false);
+    };
     if (typeof window.__AGY_LAZY_BOOT__ === 'function') {
-      window.__AGY_LAZY_BOOT__(bootCtx, forceReplay);
+      try {
+        window.__AGY_LAZY_BOOT__(bootCtx, forceReplay);
+      } catch (_) {
+        fallbackAfterBootFail();
+      }
       return;
     }
     loadLazyModule('boot')
-      .then((fn) => { if (typeof fn === 'function') fn(bootCtx, forceReplay); })
-      .catch(() => {
-        window.__AGY_BOOT_FINISHED__ = true;
-        showThemeIntro(mainTheme, forceReplay);
-        scheduleRevealWhenReady(true);
-        syncDynamicFxLayer(true, mainTheme);
-        removeDynamicHudWidgets();
-        syncBetterPet(true, mainTheme, st.petEnabled !== false);
-      });
+      .then((fn) => {
+        if (typeof fn === 'function') fn(bootCtx, forceReplay);
+        else fallbackAfterBootFail();
+      })
+      .catch(fallbackAfterBootFail);
   }
   window.__ANTIGRAVITY_REPLAY_BOOT__ = () => mountBootSequence(true);
 
@@ -3433,9 +4156,25 @@
     host.appendChild(fontEl);
   }
 
+  function ensureThemeFonts() {
+    if (document.getElementById('agy-new-themes-fonts')) return;
+    const host = document.head || document.documentElement;
+    if (!host) return;
+    const link = document.createElement('link');
+    link.id = 'agy-new-themes-fonts';
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap';
+    host.appendChild(link);
+  }
+
   function applyTheme(overrides = {}) {
     const st = { ...getState(), ...overrides };
     st.themeMode = st.themeMode === 'static' ? 'static' : 'dynamic';
+    const mainTheme = THEMES[st.themeName] || THEMES[getDefaultThemeKey()] || {};
+    if (overrides.themeName !== undefined && overrides.wpMode === undefined && st.themeMode === 'dynamic' && (mainTheme.wallpaperVideo || mainTheme.videoUrl)) {
+      st.wpMode = 'video';
+    }
+    ensureThemeFonts();
     if (st.tawaGreeting) ensureGreetingFonts();
     try {
       localStorage.setItem(STORAGE_THEME, st.themeName);
@@ -3512,31 +4251,16 @@
       localStorage.setItem(STORAGE_INTRO_ENABLED, String(st.introEnabled));
       localStorage.setItem(STORAGE_PET_ENABLED, String(st.petEnabled));
       localStorage.setItem(STORAGE_PET_CHAT_DOCK, String(st.petChatDocked !== false));
-      localStorage.setItem(STORAGE_DESKTOP_OVERLAY, st.desktopOverlayMode || 'auto');
     } catch (e) {}
 
     if (typeof window !== 'undefined' && !window.__AGY_SYNC_CONFIG_FROM_DAEMON__) {
       window.__AGY_SYNC_CONFIG_FROM_DAEMON__ = (partial) => {
         if (!partial || typeof partial !== 'object') return;
         try {
-          if (partial.desktopOverlayMode) {
-            localStorage.setItem(STORAGE_DESKTOP_OVERLAY, partial.desktopOverlayMode);
-            const ovSel = document.getElementById('agy-comp-desktop-overlay-mode');
-            if (ovSel) ovSel.value = partial.desktopOverlayMode;
-          }
           if (typeof partial.petEnabled === 'boolean') {
             localStorage.setItem(STORAGE_PET_ENABLED, String(partial.petEnabled));
             const cur = getState();
             syncBetterPet(cur.themeMode !== 'static', THEMES[cur.themeName] || {}, partial.petEnabled);
-          }
-          if (partial.desktopOverlayPos && typeof partial.desktopOverlayPos.x === 'number' && typeof partial.desktopOverlayPos.y === 'number') {
-            const nx = Math.round(partial.desktopOverlayPos.x - (window.screenX || 0));
-            const ny = Math.round(partial.desktopOverlayPos.y - ((window.screenY || 0) + getWindowChromeTopOffset()));
-            localStorage.setItem(STORAGE_PET_POS, JSON.stringify({ x: nx, y: ny }));
-            _lastSyncedScreenPosKey = `${Math.round(partial.desktopOverlayPos.x)},${Math.round(partial.desktopOverlayPos.y)}`;
-            if (window.__AGY_BETTER_PET_CTRL__ && typeof window.__AGY_BETTER_PET_CTRL__.place === 'function') {
-              window.__AGY_BETTER_PET_CTRL__.place(nx, ny, false);
-            }
           }
         } catch (_) {}
       };
@@ -3557,7 +4281,6 @@
       window.__AGY_REVEAL_DONE_ONCE__ = false;
     }
 
-    const mainTheme = THEMES[st.themeName] || THEMES[getDefaultThemeKey()] || {};
     const bubbleTheme = THEMES[st.bubbleName] || mainTheme;
     const wpUrl = resolveMediaUrl(st.customWp || mainTheme.wallpaper || mainTheme.posterUrl || '');
     const wpVideoUrl = resolveMediaUrl(st.customVideo || mainTheme.wallpaperVideo || mainTheme.videoUrl || '');
@@ -3577,7 +4300,7 @@
     // `dimming` controls localized text-card scrim opacity instead of veiling the artwork.
     const textScrimAlpha = Math.min(0.84, Math.max(0.28, (Number.isFinite(st.dimming) ? st.dimming : 52) / 100));
     const overlayAlpha = 0;
-    const overlayRgb = mainTheme.overlayRgb || '10, 7, 6';
+    const overlayRgb = mainTheme.overlayRgb || (mainTheme.isLight ? '245, 248, 252' : '8, 11, 18');
     const bgPosition = mainTheme.bgPosition || 'center center';
     const secondaryGlowStop = mainTheme.secondaryGlow
       ? `, radial-gradient(circle at 22% 72%, ${mainTheme.secondaryGlow} 0%, transparent 55%)`
@@ -3676,7 +4399,7 @@
         box-shadow: none !important;
       }
       body[data-has-browser-hole="true"] .agy-shell[data-agy-hole-active="1"] [data-split-sash] {
-        background: rgba(56, 189, 248, 0.14) !important;
+        background: ${mainTheme.headerBorder || mainTheme.borderColor || 'rgba(56, 189, 248, 0.18)'} !important;
         background-image: none !important;
       }
     ` : `
@@ -3776,33 +4499,118 @@
     `;
 
     const isLightTheme = Boolean(mainTheme.isLight);
-    const glassRimBorder = isLightTheme ? 'rgba(255, 255, 255, 0.56)' : 'rgba(255, 255, 255, 0.16)';
-    const glassInnerSheen = isLightTheme ? 'rgba(255, 255, 255, 0.68)' : 'rgba(255, 255, 255, 0.20)';
-    const glassRimShadow = `inset 0 1px 0 ${glassInnerSheen}, 0 2px 8px rgba(0, 0, 0, ${isLightTheme ? '0.10' : '0.24'})`;
-    const cleanComposerBg = isLightTheme
-      ? 'rgba(255, 255, 255, 0.84)'
-      : `rgba(${overlayRgb}, ${st.inputStyle === 'glass' ? '0.56' : Math.max(0.68, textScrimAlpha).toFixed(2)})`;
-    const cleanComposerBorder = glassRimBorder;
-    const cleanComposerFocusBorder = mainTheme.primary || 'rgba(56, 189, 248, 0.65)';
-    const cleanSoftHairline = glassRimBorder;
-    const cleanBubbleBg = isLightTheme
-      ? 'rgba(255, 255, 255, 0.72)'
-      : `rgba(${overlayRgb}, ${Math.min(0.64, Math.max(0.46, textScrimAlpha * 0.90)).toFixed(2)})`;
-    const cleanBubbleBorder = glassRimBorder;
+    const ovPartsRaw = String(overlayRgb || '').split(',').map((x) => parseInt(x.trim(), 10));
+    const ovNums = (ovPartsRaw.length === 3 && ovPartsRaw.every((n) => Number.isFinite(n)))
+      ? ovPartsRaw
+      : (isLightTheme ? [244, 247, 252] : [14, 44, 106]);
+    const [oL, oC, oH] = rgbToOklch(ovNums[0], ovNums[1], ovNums[2]);
+    const ovDeepStr = isLightTheme
+      ? `${Math.max(226, ovNums[0] - 10)}, ${Math.max(228, ovNums[1] - 8)}, ${Math.max(234, ovNums[2] - 6)}`
+      : oklchToRgb(Math.max(0.22, oL - 0.07), oC * 0.95, oH).join(', ');
+    const ovCardStr = isLightTheme
+      ? ovNums.join(', ')
+      : oklchToRgb(Math.min(0.42, oL + 0.045), Math.min(0.17, oC * 1.12), oH).join(', ');
+    const ovHeaderStr = isLightTheme
+      ? ovNums.join(', ')
+      : oklchToRgb(Math.min(0.43, oL + 0.055), Math.min(0.17, oC * 1.14), oH).join(', ');
+    const ovElevatedStr = isLightTheme
+      ? `${Math.min(255, ovNums[0] + 4)}, ${Math.min(255, ovNums[1] + 4)}, ${Math.min(255, ovNums[2] + 3)}`
+      : oklchToRgb(Math.min(0.46, oL + 0.080), Math.min(0.18, oC * 1.18), oH).join(', ');
 
-    const sidebarBg = mainTheme.sidebarBg || 'rgba(14, 10, 8, 0.68)';
-    const sidebarHoverBg = mainTheme.sidebarHoverBg || 'rgba(255, 255, 255, 0.08)';
-    const btnBg = mainTheme.btnBg || 'rgba(48, 30, 22, 0.62)';
-    const modalBg = mainTheme.modalBg || 'rgba(14, 12, 12, 0.96)';
+    const parsedPri = parseCssColor(mainTheme.primary) || (isLightTheme ? { r: 37, g: 99, b: 235, a: 1 } : { r: 125, g: 211, b: 252, a: 1 });
+    const parsedSec = parseCssColor(mainTheme.secondary) || (isLightTheme ? { r: 99, g: 102, b: 241, a: 1 } : { r: 226, g: 232, b: 240, a: 1 });
+    const priRgbStr = `${Math.round(parsedPri.r)}, ${Math.round(parsedPri.g)}, ${Math.round(parsedPri.b)}`;
+    const secRgbStr = `${Math.round(parsedSec.r)}, ${Math.round(parsedSec.g)}, ${Math.round(parsedSec.b)}`;
+    const primaryFg = contrastRatio(parsedPri, { r: 9, g: 13, b: 22, a: 1 }) >= contrastRatio(parsedPri, { r: 255, g: 255, b: 255, a: 1 })
+      ? '#090d16'
+      : '#ffffff';
+
+    const themeAiCardBorder = mainTheme.aiCardBorder || mainTheme.borderColor || (isLightTheme ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 255, 255, 0.30)');
+    const themeHeaderBorder = mainTheme.headerBorder || themeAiCardBorder;
+    const glassRimBorder = isLightTheme ? themeAiCardBorder : 'rgba(255, 255, 255, 0.34)';
+    const glassInnerSheen = isLightTheme ? 'rgba(255, 255, 255, 0.72)' : 'rgba(255, 255, 255, 0.56)';
+    const glassRimShadow = isLightTheme
+      ? `inset 0 1px 0 ${glassInnerSheen}, 0 2px 10px rgba(0, 0, 0, 0.08)`
+      : `inset 0 1px 1px rgba(255, 255, 255, 0.56), inset 1px 0 1px rgba(255, 255, 255, 0.26), inset 0 -1px 2px rgba(${priRgbStr}, 0.36), inset -1px 0 1px rgba(${secRgbStr}, 0.22), 0 10px 30px rgba(0, 0, 0, 0.24)`;
+    const crystalGlassBlur = 'none';
+    const causticStyle = resolveCausticStyle(mainTheme);
+    try { document.documentElement.dataset.agyCausticStyle = causticStyle; } catch (_) {}
+    const causticBgUrl = isLightTheme ? '' : buildCausticDataUri(mainTheme.primary || '#38bdf8', mainTheme.secondary || '#e2e8f0', causticStyle);
+    const brightBoostAlpha = mainTheme.brightBackdrop ? 0.04 : 0;
+
+    const topbarGlassBg = mainTheme.headerBg
+      || (isLightTheme
+        ? `rgba(${ovHeaderStr}, 0.80)`
+        : `linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(${ovElevatedStr}, 0.14) 36%, rgba(${ovNums.join(', ')}, 0.20) 100%)`);
+    const sidebarGlassBg = mainTheme.sidebarBg
+      || (isLightTheme
+        ? `rgba(${overlayRgb}, 0.74)`
+        : `linear-gradient(128deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.04) 14%, rgba(${ovElevatedStr}, ${Math.min(0.18, 0.09 + brightBoostAlpha).toFixed(2)}) 34%, rgba(${ovNums.join(', ')}, ${Math.min(0.24, 0.16 + brightBoostAlpha).toFixed(2)}) 82%, rgba(${priRgbStr}, 0.14) 100%)`);
+    const rightPanelGlassBg = mainTheme.sidebarBg
+      || (isLightTheme
+        ? `rgba(${overlayRgb}, 0.76)`
+        : `linear-gradient(128deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.04) 14%, rgba(${ovElevatedStr}, ${Math.min(0.18, 0.09 + brightBoostAlpha).toFixed(2)}) 34%, rgba(${ovNums.join(', ')}, ${Math.min(0.24, 0.16 + brightBoostAlpha).toFixed(2)}) 82%, rgba(${priRgbStr}, 0.14) 100%)`);
+    const sidebarSolidVar = (!String(sidebarGlassBg).includes('gradient') && parseCssColor(sidebarGlassBg))
+      ? sidebarGlassBg
+      : `rgba(${ovNums.join(', ')}, ${isLightTheme ? '0.76' : Math.min(0.24, 0.18 + brightBoostAlpha).toFixed(2)})`;
+
+    const aiParsed = extractFirstColor(mainTheme.aiCardBg) || extractFirstColor(mainTheme.cardBg);
+    const aiRgbStr = aiParsed ? `${Math.round(aiParsed.r)}, ${Math.round(aiParsed.g)}, ${Math.round(aiParsed.b)}` : ovCardStr;
+    const aiAlphaHi = Math.min(0.22, Math.max(0.12, textScrimAlpha * 0.18 + brightBoostAlpha)).toFixed(2);
+    const aiAlphaLo = Math.min(0.30, Math.max(0.18, textScrimAlpha * 0.26 + brightBoostAlpha)).toFixed(2);
+    const aiCardResolvedBg = st.wpEnabled
+      ? (isLightTheme
+        ? `rgba(${aiRgbStr}, 0.78)`
+        : `linear-gradient(128deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 14%, rgba(${ovCardStr}, ${aiAlphaHi}) 32%, rgba(${ovNums.join(', ')}, ${aiAlphaLo}) 84%, rgba(${priRgbStr}, 0.14) 100%)`)
+      : (mainTheme.aiCardBg || (isLightTheme ? 'rgba(248, 250, 252, 0.88)' : `linear-gradient(128deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 14%, rgba(${ovCardStr}, 0.14) 32%, rgba(${ovNums.join(', ')}, 0.22) 84%, rgba(${priRgbStr}, 0.14) 100%)`));
+    const cardSolidVar = (mainTheme.cardBg && !String(mainTheme.cardBg).includes('gradient') && parseCssColor(mainTheme.cardBg))
+      ? mainTheme.cardBg
+      : `rgba(${ovCardStr}, ${isLightTheme ? '0.86' : '0.22'})`;
+
+    const codeBlockBg = isLightTheme ? `rgba(${ovDeepStr}, 0.78)` : `rgba(${ovDeepStr}, 0.42)`;
+    const inlineCodeBg = isLightTheme ? `rgba(${ovDeepStr}, 0.70)` : `rgba(${ovDeepStr}, 0.38)`;
+
+    const cleanComposerBg = isLightTheme
+      ? `rgba(${ovElevatedStr}, 0.90)`
+      : `linear-gradient(128deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.04) 14%, rgba(${ovCardStr}, ${st.inputStyle === 'glass' ? '0.16' : '0.20'}) 32%, rgba(${ovDeepStr}, ${st.inputStyle === 'glass' ? '0.28' : '0.34'}) 86%, rgba(${priRgbStr}, 0.16) 100%)`;
+    const cleanComposerBorder = themeAiCardBorder;
+    const cleanComposerFocusBorder = mainTheme.primary || 'rgba(56, 189, 248, 0.65)';
+    const cleanSoftHairline = themeHeaderBorder;
+    const cleanBubbleBg = isLightTheme
+      ? `rgba(${ovElevatedStr}, 0.86)`
+      : `linear-gradient(128deg, rgba(255, 255, 255, 0.18) 0%, rgba(${ovElevatedStr}, 0.24) 100%)`;
+    const cleanBubbleBorder = themeAiCardBorder;
+
+    const sidebarBg = sidebarGlassBg;
+    const sidebarHoverBg = mainTheme.sidebarHoverBg || (isLightTheme ? `rgba(${priRgbStr}, 0.12)` : `rgba(${priRgbStr}, 0.22)`);
+    const btnBg = mainTheme.btnBg || (isLightTheme ? `rgba(${ovDeepStr}, 0.85)` : `rgba(${ovElevatedStr}, 0.26)`);
+    const modalBg = mainTheme.modalBg || (isLightTheme ? `rgba(${overlayRgb}, 0.97)` : `rgba(${ovDeepStr}, 0.78)`);
+    const modalHeaderBg = mainTheme.modalHeaderBg || (isLightTheme ? `rgba(${ovDeepStr}, 0.92)` : `rgba(${ovHeaderStr}, 0.68)`);
     const innerBubbleBorder = bubbleTheme.isScroll
       ? '2px solid #78350f'
-      : (bubbleTheme.innerBorder || '1px solid rgba(255, 255, 255, 0.06)');
+      : (bubbleTheme.innerBorder || `1px solid ${themeAiCardBorder}`);
+
+    const isLight = isLightTheme;
+    const uiInk = mainTheme.uiTextColor || (isLight ? '#0f172a' : '#ffffff');
+    const uiMutedInk = mainTheme.uiMutedColor || (isLight ? '#334155' : 'rgba(241, 245, 249, 0.95)');
+    const headingInk = mainTheme.headingColor || mainTheme.primary || uiInk;
+    const shadowRgb = mainTheme.textShadowRgb || '0, 0, 0';
+    const uiShadow = isLight
+      ? '0 1px 2px rgba(255, 255, 255, 0.92), 0 0 6px rgba(255, 255, 255, 0.72)'
+      : `0 1px 2px rgba(${shadowRgb}, 0.98), 0 0 4px rgba(${shadowRgb}, 0.90), 0 0 10px rgba(${shadowRgb}, 0.56)`;
+    const pillBg = mainTheme.pillBg || (isLight ? `rgba(${ovHeaderStr}, 0.88)` : `rgba(${ovElevatedStr}, 0.32)`);
+    const pillHoverBg = mainTheme.pillHoverBg || (isLight ? `rgba(${priRgbStr}, 0.14)` : `rgba(${priRgbStr}, 0.28)`);
+    const pillText = mainTheme.pillTextColor || uiInk;
+    const pillBorder = mainTheme.pillBorder || (isLight ? `rgba(${priRgbStr}, 0.28)` : `rgba(${priRgbStr}, 0.44)`);
+    const preCodeBg = isLight ? `rgba(${ovDeepStr}, 0.76)` : `rgba(${ovDeepStr}, 0.42)`;
 
     const mainPack = resolveDynamicPack(mainTheme);
     const uiDesign = mainPack.uiDesign || { fontVibe: 'sans', cardRadiusPx: 14, borderStyle: 'solid', accentGlowIntensity: 1 };
     const cardRadiusPx = Number.isFinite(uiDesign.cardRadiusPx) ? uiDesign.cardRadiusPx : 14;
     const borderStyle = uiDesign.borderStyle || 'solid';
-    const fontVibeStack = getFontVibeStack(uiDesign.fontVibe);
+    const fontPair = getThemeFontPairing(mainTheme, mainPack);
+    const fontVibeStack = fontPair.heading;
+    const fontBodyStack = fontPair.body;
     const glowIntensity = Number.isFinite(uiDesign.accentGlowIntensity) ? uiDesign.accentGlowIntensity : 1;
 
     function applyVfxBlueprint(themeObj, stateObj) {
@@ -3813,10 +4621,7 @@
       const lightMode = Boolean(th.isLight);
       const pColor = th.primary || '#38bdf8';
       const sColor = th.secondary || pColor;
-      const gColor = th.glow || 'rgba(56, 189, 248, 0.16)';
       const hairline = lightMode ? 'rgba(15, 23, 42, 0.10)' : 'rgba(255, 255, 255, 0.08)';
-      const subtleBg = th.aiCardBg || (lightMode ? 'rgba(255, 255, 255, 0.82)' : 'rgba(12, 14, 24, 0.68)');
-      const rightTint = th.aiCardBg || (lightMode ? 'rgba(255, 255, 255, 0.84)' : 'rgba(10, 12, 20, 0.72)');
 
       // 1. Left Column (Sidebar — clean outer floating panel, borderless inner rows, safe virtual-list hitboxes)
       const lc = (vfx.leftColumn && typeof vfx.leftColumn === 'object') ? vfx.leftColumn : {};
@@ -3826,12 +4631,12 @@
       const sidebarStaticItemSel = `${sidebarNavSel} :is([data-testid="new-conversation-button"], [data-testid="automations-button"], [data-testid="settings-button"], a.agy-sidebar-nav-link, [class*="group/headerbtn"], #agy-custom-theme-sidebar-btn)`;
       const sidebarRowSel = `${sidebarNavSel} :is([data-testid="conversation-row-sidebar"], .agy-sidebar-row)`;
       const sidebarHoverSel = `${sidebarNavSel} :is([data-testid="new-conversation-button"], [data-testid="automations-button"], [data-testid="settings-button"], [data-testid="conversation-row-sidebar"], .agy-sidebar-row, [class*="group/headerbtn"], a.agy-sidebar-nav-link, #agy-custom-theme-sidebar-btn)`;
-      const sidebarSubtleHoverBg = lightMode ? 'rgba(15, 23, 42, 0.05)' : 'rgba(255, 255, 255, 0.06)';
-      const sidebarActiveBg = lightMode ? 'rgba(15, 23, 42, 0.06)' : 'rgba(255, 255, 255, 0.06)';
+      const sidebarSubtleHoverBg = th.sidebarHoverBg || sidebarHoverBg;
+      const sidebarActiveBg = th.cardSelectedBg || th.sidebarHoverBg || sidebarHoverBg;
       const itemPad = density === 'compact' ? '4px 8px' : (density === 'spacious' ? '8px 12px' : '6px 10px');
       const itemMargin = density === 'compact' ? '1px 4px' : (density === 'spacious' ? '3px 8px' : '2px 6px');
       const lcRadius = Math.min(16, Math.max(4, Number(lc.radiusPx) || 12));
-      const lcBorder = glassRimBorder;
+      const lcBorder = themeHeaderBorder;
 
       let leftColumnCss = `
         ${sidebarNavSel} {
@@ -3840,7 +4645,7 @@
           height: 100% !important;
           border-radius: 0 !important;
           border: none !important;
-          border-right: 1px solid rgba(255, 255, 255, 0.10) !important;
+          border-right: 1px solid ${lcBorder} !important;
           box-shadow: none !important;
           overflow: hidden !important;
           backdrop-filter: none !important;
@@ -3848,7 +4653,7 @@
           z-index: 5 !important;
           -webkit-app-region: no-drag !important;
           pointer-events: auto !important;
-          background: ${stCur.wpEnabled ? `rgba(${overlayRgb}, ${lightMode ? '0.68' : Math.min(0.56, Math.max(0.40, textScrimAlpha * 0.85)).toFixed(2)})` : subtleBg} !important;
+          background: ${sidebarGlassBg} !important;
           background-image: none !important;
         }
         .agy-shell [data-testid="conversation-list-sidebar"],
@@ -3948,11 +4753,13 @@
           animation: none !important;
         }
         .agy-shell .surface-composer-card {
-          background: ${st.inputStyle === 'glass' ? (bubbleTheme.inputGlassBg || cleanComposerBg) : (bubbleTheme.inputCardBg || cleanComposerBg)} !important;
+          background: ${causticBgUrl ? causticBgUrl + ', ' : ''}${st.inputStyle === 'glass' ? (bubbleTheme.inputGlassBg || cleanComposerBg) : (bubbleTheme.inputCardBg || cleanComposerBg)} !important;
+          background-size: 100% 100% !important;
           border-radius: ${csRadius}px !important;
-          border: none !important;
-          box-shadow: none !important;
-          backdrop-filter: none !important;
+          border: 1px solid ${glassRimBorder} !important;
+          box-shadow: ${glassRimShadow} !important;
+          backdrop-filter: ${crystalGlassBlur} !important;
+          -webkit-backdrop-filter: ${crystalGlassBlur} !important;
         }
         .agy-shell [data-step-index] {
           margin-block: 4px !important;
@@ -3965,7 +4772,7 @@
       // 3. Right Column (Side Panel — keep [data-side-panel-docked] transparent, subtle hairline borders)
       const rc = (vfx.rightColumn && typeof vfx.rightColumn === 'object') ? vfx.rightColumn : {};
       const tabIndicator = rc.tabIndicator || 'underline';
-      const rightBg = rc.panelMode === 'transparent' ? 'transparent' : rightTint;
+      const rightBg = rc.panelMode === 'transparent' ? 'transparent' : rightPanelGlassBg;
       const rightHairline = lightMode ? 'rgba(15, 23, 42, 0.09)' : 'rgba(255, 255, 255, 0.07)';
       const sashBg = rightHairline;
       const tabIndicatorCss = `
@@ -4032,14 +4839,43 @@
       #agy-custom-theme-modal-dialog {
         --agy-card-radius: ${cardRadiusPx}px;
         --agy-font-vibe: ${fontVibeStack};
+        --agy-font-body: ${fontBodyStack};
         --agy-glow-intensity: ${glowIntensity};
       }
       :root,
       .agy-shell {
+        --agy-font-vibe: ${fontVibeStack};
+        --agy-font-body: ${fontBodyStack};
         --primary: ${mainTheme.primary || '#38bdf8'} !important;
+        --color-primary: ${mainTheme.primary || '#38bdf8'} !important;
+        --primary-foreground: ${primaryFg} !important;
+        --color-primary-foreground: ${primaryFg} !important;
+        --foreground: ${uiInk} !important;
+        --card-foreground: ${uiInk} !important;
+        --popover-foreground: ${uiInk} !important;
+        --sidebar-foreground: ${uiInk} !important;
+        --muted-foreground: ${uiMutedInk} !important;
+        --color-muted-foreground: ${uiMutedInk} !important;
+        --secondary-foreground: ${uiInk} !important;
         --focus-ring-color: ${mainTheme.primary || '#38bdf8'} !important;
-        --card-border: ${mainTheme.aiCardBorder || mainTheme.borderColor || 'rgba(255, 255, 255, 0.14)'} !important;
-        --code-foreground: ${mainTheme.isLight ? '#0f172a' : '#e2e8f0'} !important;
+        --link: ${mainTheme.primary || '#38bdf8'} !important;
+        --color-link: ${mainTheme.primary || '#38bdf8'} !important;
+        --border: ${themeHeaderBorder} !important;
+        --card-border: ${themeAiCardBorder} !important;
+        --glass-border: ${themeAiCardBorder} !important;
+        --card: ${cardSolidVar} !important;
+        --sidebar: ${sidebarSolidVar} !important;
+        --sidebar-muted: ${sidebarHoverBg} !important;
+        --muted: ${isLightTheme ? `rgba(${ovDeepStr}, 0.52)` : `rgba(${ovElevatedStr}, 0.56)`} !important;
+        --editor-selection-background: rgba(${priRgbStr}, 0.28) !important;
+        --code-foreground: ${mainTheme.isLight ? '#0f172a' : uiInk} !important;
+      }
+      .agy-shell,
+      .agy-shell :is([role="navigation"][aria-label="Sidebar"], [data-main-content-body="true"], [data-testid="agent-response"], .surface-composer-card) {
+        font-family: var(--agy-font-body, ${fontBodyStack}) !important;
+      }
+      .agy-shell :is(pre, code, kbd, samp) {
+        font-family: ui-monospace, "JetBrains Mono", "Cascadia Code", Consolas, monospace !important;
       }
       .agy-shell [data-step-index] {
         content-visibility: auto;
@@ -4060,24 +4896,12 @@
       #agy-custom-theme-modal-header,
       #agy-live-preview-strip,
       .agy-shell [class*="@container/titlebar"] [data-testid="breadcrumb-segment"],
-      .agy-shell [data-testid="agent-response"] :is(h1, h2, h3) {
+      .agy-shell [data-testid="agent-response"] :is(h1, h2, h3, h4) {
         font-family: var(--agy-font-vibe, ${fontVibeStack}) !important;
       }
     `;
 
     const layoutCss = applyVfxBlueprint(mainTheme, st);
-
-    const isLight = Boolean(mainTheme.isLight);
-    const uiInk = mainTheme.uiTextColor || (isLight ? '#0f172a' : 'rgba(248, 250, 252, 0.98)');
-    const uiMutedInk = mainTheme.uiMutedColor || (isLight ? '#334155' : 'rgba(226, 232, 240, 0.94)');
-    const uiShadow = isLight
-      ? '0 1px 2px rgba(255, 255, 255, 0.92), 0 0 6px rgba(255, 255, 255, 0.72)'
-      : '0 1px 4px rgba(0, 0, 0, 0.94), 0 0 8px rgba(0, 0, 0, 0.72)';
-    const pillBg = mainTheme.pillBg || (isLight ? 'rgba(255, 255, 255, 0.86)' : 'rgba(6, 11, 24, 0.82)');
-    const pillHoverBg = mainTheme.pillHoverBg || (isLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(10, 18, 38, 0.94)');
-    const pillText = mainTheme.pillTextColor || (isLight ? '#0f172a' : '#f8fafc');
-    const pillBorder = mainTheme.pillBorder || (isLight ? 'rgba(15, 23, 42, 0.2)' : 'rgba(255, 255, 255, 0.2)');
-    const preCodeBg = isLight ? `rgba(${overlayRgb}, 0.72)` : `rgba(${overlayRgb}, 0.56)`;
 
     const effectiveUserAvatar = st.userAvatar === 'none' ? '' : (st.userAvatar || mainTheme.userAvatar || '');
     const effectiveAgentAvatar = st.agentAvatar === 'none' ? '' : (st.agentAvatar || mainTheme.agentAvatar || '');
@@ -4131,53 +4955,119 @@
       ` : ''}
     `;
 
+    const crispDarkContour = isLight
+      ? '0 1px 2px rgba(255, 255, 255, 0.90)'
+      : (mainTheme.brightBackdrop
+        ? `0 1px 2px rgba(0, 0, 0, 0.99), 0 0 5px rgba(0, 0, 0, 0.94), 0 0 11px rgba(${shadowRgb}, 0.76)`
+        : `0 1px 2px rgba(${shadowRgb}, 0.98), 0 0 4px rgba(${shadowRgb}, 0.90), 0 0 9px rgba(${shadowRgb}, 0.64)`);
+
     const sidebarEnhanceCss = (mainTheme.sidebarEnhanceText || isLight) ? `
-      .agy-shell :is(aside, [data-sidebar="true"], .bg-sidebar) :is(a, span, button, div) {
+      .agy-shell :is(aside, [data-sidebar="true"], .bg-sidebar, [data-agy-left-col="1"] [role="navigation"][aria-label="Sidebar"]) :is(a, span, button, div, p, time) {
         color: ${uiInk};
-        text-shadow: ${isLight ? '0 1px 2px rgba(255, 255, 255, 0.9)' : '0 1px 3px rgba(0, 0, 0, 0.96), 0 0 8px rgba(0, 0, 0, 0.78)'};
+        text-shadow: ${crispDarkContour};
       }
-      .agy-shell :is(aside, [data-sidebar="true"], .bg-sidebar) :is(.text-muted-foreground, .text-secondary-foreground, .opacity-60) {
+      .agy-shell :is(aside, [data-sidebar="true"], .bg-sidebar, [data-agy-left-col="1"] [role="navigation"][aria-label="Sidebar"]) :is(.text-muted-foreground, .text-secondary-foreground, .opacity-25, .opacity-30, .opacity-40, .opacity-50, .opacity-60, .opacity-70, .opacity-75, [class*="text-zinc"], [class*="text-slate"], [class*="text-gray"], [class*="text-neutral"], time) {
         color: ${uiMutedInk} !important;
-        opacity: 0.92 !important;
+        opacity: 0.94 !important;
+        text-shadow: ${crispDarkContour} !important;
       }
     ` : '';
 
-    const aiTextShadow = isLight
-      ? '0 1px 2px rgba(255, 255, 255, 0.72)'
-      : '0 1px 3px rgba(0, 0, 0, 0.85), 0 0 6px rgba(0, 0, 0, 0.42)';
-    const aiCardTransparentBg = st.wpEnabled
-      ? `rgba(${overlayRgb}, ${isLight ? '0.62' : Math.min(0.60, Math.max(0.40, textScrimAlpha * 0.86)).toFixed(2)})`
-      : (isLight ? 'rgba(255, 255, 255, 0.72)' : 'rgba(18, 20, 28, 0.64)');
+    const aiTextShadow = crispDarkContour;
+    const aiCardTransparentBg = aiCardResolvedBg;
 
     const aiCardCss = `
-      /* Localized glassmorphic canvas behind AI text only — empty areas remain crisp wallpaper */
+      /* Universal crisp text contour + compacted 720px center report stage */
       .agy-shell [data-main-content-body="true"] {
         color: ${uiInk} !important;
-        text-shadow: ${isLight ? 'none' : '0 1px 4px rgba(0, 0, 0, 0.90), 0 0 10px rgba(0, 0, 0, 0.65)'};
+        text-shadow: ${isLight ? 'none' : crispDarkContour};
       }
-      .agy-shell .agy-user-bubble,
-      .agy-shell .surface-composer-card {
-        text-shadow: none !important;
+      .agy-shell [data-main-content-body="true"] :is(.text-muted-foreground, .text-secondary-foreground, .opacity-50, .opacity-60, .opacity-70, [class*="text-zinc"], [class*="text-slate"], [class*="text-gray"], [class*="text-neutral"], time),
+      .agy-shell [data-main-content-body="true"] :is(button, summary):not(.bg-primary) {
+        color: ${uiMutedInk} !important;
+        opacity: 1 !important;
+        text-shadow: ${crispDarkContour} !important;
+      }
+      .agy-shell [data-main-content-body="true"] [data-step-index] {
+        max-width: 720px !important;
+        width: 100% !important;
+        margin-inline: auto !important;
+      }
+      .agy-shell .agy-user-bubble {
+        text-shadow: ${crispDarkContour} !important;
+      }
+      .agy-shell .surface-composer-card :is(textarea, input, [contenteditable="true"], [contenteditable="true"] *, button, [role="button"], span, div, p) {
+        color: ${uiInk} !important;
+        opacity: 1 !important;
+        text-shadow: ${crispDarkContour} !important;
+      }
+      .agy-shell .surface-composer-card ::placeholder {
+        color: ${isLight ? 'rgba(15, 23, 42, 0.72)' : 'rgba(255, 255, 255, 0.88)'} !important;
+        opacity: 1 !important;
+      }
+      .agy-shell .surface-composer-card svg:not(.bg-primary svg) {
+        color: ${uiInk} !important;
+        opacity: 1 !important;
+        filter: ${isLight ? 'none' : 'drop-shadow(0 1px 2px rgba(0, 0, 0, 0.92))'} !important;
+      }
+      .agy-shell .surface-composer-card :is(button, [role="button"]):not(.bg-primary) {
+        background: ${isLight ? 'rgba(255, 255, 255, 0.72)' : `rgba(${ovDeepStr}, 0.48)`} !important;
+        border: 1px solid ${isLight ? 'rgba(15, 23, 42, 0.16)' : 'rgba(255, 255, 255, 0.24)'} !important;
+        border-radius: 9999px !important;
+        opacity: 0.95 !important;
+      }
+      .agy-shell .surface-composer-card :is(.opacity-30, .opacity-40, .opacity-50, .opacity-60, .opacity-70) {
+        opacity: 0.94 !important;
+      }
+      .agy-shell :is([data-agy-right-col="1"], [data-side-panel-body]) :is(h1, h2, h3, h4, p, span, a, button, div, label, li) {
+        color: ${uiInk} !important;
+        text-shadow: ${crispDarkContour} !important;
+      }
+      .agy-shell :is([data-agy-right-col="1"], [data-side-panel-body]) :is(.text-muted-foreground, .text-secondary-foreground, .text-zinc-400, .text-slate-400, .text-gray-400, .text-neutral-400, [class*="text-zinc"], [class*="text-slate"], [class*="text-gray"], [class*="text-neutral"], .opacity-50, .opacity-60, .opacity-70) {
+        color: ${uiMutedInk} !important;
+        opacity: 1 !important;
+        text-shadow: ${crispDarkContour} !important;
+      }
+      .agy-shell [data-side-panel-body] [class*="rounded-"]:not(img):not(button):not([role="progressbar"]) {
+        background-color: ${isLight ? 'rgba(255, 255, 255, 0.64)' : `rgba(${ovDeepStr}, 0.42)`} !important;
+        border-color: ${isLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(255, 255, 255, 0.20)'} !important;
+      }
+      .agy-shell [data-side-panel-body] [class*="rounded-"]:not(img):not(button):not([role="progressbar"]):hover {
+        background-color: ${isLight ? 'rgba(255, 255, 255, 0.78)' : `rgba(${ovDeepStr}, 0.50)`} !important;
       }
       .agy-shell [data-testid="agent-response"] {
-        background: ${aiCardTransparentBg} !important;
+        max-width: 720px !important;
+        width: 100% !important;
+        margin-inline: auto !important;
+        background: ${causticBgUrl ? causticBgUrl + ', ' : ''}${aiCardTransparentBg} !important;
+        background-size: 100% 100% !important;
         color: ${uiInk} !important;
+        font-size: 13.5px !important;
+        line-height: 1.54 !important;
         text-shadow: ${aiTextShadow} !important;
-        backdrop-filter: none !important;
-        border: 1px solid rgba(255, 255, 255, 0.10) !important;
+        backdrop-filter: ${crystalGlassBlur} !important;
+        -webkit-backdrop-filter: ${crystalGlassBlur} !important;
+        border: 1px solid ${glassRimBorder} !important;
         border-radius: var(--agy-card-radius, ${cardRadiusPx}px) !important;
-        padding: 12px 16px !important;
-        box-shadow: none !important;
+        padding: 10px 14px !important;
+        box-shadow: ${glassRimShadow} !important;
         box-sizing: border-box !important;
         contain: layout style;
       }
       .agy-shell [data-testid="agent-response"]:hover {
-        border: 1px solid rgba(255, 255, 255, 0.14) !important;
-        box-shadow: none !important;
+        border: 1px solid ${mainTheme.borderColor || themeAiCardBorder} !important;
+        box-shadow: ${glassRimShadow} !important;
         transform: none !important;
       }
-      .agy-shell [data-testid="agent-response"] :is(p, li, ul, ol, h1, h2, h3, h4, h5, h6, strong, b, em, td, th, blockquote) {
+      .agy-shell [data-testid="agent-response"] :is(p, li, ul, ol, em, td, th, blockquote) {
         color: ${uiInk} !important;
+      }
+      .agy-shell [data-testid="agent-response"] :is(h1, h2, h3, h4, h5, h6) {
+        font-family: var(--agy-font-vibe, ${fontVibeStack}) !important;
+        color: ${headingInk} !important;
+      }
+      .agy-shell [data-testid="agent-response"] :is(strong, b) {
+        color: ${headingInk} !important;
       }
       .agy-shell [data-testid="agent-response"] :is(.text-muted-foreground, .text-secondary-foreground),
       .agy-shell [data-testid="agent-response"] button:not(.bg-primary) {
@@ -4185,20 +5075,20 @@
       }
       .agy-shell [data-testid="agent-response"] :is(a, .text-link),
       .agy-shell [data-testid="agent-response"] button.inline-flex.items-baseline {
-        color: #7dd3fc !important;
+        color: ${mainTheme.primary || '#7dd3fc'} !important;
       }
       .agy-shell [data-testid="agent-response"] pre {
-        background: rgba(4, 8, 16, 0.72) !important;
-        color: #f8fafc !important;
-        text-shadow: none !important;
-        border: 1px solid rgba(148, 163, 184, 0.14) !important;
+        background: ${codeBlockBg} !important;
+        color: ${isLight ? uiInk : '#ffffff'} !important;
+        text-shadow: ${isLight ? 'none' : '0 1px 2px rgba(0, 0, 0, 0.75)'} !important;
+        border: 1px solid ${themeAiCardBorder} !important;
         border-radius: 10px !important;
       }
       .agy-shell [data-testid="agent-response"] :not(pre) > code {
-        background: rgba(15, 23, 42, 0.72) !important;
-        color: #f1f5f9 !important;
-        text-shadow: none !important;
-        border: 1px solid rgba(148, 163, 184, 0.16) !important;
+        background: ${inlineCodeBg} !important;
+        color: ${isLight ? uiInk : '#ffffff'} !important;
+        text-shadow: ${isLight ? 'none' : '0 1px 2px rgba(0, 0, 0, 0.75)'} !important;
+        border: 1px solid ${themeAiCardBorder} !important;
         border-radius: 5px !important;
         padding: 1px 5px !important;
       }
@@ -4396,10 +5286,12 @@
         display: none !important;
       }
       .agy-shell [data-agy-top-menubar="1"] {
-        background-color: ${st.wpEnabled ? `rgba(${overlayRgb}, ${isLight ? '0.72' : '0.48'})` : mainTheme.headerBg} !important;
-        border-bottom: 1px solid ${cleanSoftHairline} !important;
-        box-shadow: none !important;
-        backdrop-filter: none !important;
+        background: ${causticBgUrl ? causticBgUrl + ', ' : ''}${topbarGlassBg} !important;
+        background-size: 100% 100% !important;
+        border-bottom: 1px solid ${glassRimBorder} !important;
+        box-shadow: inset 0 -1px 1px rgba(255, 255, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
+        backdrop-filter: ${crystalGlassBlur} !important;
+        -webkit-backdrop-filter: ${crystalGlassBlur} !important;
       }
       .agy-shell [data-testid="title-menu-bar"] {
         background: transparent !important;
@@ -4419,8 +5311,8 @@
         text-shadow: ${uiShadow} !important;
       }
       .agy-shell [class*="@container/titlebar"] [data-testid="pane-titlebar-toolbar"] button.border {
-        background: ${isLight ? 'rgba(255, 255, 255, 0.56)' : 'rgba(6, 11, 24, 0.36)'} !important;
-        border-color: ${cleanSoftHairline} !important;
+        background: ${isLight ? 'rgba(255, 255, 255, 0.56)' : `rgba(${ovElevatedStr}, 0.52)`} !important;
+        border-color: ${themeHeaderBorder} !important;
       }
     ` : '';
 
@@ -4444,9 +5336,9 @@
     const sSync = mainTheme.secondary || pSync;
     const gSync = mainTheme.glow || 'rgba(56, 189, 248, 0.24)';
     const sgSync = mainTheme.secondaryGlow || gSync;
-    const smokedSurface = mainTheme.aiCardBg || (isLight ? 'rgba(255, 255, 255, 0.88)' : 'rgba(10, 14, 24, 0.84)');
-    const smokedElevated = isLight ? 'rgba(248, 250, 252, 0.94)' : 'rgba(12, 16, 28, 0.90)';
-    const smokedBorder = mainTheme.aiCardBorder || mainTheme.borderColor || (isLight ? 'rgba(15, 23, 42, 0.16)' : 'rgba(255, 255, 255, 0.14)');
+    const smokedSurface = aiCardResolvedBg;
+    const smokedElevated = isLight ? 'rgba(248, 250, 252, 0.94)' : `rgba(${ovElevatedStr}, 0.92)`;
+    const smokedBorder = themeAiCardBorder;
     const compactRadius = borderStyle === 'chamfered' ? 4 : Math.max(6, cardRadiusPx - 4);
     const subCardRadius = borderStyle === 'chamfered' ? 4 : Math.max(8, cardRadiusPx - 2);
     const stepBorderAccent = borderStyle === 'dashed' ? `1px dashed ${pSync}` : `1px solid ${smokedBorder}`;
@@ -4583,16 +5475,16 @@
       }
       .agy-shell [data-markdown-root] pre,
       .agy-shell [data-step-index] pre {
-        background: ${isLight ? 'rgba(15, 23, 42, 0.06)' : 'rgba(5, 9, 18, 0.72)'} !important;
-        border: 1px solid ${isLight ? 'rgba(15, 23, 42, 0.10)' : 'rgba(255, 255, 255, 0.08)'} !important;
+        background: ${codeBlockBg} !important;
+        border: 1px solid ${themeAiCardBorder} !important;
         border-radius: ${subCardRadius}px !important;
         box-shadow: none !important;
       }
       .agy-shell [data-markdown-root] :not(pre) > code,
       .agy-shell [data-step-index] :not(pre) > code {
-        background: ${isLight ? 'rgba(15, 23, 42, 0.07)' : 'rgba(15, 23, 42, 0.65)'} !important;
+        background: ${inlineCodeBg} !important;
         color: ${isLight ? uiInk : '#f8fafc'} !important;
-        border: 1px solid ${isLight ? 'rgba(15, 23, 42, 0.10)' : 'rgba(255, 255, 255, 0.08)'} !important;
+        border: 1px solid ${themeAiCardBorder} !important;
         border-radius: 5px !important;
         padding: 1px 5px !important;
       }
@@ -4645,6 +5537,17 @@
       .agy-shell [data-testid="conversation-view"] :is([data-testid="autoscroll-viewport"], .overflow-y-auto.isolate) {
         padding-left: 16px !important;
         padding-right: 16px !important;
+      }
+      body[data-agy-chat-feed-hidden="1"] .agy-shell [data-testid="conversation-view"] > :not([data-agy-composer-wrap="1"]):not(:has(.surface-composer)),
+      body[data-agy-chat-feed-hidden="1"] .agy-shell [data-testid="conversation-view"] :is([data-testid="autoscroll-viewport"], .overflow-y-auto.isolate, [data-testid="turn-cards-container"]),
+      body[data-agy-chat-feed-hidden="1"] #agy-scroll-controls {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+      .agy-shell #agy-toggle-chat-feed-btn[aria-pressed="true"] {
+        color: ${pSync} !important;
+        background: ${sidebarHoverBg} !important;
       }
       .agy-shell [data-testid="overview-panel-host-sibling"] {
         position: absolute !important;
@@ -4718,7 +5621,8 @@
       .agy-shell :is([data-side-panel-sash], [data-testid="side-panel-sash"]) {
         background: transparent !important;
       }
-        border-bottom: 1px solid ${cleanSoftHairline} !important;
+      .agy-shell [data-side-panel-strip] {
+        border-bottom: 1px solid ${themeHeaderBorder} !important;
         backdrop-filter: none !important;
       }
       .agy-shell .agy-aux-tab,
@@ -4764,9 +5668,21 @@
         box-shadow: 0 14px 40px rgba(0, 0, 0, ${isLight ? '0.20' : '0.66'}) !important;
         backdrop-filter: none !important;
       }
-      body[data-agy-pet-chat-open="1"] [data-base-ui-portal] {
-        position: relative !important;
+      [data-base-ui-portal] [role="dialog"] [role="listbox"] {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      [data-base-ui-portal] [data-testid="fast-pick-viewport"] {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 4800 !important;
+      }
+      body[data-agy-pet-chat-open="1"] [data-base-ui-portal] > * {
         z-index: 2147483006 !important;
+      }
+      body[data-agy-pet-chat-open="1"] [data-base-ui-portal] > :is([data-testid="fast-pick-viewport"], [role="presentation"]:not([aria-hidden="true"]):not(:empty), [data-base-ui-focusable], :has([role="dialog"])) {
+        z-index: 2147483007 !important;
       }
       [data-base-ui-portal] [role="tooltip"],
       .agy-shell [role="tooltip"] {
@@ -4878,7 +5794,7 @@
       }
       .agy-shell .bg-sidebar [class*="group/headerbtn"]:hover,
       .agy-shell .bg-sidebar a.agy-sidebar-nav-link:hover {
-        background: ${isLight ? 'rgba(15, 23, 42, 0.05)' : 'rgba(255, 255, 255, 0.06)'} !important;
+        background: ${sidebarHoverBg} !important;
       }
       ${sidebarEnhanceCss}
       ${aiCardCss}
@@ -4992,7 +5908,7 @@
       .surface-composer > :not(.surface-composer-card) [data-testid="input-box-bottom-toolbar"] [role="button"] {
         background: ${pillBg} !important;
         color: ${pillText} !important;
-        border: 1px solid ${cleanSoftHairline} !important;
+        border: 1px solid ${pillBorder} !important;
         border-radius: 9999px !important;
         font-weight: 500 !important;
         box-shadow: none !important;
@@ -5052,30 +5968,30 @@
         --agy-st-accent: ${mainTheme.primary || '#38bdf8'};
         --agy-st-accent-2: ${mainTheme.secondary || mainTheme.primary || '#38bdf8'};
         --agy-st-glow: ${mainTheme.glow || 'rgba(56, 189, 248, 0.22)'};
-        --agy-st-border: rgba(255, 255, 255, 0.14);
-        --agy-st-border-strong: ${mainTheme.borderColor || 'rgba(255, 255, 255, 0.24)'};
-        --agy-st-surface: rgba(11, 14, 23, 0.80);
-        --agy-st-rail: rgba(255, 255, 255, 0.025);
-        --agy-st-card: rgba(255, 255, 255, 0.036);
-        --agy-st-card-hover: rgba(255, 255, 255, 0.062);
-        --agy-st-ink: #f8fafc;
-        --agy-st-muted: #94a3b8;
-        background: rgba(4, 6, 12, 0.62) !important;
+        --agy-st-border: ${themeAiCardBorder};
+        --agy-st-border-strong: ${mainTheme.borderColor || themeAiCardBorder};
+        --agy-st-surface: ${modalBg};
+        --agy-st-rail: rgba(${overlayRgb}, 0.45);
+        --agy-st-card: rgba(${ovElevatedStr}, 0.56);
+        --agy-st-card-hover: ${sidebarHoverBg};
+        --agy-st-ink: ${uiInk};
+        --agy-st-muted: ${uiMutedInk};
+        background: rgba(${ovDeepStr}, 0.66) !important;
         backdrop-filter: none !important;
       }
       #agy-custom-theme-modal-dialog {
         background:
           radial-gradient(640px 260px at 86% -4%, ${mainTheme.glow ? mainTheme.glow.replace(/[\d.]+\)$/, '0.18)') : 'rgba(56, 189, 248, 0.16)'}, transparent 72%),
           radial-gradient(520px 280px at 10% 106%, ${(mainTheme.secondaryGlow || mainTheme.glow || 'rgba(56, 189, 248, 0.14)').replace(/[\d.]+\)$/, '0.13)')}, transparent 70%),
-          linear-gradient(162deg, rgba(16, 20, 32, 0.86), rgba(9, 11, 19, 0.84)) !important;
-        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+          linear-gradient(162deg, rgba(${ovElevatedStr}, 0.94), rgba(${ovDeepStr}, 0.96)) !important;
+        border: 1px solid ${mainTheme.borderColor || themeAiCardBorder} !important;
         border-radius: 20px !important;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 30px 84px rgba(0, 0, 0, 0.78), 0 0 38px ${mainTheme.glow || 'rgba(56, 189, 248, 0.18)'} !important;
+        box-shadow: inset 0 1px 0 ${glassInnerSheen}, 0 30px 84px rgba(0, 0, 0, 0.78), 0 0 38px ${mainTheme.glow || 'rgba(56, 189, 248, 0.18)'} !important;
         color: var(--agy-st-ink) !important;
       }
       #agy-custom-theme-modal-header {
-        background: rgba(255, 255, 255, 0.028) !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+        background: ${modalHeaderBg} !important;
+        border-bottom: 1px solid ${themeHeaderBorder} !important;
         box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.03) !important;
       }
       #agy-studio-brand-mark {
@@ -5317,17 +6233,27 @@
         color: #090d16;
         box-shadow: 0 0 10px var(--agy-st-glow);
       }
-      .agy-delete-preset-btn {
+      .agy-delete-preset-btn,
+      .agy-perm-delete-preset-btn {
         opacity: 0.55;
         transition: opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
       }
       .agy-preset-card:hover .agy-delete-preset-btn,
-      .agy-delete-preset-btn:hover {
+      .agy-delete-preset-btn:hover,
+      .agy-preset-card:hover .agy-perm-delete-preset-btn,
+      .agy-perm-delete-preset-btn:hover,
+      .agy-perm-delete-preset-btn[data-confirm="1"] {
         opacity: 1;
       }
       .agy-delete-preset-btn:hover {
         background: rgba(239, 68, 68, 0.85) !important;
         border-color: rgba(254, 202, 202, 0.75) !important;
+        color: #ffffff !important;
+      }
+      .agy-perm-delete-preset-btn:hover,
+      .agy-perm-delete-preset-btn[data-confirm="1"] {
+        background: rgba(185, 28, 28, 0.94) !important;
+        border-color: rgba(252, 165, 165, 0.9) !important;
         color: #ffffff !important;
       }
       #agy-custom-theme-sidebar-btn svg {
@@ -5831,6 +6757,30 @@
         from { opacity: 0; transform: translate3d(-8px, 0, 0); }
         to { opacity: 1; transform: translate3d(0, 0, 0); }
       }
+      @keyframes agyLiveImgBreath {
+        0% { transform: scale(1.035) translate3d(-1.2%, -0.7%, 0); }
+        100% { transform: scale(1.085) translate3d(1.2%, 0.8%, 0); }
+      }
+      @keyframes agyLiveCausticSweep {
+        0% { background-position: 0% 0%; }
+        100% { background-position: 100% 100%; }
+      }
+      #agy-live-media-wrap {
+        transform: translate3d(var(--agy-wp-px, 0px), var(--agy-wp-py, 0px), 0);
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+      }
+      #agy-live-bg-img.agy-live-img-motion {
+        transform-origin: center center;
+        will-change: transform;
+        animation: agyLiveImgBreath 24s ease-in-out infinite alternate !important;
+      }
+      #agy-live-scrim.agy-live-caustic-sweep {
+        background: linear-gradient(118deg, transparent 22%, rgba(255, 255, 255, 0.08) 46%, rgba(${priRgbStr}, 0.13) 52%, transparent 76%) !important;
+        background-size: 240% 240% !important;
+        mix-blend-mode: screen;
+        animation: agyLiveCausticSweep 16s ease-in-out infinite alternate !important;
+      }
       #agy-dynamic-ambient-aura {
         display: block;
         position: absolute;
@@ -5838,8 +6788,8 @@
         z-index: 0;
         pointer-events: none;
         background-image: radial-gradient(circle at 76% 32%, ${mainTheme.glow} 0%, transparent 56%), radial-gradient(circle at 22% 76%, ${mainTheme.secondaryGlow || mainTheme.glow} 0%, transparent 52%);
-        will-change: opacity, transform;
-        animation: agyAmbientAura 10s ease-in-out infinite;
+        opacity: 0.06 !important;
+        animation: none !important;
       }
       .agy-shell .agy-user-bubble-frame::before,
       .agy-shell .surface-composer::before {
@@ -5883,6 +6833,9 @@
       .surface-composer::after,
       #agy-custom-theme-topbar-btn,
       #agy-custom-theme-topbar-btn::after,
+      #agy-live-media-wrap,
+      #agy-live-bg-img.agy-live-img-motion,
+      #agy-live-scrim.agy-live-caustic-sweep,
       .agy-shell :is([data-testid="status-loading-spinner"], [data-testid="status-task-running"], [data-agent-state-dot], [data-testid="subagent-stop"], button[aria-label="Stop execution"], button[aria-label="Cancel Task"]) {
         animation: none !important;
         transition: none !important;
@@ -5920,6 +6873,12 @@
         pointer-events: none !important;
         overflow: hidden !important;
       }
+      .agy-shell.agy-pet-chat-docked[data-agy-pet-chat-open="1"] .agy-sheet {
+        z-index: auto !important;
+      }
+      .agy-shell.agy-pet-chat-docked[data-agy-pet-chat-open="1"] [data-testid="conversation-view"] {
+        isolation: auto !important;
+      }
       .agy-shell.agy-pet-chat-docked[data-agy-pet-chat-open="1"] [data-agy-composer-wrap="1"] {
         position: fixed !important;
         z-index: 2147483002 !important;
@@ -5946,9 +6905,47 @@
         max-width: 100% !important;
         overflow: visible !important;
       }
+      /* Pet composer frame: ONE layer, not separated layers (bug 2026-12-03:
+         user: "khong phai do rong, ma do tach lop layer" — the frame read as
+         split layers: (1) the floating sticker ::before bobbing 15px above
+         the top-right corner, a detached layer the code itself meant to hide
+         when the pet is active (see "masquer le sticker" comment, but no rule
+         ever hid it); (2) the card's own 1px white border drawing a second
+         seam line between the gradient rim and the card. Hide the sticker and
+         drop the card border on the hosted composer so rim + card read as one
+         frame. Scoped to the hosted composer only; the main-chat composer
+         keeps its sticker/border. */
+      .agy-shell.agy-pet-chat-docked[data-agy-pet-chat-open="1"] .surface-composer[data-agy-composer-host="1"]::before,
+      .agy-shell.agy-pet-chat-docked[data-agy-pet-chat-open="1"] .surface-composer[data-agy-composer-host="1"]::after {
+        display: none !important;
+        content: none !important;
+        animation: none !important;
+      }
+      .agy-shell.agy-pet-chat-docked[data-agy-pet-chat-open="1"] .surface-composer[data-agy-composer-host="1"] .surface-composer-card {
+        border: 0 !important;
+      }
       .agy-shell [data-side-panel-open] .surface-composer::before,
       .agy-shell [data-side-panel-open] .surface-composer::after {
         display: none !important;
+      }
+      /* Side panel (image preview) open: keep the chat composer above the
+         preview layer and inside the narrowed chat column. Without this the
+         theme's composer restyle leaves the input under the preview panel
+         (bug 2026-12-03: composer hidden behind the right image preview). */
+      .agy-shell [data-side-panel-open] [data-agy-composer-wrap="1"] {
+        position: relative !important;
+        left: auto !important;
+        right: auto !important;
+        top: auto !important;
+        bottom: auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        z-index: 2147483010 !important;
+      }
+      .agy-shell [data-side-panel-open] .surface-composer[data-agy-composer-host="1"] {
+        min-width: 0 !important;
+        max-width: 100% !important;
       }
       .agy-shell.agy-pet-chat-docked .surface-composer {
         margin-top: 8px !important;
@@ -5975,14 +6972,17 @@
         right: 10px !important;
         height: 36px !important;
         border-radius: 13px !important;
-        background: ${cleanBubbleBg} !important;
-        border: 1px solid ${glassRimBorder} !important;
-        box-shadow: inset 0 1px 0 ${glassInnerSheen}, 0 6px 22px rgba(0, 0, 0, 0.22) !important;
+        background: ${topbarGlassBg} !important;
+        border: 1px solid ${themeHeaderBorder} !important;
+        box-shadow: inset 0 1px 0 ${glassInnerSheen}, 0 6px 22px rgba(0, 0, 0, 0.24) !important;
         pointer-events: none !important;
         z-index: 1 !important;
       }
-      .agy-shell > .agy-inset-shell > * {
+      .agy-shell > .agy-inset-shell > :not(.z-50) {
         z-index: 2 !important;
+      }
+      .agy-shell > .agy-inset-shell > .z-50 {
+        z-index: 50 !important;
       }
       .agy-shell [data-agy-left-col="1"],
       .agy-shell [data-agy-right-col="1"] {
@@ -6090,8 +7090,11 @@
         right: 4px !important;
         border-radius: 16px !important;
         border: 1px solid ${glassRimBorder} !important;
-        background: ${cleanBubbleBg} !important;
-        box-shadow: ${glassRimShadow}, 0 10px 28px rgba(0, 0, 0, 0.28) !important;
+        background: ${causticBgUrl ? causticBgUrl + ', ' : ''}${sidebarGlassBg} !important;
+        background-size: 100% 100% !important;
+        box-shadow: ${glassRimShadow}, 0 10px 28px rgba(0, 0, 0, 0.22) !important;
+        backdrop-filter: ${crystalGlassBlur} !important;
+        -webkit-backdrop-filter: ${crystalGlassBlur} !important;
         pointer-events: none !important;
         z-index: 0 !important;
         transform-origin: top center !important;
@@ -6111,8 +7114,10 @@
         margin: 0 10px 10px 4px !important;
         border-radius: 16px !important;
         border: 1px solid ${glassRimBorder} !important;
-        background: ${cleanBubbleBg} !important;
-        box-shadow: ${glassRimShadow}, 0 10px 28px rgba(0, 0, 0, 0.28) !important;
+        background: ${causticBgUrl ? causticBgUrl + ', ' : ''}${rightPanelGlassBg} !important;
+        background-size: 100% 100% !important;
+        box-shadow: ${glassRimShadow}, 0 10px 28px rgba(0, 0, 0, 0.22) !important;
+        backdrop-filter: none !important;
         overflow: hidden !important;
         transform-origin: top center !important;
         transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease !important;
@@ -6145,8 +7150,8 @@
         max-width: min(600px, calc(100vw - 32px));
         padding: 0 12px 0 8px;
         border-radius: 9999px;
-        background: var(--agy-yt-bg, rgba(12, 16, 26, 0.88));
-        border: 1px solid ${glassRimBorder};
+        background: var(--agy-yt-bg, ${modalHeaderBg});
+        border: 1px solid var(--agy-yt-border, ${themeAiCardBorder});
         box-shadow: ${glassRimShadow}, 0 8px 26px rgba(0, 0, 0, 0.38);
         color: var(--agy-yt-ink, #f8fafc);
         font-size: 12px;
@@ -6425,10 +7430,16 @@
 
     syncDynamicAuraElement(st.themeMode === 'dynamic', st.wpEnabled);
     syncDynamicFxLayer(st.themeMode === 'dynamic', mainTheme);
+    syncLiveWallpaperParallax(st.themeMode === 'dynamic' && st.wpEnabled && !isVideoMode);
     removeDynamicHudWidgets();
     syncBetterPet(st.themeMode === 'dynamic', mainTheme, st.petEnabled !== false);
     if (st.themeMode === 'dynamic') {
-      if (!st.bootIntro || window.__AGY_BOOT_FINISHED__ || overrides.themeMode === 'dynamic') {
+      const bootOverlayActive = Boolean(
+        window.__AGY_BOOT_PLAYED__
+        && !window.__AGY_BOOT_FINISHED__
+        && (document.getElementById('agy-boot-overlay') && !document.getElementById('agy-boot-overlay').classList.contains('done'))
+      );
+      if (!bootOverlayActive && (!st.bootIntro || window.__AGY_BOOT_FINISHED__ || overrides.themeMode === 'dynamic')) {
         window.__AGY_BOOT_FINISHED__ = true;
         if (!window.__AGY_REVEAL_DONE_ONCE__) {
           scheduleRevealWhenReady(true);
@@ -6443,9 +7454,53 @@
     syncCustomBrandLogo(st);
     syncLayoutCollapsers(st);
     syncScrollControls(st);
+    try {
+      document.body.dataset.agyChatFeedHidden = isChatFeedHidden() ? '1' : '0';
+      syncChatFeedToggleBtn();
+    } catch (_) {}
     syncYouTubeBar(st, mainTheme);
     syncTitleBarOverlay(st);
     scheduleTitleBarSync(st);
+  }
+
+  function syncLiveWallpaperParallax(enabled) {
+    window.__AGY_PARALLAX_ENABLED__ = Boolean(enabled);
+    const wrap = document.getElementById('agy-live-media-wrap');
+    if (wrap && !enabled) {
+      wrap.style.setProperty('--agy-wp-px', '0px');
+      wrap.style.setProperty('--agy-wp-py', '0px');
+    }
+    if (window.__AGY_PARALLAX_BOUND__) return;
+    window.__AGY_PARALLAX_BOUND__ = true;
+    let rafId = 0;
+    let lastX = 0;
+    let lastY = 0;
+    window.addEventListener('mousemove', (e) => {
+      if (!window.__AGY_PARALLAX_ENABLED__ || document.hidden) return;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        if (!window.__AGY_PARALLAX_ENABLED__ || document.hidden) return;
+        const w = window.innerWidth || 1920;
+        const h = window.innerHeight || 1080;
+        const nx = (lastX / w) - 0.5;
+        const ny = (lastY / h) - 0.5;
+        const el = document.getElementById('agy-live-media-wrap');
+        if (el) {
+          el.style.setProperty('--agy-wp-px', `${(-nx * 20).toFixed(1)}px`);
+          el.style.setProperty('--agy-wp-py', `${(-ny * 12).toFixed(1)}px`);
+        }
+      });
+    }, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      const img = document.getElementById('agy-live-bg-img');
+      const scrim = document.getElementById('agy-live-scrim');
+      const state = document.hidden ? 'paused' : '';
+      if (img) img.style.animationPlayState = state;
+      if (scrim) scrim.style.animationPlayState = state;
+    });
   }
 
   function removeYouTubeBar() {
@@ -6475,7 +7530,13 @@
     const secondary = th.secondary || primary;
     const glow = th.glow || 'rgba(56, 189, 248, 0.35)';
     const isLight = Boolean(th.isLight);
-    const bg = isLight ? 'rgba(248, 250, 252, 0.90)' : 'rgba(12, 16, 26, 0.88)';
+    const ovStr = (typeof th.overlayRgb === 'string' && /^\d{1,3},\s*\d{1,3},\s*\d{1,3}$/.test(th.overlayRgb.trim()))
+      ? th.overlayRgb.trim()
+      : (isLight ? '245, 248, 252' : '18, 21, 28');
+    const bg = isLight
+      ? (th.modalHeaderBg || `rgba(${ovStr}, 0.92)`)
+      : (th.modalHeaderBg || `rgba(${ovStr}, 0.90)`);
+    const border = th.borderColor || th.aiCardBorder || (isLight ? 'rgba(15, 23, 42, 0.16)' : 'rgba(255, 255, 255, 0.14)');
     const ink = isLight ? '#0f172a' : '#f8fafc';
 
     const YT_BAR_VERSION = 'yt-v5';
@@ -6486,10 +7547,12 @@
       bar.style.setProperty('--agy-yt-secondary', secondary);
       bar.style.setProperty('--agy-yt-glow', glow);
       bar.style.setProperty('--agy-yt-bg', bg);
+      bar.style.setProperty('--agy-yt-border', border);
       bar.style.setProperty('--agy-yt-ink', ink);
       if (dropdown) {
         dropdown.style.setProperty('--agy-yt-accent', primary);
         dropdown.style.setProperty('--agy-yt-bg', bg);
+        dropdown.style.setProperty('--agy-yt-border', border);
         dropdown.style.setProperty('--agy-yt-ink', ink);
       }
       return;
@@ -6516,6 +7579,7 @@
     bar.style.setProperty('--agy-yt-secondary', secondary);
     bar.style.setProperty('--agy-yt-glow', glow);
     bar.style.setProperty('--agy-yt-bg', bg);
+    bar.style.setProperty('--agy-yt-border', border);
     bar.style.setProperty('--agy-yt-ink', ink);
     bar.innerHTML = `
       <button type="button" class="agy-yt-btn" data-yt-act="collapse" title="Thu gọn / Mở thanh nhạc">${ICON_NOTE}</button>
@@ -6942,6 +8006,8 @@
     if (styleEl) styleEl.remove();
     const topbarBtn = document.getElementById('agy-custom-theme-topbar-btn');
     if (topbarBtn) topbarBtn.remove();
+    const chatFeedBtn = document.getElementById('agy-toggle-chat-feed-btn');
+    if (chatFeedBtn) chatFeedBtn.remove();
     const navBtn = document.getElementById('agy-custom-theme-sidebar-btn');
     if (navBtn) navBtn.remove();
     const settingsBtn = document.getElementById('agy-custom-theme-settings-btn');
@@ -7021,6 +8087,7 @@
       shell.style.removeProperty('--agy-pet-comp-w');
     }
     delete document.body.dataset.agyPetChatOpen;
+    delete document.body.dataset.agyChatFeedHidden;
     if (window.electronNative && typeof window.electronNative.setTitleBarOverlay === 'function') {
       try {
         window.electronNative.setTitleBarOverlay({ color: '#111114', symbolColor: '#f8fafc' });
@@ -7029,14 +8096,11 @@
   }
 
   function cleanupStaleEngineArtifacts() {
-    const bootStillRunning = Boolean(document.getElementById('agy-boot-overlay') && !window.__AGY_BOOT_FINISHED__);
-    if (!bootStillRunning) {
-      teardownBootOverlay();
-      dismissThemeIntro();
-    }
+    teardownBootOverlay();
+    dismissThemeIntro();
     const staleFx = document.getElementById('agy-dynamic-fx-layer');
     if (staleFx) staleFx.remove();
-    ['agy-custom-brand-logo', 'agy-bg-emblem-watermark', 'agy-scroll-controls', 'agy-pet-composer-close', 'agy-pet-comp-resize-l', 'agy-pet-comp-resize-r'].forEach((id) => {
+    ['agy-custom-brand-logo', 'agy-bg-emblem-watermark', 'agy-scroll-controls', 'agy-pet-composer-close', 'agy-pet-comp-resize-l', 'agy-pet-comp-resize-r', 'agy-toggle-chat-feed-btn'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.remove();
     });
@@ -7069,7 +8133,7 @@
   window.__ANTIGRAVITY_OPEN_THEME_MODAL__ = openCustomThemeModal;
 
   cleanupStaleEngineArtifacts();
-  (() => {
+  const runStartupSequence = () => {
     const st0 = getStateSafe();
     if (st0.themeMode === 'dynamic') {
       if (st0.bootIntro && !window.__AGY_BOOT_PLAYED__) {
@@ -7080,13 +8144,12 @@
         setTimeout(() => showThemeIntro(th0, false), 250);
       }
     }
-  })();
+    try { applyTheme(); } catch (_) {}
+  };
   if (document.body) {
-    applyTheme();
+    runStartupSequence();
   } else {
-    window.addEventListener('DOMContentLoaded', () => {
-      try { applyTheme(); } catch (_) {}
-    }, { once: true });
+    window.addEventListener('DOMContentLoaded', runStartupSequence, { once: true });
   }
 
   const STUDIO_ICONS = {
@@ -7094,6 +8157,7 @@
     layers: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>',
     paw: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>',
     chat: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
+    settings: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>',
     sparkles: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>',
     zap: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>',
     snowflake: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/><path d="m20 16-4-4 4-4"/><path d="m4 8 4 4-4 4"/><path d="m16 4-4 4-4-4"/><path d="m8 20 4-4 4 4"/></svg>',
@@ -7242,6 +8306,7 @@
                   <button type="button" class="agy-studio-tab-btn" data-studio-tab="backdrop"><span class="agy-st-tab-ico" style="display:inline-flex;">${STUDIO_ICONS.layers}</span> <span>Nền &amp; Glass</span></button>
                   <button type="button" class="agy-studio-tab-btn" data-studio-tab="companion"><span class="agy-st-tab-ico" style="display:inline-flex;">${STUDIO_ICONS.paw}</span> <span>Pet, Voice &amp; Chào</span></button>
                   <button type="button" class="agy-studio-tab-btn" data-studio-tab="chat"><span class="agy-st-tab-ico" style="display:inline-flex;">${STUDIO_ICONS.chat}</span> <span>Chat, Avatar &amp; JSON</span></button>
+                  <button type="button" class="agy-studio-tab-btn" data-studio-tab="settings"><span class="agy-st-tab-ico" style="display:inline-flex;">${STUDIO_ICONS.settings}</span> <span>Cài đặt &amp; HF Key</span></button>
                 </div>
               </div>
               <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
@@ -7384,6 +8449,7 @@
           const nextMuted = !curMuted;
           localStorage.setItem(STORAGE_SOUND_MUTED, String(nextMuted));
           paintMuteBtn(nextMuted);
+          syncLiveVideoSound();
           if (!nextMuted) playClickSound();
         });
       }
@@ -7393,6 +8459,7 @@
           localStorage.setItem(STORAGE_SOUND_VOLUME, String(vol));
           if (vol > 0) localStorage.setItem(STORAGE_SOUND_MUTED, 'false');
           paintMuteBtn(vol <= 0);
+          syncLiveVideoSound();
           playClickSound();
         });
       }
@@ -7519,8 +8586,9 @@
               const cardFont = getFontVibeStack(cardUi.fontVibe);
               return `
                 <div class="agy-preset-card ${isSelected ? 'is-selected' : ''}" data-name="${escHtml(name)}" style="overflow: hidden; display: flex; flex-direction: column; font-family: ${cardFont}; ${dynCardStyle}">
-                  ${thumbRaw ? `<button class="agy-refine-preset-btn" data-refine-preset="${escHtml(name)}" type="button" title="Tạo lại / Chau chuốt preset này với AI" style="position: absolute; top: 8px; right: ${canDelete ? '38px' : '8px'}; z-index: 3; width: 26px; height: 26px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.20); background: rgba(7, 9, 15, 0.74); color: #93c5fd; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">${STUDIO_ICONS.restore}</button>` : ''}
-                  ${canDelete ? `<button class="agy-delete-preset-btn" data-del-preset="${escHtml(name)}" type="button" title="${isBuiltin ? 'Ẩn preset gốc' : 'Xóa preset'}" style="position: absolute; top: 8px; right: 8px; z-index: 3; width: 26px; height: 26px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.20); background: rgba(7, 9, 15, 0.74); color: #fca5a5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">${STUDIO_ICONS.trash}</button>` : ''}
+                  ${thumbRaw ? `<button class="agy-refine-preset-btn" data-refine-preset="${escHtml(name)}" type="button" title="Tạo lại / Chau chuốt preset này với AI" style="position: absolute; top: 8px; right: ${canDelete ? '68px' : '8px'}; z-index: 3; width: 26px; height: 26px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.20); background: rgba(7, 9, 15, 0.74); color: #93c5fd; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">${STUDIO_ICONS.restore}</button>` : ''}
+                  ${canDelete ? `<button class="agy-delete-preset-btn" data-del-preset="${escHtml(name)}" type="button" title="${isBuiltin ? 'Ẩn tạm thời preset gốc' : 'Ẩn preset'}" style="position: absolute; top: 8px; right: 38px; z-index: 3; width: 26px; height: 26px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.20); background: rgba(7, 9, 15, 0.74); color: #fca5a5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">${STUDIO_ICONS.trash}</button>` : ''}
+                  ${canDelete ? `<button class="agy-perm-delete-preset-btn" data-perm-del-preset="${escHtml(name)}" type="button" title="Xóa hoàn toàn khỏi themes.json &amp; xóa file asset" style="position: absolute; top: 8px; right: 8px; z-index: 3; height: 26px; min-width: 26px; padding: 0 6px; border-radius: 8px; border: 1px solid rgba(248, 113, 113, 0.45); background: rgba(69, 10, 10, 0.84); color: #fecaca; font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 3px; cursor: pointer;">✕</button>` : ''}
                   <div style="height: 86px; width: 100%; background-image: ${thumbBg}; background-size: cover; background-position: ${th.bgPosition || 'center'}; position: relative; display: flex; align-items: flex-end; padding: 9px 14px;">
                     ${dynThumbExtra}
                     ${th.sticker ? `<div style="position: absolute; ${thumbOrnamentStyle} background-image: url('${sanitizeCssUrl(resolveMediaUrl(th.sticker))}'); background-size: contain; background-repeat: no-repeat; pointer-events: none;"></div>` : ''}
@@ -7586,6 +8654,38 @@
           </div>
         </section>
 
+        <section data-studio-panel="settings" style="display: ${activeTab === 'settings' ? 'block' : 'none'};">
+          <div class="agy-st-glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+              <div>
+                <div style="font-size: 15px; font-weight: 650; color: #f8fafc;">HuggingFace Key (HF_TOKEN) &amp; Cloud Wan 2.2 14B</div>
+                <div style="font-size: 12px; color: #94a3b8;">Cấu hình token để mở rộng hạn mức ZeroGPU khi render video AI 4K trên Cloud.</div>
+              </div>
+              <button id="agy-hf-status-refresh-btn" class="agy-st-btn" type="button">${STUDIO_ICONS.restore} Kiểm tra lại</button>
+            </div>
+            <div id="agy-hf-status-badge" style="font-size: 12.5px; color: #cbd5e1; padding: 9px 12px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10); margin-bottom: 12px;">
+              Đang kiểm tra trạng thái HF_TOKEN…
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+              <input id="agy-hf-token-input" type="password" placeholder="Nhập HF_TOKEN (vd: hf_xxxxxxxxxxxxxxxxxxxx)" autocomplete="off" style="flex: 1; min-width: 240px; height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); background: rgba(6,9,16,0.68); color: #f8fafc; font-size: 12.5px; padding: 0 12px; outline: none; font-family: monospace;" />
+              <button id="agy-hf-token-save-btn" class="agy-st-btn agy-st-btn-primary" type="button">Lưu &amp; Kiểm tra</button>
+              <button id="agy-hf-token-clear-btn" class="agy-st-btn agy-st-btn-danger" type="button">Xóa Key</button>
+            </div>
+            <div style="font-size: 11.5px; color: #94a3b8; line-height: 1.55;">
+              • <strong>Free HF_TOKEN</strong>: ~<strong>5 phút/ngày</strong> ZeroGPU (300s, reset sau 24h; hỗ trợ <code>HF_TOKEN_1..5</code> trong <code>.env</code>).<br/>
+              • <strong>HF PRO</strong>: ~<strong>40 phút/ngày</strong> ZeroGPU + ưu tiên hàng đợi.
+            </div>
+          </div>
+
+          <div class="agy-st-glass-card">
+            <div style="font-size: 15px; font-weight: 650; color: #f8fafc; margin-bottom: 6px;">Cơ chế Miễn phí Tích hợp (Khi chưa có HF Key)</div>
+            <div style="font-size: 12.5px; color: #cbd5e1; line-height: 1.65;">
+              • <strong>ZeroGPU ẩn danh (~2 phút/ngày)</strong>: Khi chưa cấu hình <code>HF_TOKEN</code>, pipeline tự động dùng hạn mức ZeroGPU ẩn danh miễn phí để chạy <strong>Cloud Wan 2.2 14B</strong> (qua các mirror <code>Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom</code> &amp; <code>multimodalart/wan-2-2-first-last-frame</code>, dự phòng <code>alexnasa/ltx-2-TURBO</code>).<br/>
+              • <strong>Tùy chọn Local / Three.js Fallback</strong>: Hỗ trợ chạy <strong>Local Wan 2.2 5B</strong> hoặc <strong>Three.js 2.5D</strong> khi được chỉ định rõ trong pipeline (<code>--provider local-wan22</code> / <code>--provider threejs</code>).
+            </div>
+          </div>
+        </section>
+
         <section data-studio-panel="companion" style="display: ${activeTab === 'companion' ? 'block' : 'none'};">
           <div class="agy-st-glass-card">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
@@ -7615,17 +8715,6 @@
                 <span style="display:inline-flex;align-items:center;gap:8px;">${STUDIO_ICONS.mic} <span>Giọng nói chào mừng (Web Speech)</span></span>
                 <span class="agy-st-pill-track"><span class="agy-st-pill-knob"></span></span>
               </button>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;padding:10px 14px;border-radius:11px;border:1px solid rgba(255,255,255,0.10);background:rgba(255,255,255,0.03);">
-              <div>
-                <div style="font-size:13px;font-weight:600;color:#f8fafc;">Pet Overlay ngoài Desktop (khi Antigravity chìm / thu nhỏ)</div>
-                <div style="font-size:11.5px;color:#94a3b8;">Hiện Pet trong suốt luôn nổi trên màn hình để chat thẳng với Antigravity ngay cả khi thu nhỏ app.</div>
-              </div>
-              <select id="agy-comp-desktop-overlay-mode" style="background: rgba(6,9,16,0.82); color: #f8fafc; border: 1px solid rgba(255,255,255,0.18); border-radius: 9px; padding: 6px 10px; font-size: 12.5px; cursor: pointer;">
-                <option value="auto" ${(st.desktopOverlayMode || 'auto') === 'auto' ? 'selected' : ''}>Tự hiện khi Antigravity chìm (Khuyên dùng)</option>
-                <option value="always" ${st.desktopOverlayMode === 'always' ? 'selected' : ''}>Luôn hiện trên mọi cửa sổ</option>
-                <option value="off" ${st.desktopOverlayMode === 'off' ? 'selected' : ''}>Tắt Overlay ngoài Desktop</option>
-              </select>
             </div>
           </div>
 
@@ -7701,6 +8790,38 @@
                 <button id="agy-custom-greetings-save" class="agy-st-btn agy-st-btn-primary" type="button">Lưu lời chào</button>
               </div>
               <textarea id="agy-custom-greetings-input" rows="3" placeholder="Mỗi dòng 1 câu chào..." style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.28); color: #f4f4f5; border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 9px 12px; font-size: 12.5px; resize: vertical;">${escHtml((st.customGreetings || []).join('\n'))}</textarea>
+            </div>
+          </div>
+        </section>
+
+        <section data-studio-panel="settings" style="display: ${activeTab === 'settings' ? 'block' : 'none'};">
+          <div class="agy-st-glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+              <div>
+                <div style="font-size: 15px; font-weight: 650; color: #f8fafc;">HuggingFace Key (HF_TOKEN) &amp; Cloud Wan 2.2 14B</div>
+                <div style="font-size: 12px; color: #94a3b8;">Cấu hình token để mở rộng hạn mức ZeroGPU khi render video AI 4K trên Cloud.</div>
+              </div>
+              <button id="agy-hf-status-refresh-btn" class="agy-st-btn" type="button">${STUDIO_ICONS.restore} Kiểm tra lại</button>
+            </div>
+            <div id="agy-hf-status-badge" style="font-size: 12.5px; color: #cbd5e1; padding: 9px 12px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10); margin-bottom: 12px;">
+              Đang kiểm tra trạng thái HF_TOKEN…
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+              <input id="agy-hf-token-input" type="password" placeholder="Nhập HF_TOKEN (vd: hf_xxxxxxxxxxxxxxxxxxxx)" autocomplete="off" style="flex: 1; min-width: 240px; height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); background: rgba(6,9,16,0.68); color: #f8fafc; font-size: 12.5px; padding: 0 12px; outline: none; font-family: monospace;" />
+              <button id="agy-hf-token-save-btn" class="agy-st-btn agy-st-btn-primary" type="button">Lưu &amp; Kiểm tra</button>
+              <button id="agy-hf-token-clear-btn" class="agy-st-btn agy-st-btn-danger" type="button">Xóa Key</button>
+            </div>
+            <div style="font-size: 11.5px; color: #94a3b8; line-height: 1.55;">
+              • <strong>Free HF_TOKEN</strong>: ~<strong>5 phút/ngày</strong> ZeroGPU (300s, reset sau 24h; hỗ trợ <code>HF_TOKEN_1..5</code> trong <code>.env</code>).<br/>
+              • <strong>HF PRO</strong>: ~<strong>40 phút/ngày</strong> ZeroGPU + ưu tiên hàng đợi.
+            </div>
+          </div>
+
+          <div class="agy-st-glass-card">
+            <div style="font-size: 15px; font-weight: 650; color: #f8fafc; margin-bottom: 6px;">Cơ chế Miễn phí Tích hợp (Khi chưa có HF Key)</div>
+            <div style="font-size: 12.5px; color: #cbd5e1; line-height: 1.65;">
+              • <strong>ZeroGPU ẩn danh (~2 phút/ngày)</strong>: Khi chưa cấu hình <code>HF_TOKEN</code>, pipeline tự động dùng hạn mức ZeroGPU ẩn danh miễn phí để chạy <strong>Cloud Wan 2.2 14B</strong> (qua các mirror <code>Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom</code> &amp; <code>multimodalart/wan-2-2-first-last-frame</code>, dự phòng <code>alexnasa/ltx-2-TURBO</code>).<br/>
+              • <strong>Tùy chọn Local / Three.js Fallback</strong>: Hỗ trợ chạy <strong>Local Wan 2.2 5B</strong> hoặc <strong>Three.js 2.5D</strong> khi được chỉ định rõ trong pipeline (<code>--provider local-wan22</code> / <code>--provider threejs</code>).
             </div>
           </div>
         </section>
@@ -7821,6 +8942,38 @@
                   </div>
                 `;
               }).join('')}
+            </div>
+          </div>
+        </section>
+
+        <section data-studio-panel="settings" style="display: ${activeTab === 'settings' ? 'block' : 'none'};">
+          <div class="agy-st-glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+              <div>
+                <div style="font-size: 15px; font-weight: 650; color: #f8fafc;">HuggingFace Key (HF_TOKEN) &amp; Cloud Wan 2.2 14B</div>
+                <div style="font-size: 12px; color: #94a3b8;">Cấu hình token để mở rộng hạn mức ZeroGPU khi render video AI 4K trên Cloud.</div>
+              </div>
+              <button id="agy-hf-status-refresh-btn" class="agy-st-btn" type="button">${STUDIO_ICONS.restore} Kiểm tra lại</button>
+            </div>
+            <div id="agy-hf-status-badge" style="font-size: 12.5px; color: #cbd5e1; padding: 9px 12px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10); margin-bottom: 12px;">
+              Đang kiểm tra trạng thái HF_TOKEN…
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+              <input id="agy-hf-token-input" type="password" placeholder="Nhập HF_TOKEN (vd: hf_xxxxxxxxxxxxxxxxxxxx)" autocomplete="off" style="flex: 1; min-width: 240px; height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.16); background: rgba(6,9,16,0.68); color: #f8fafc; font-size: 12.5px; padding: 0 12px; outline: none; font-family: monospace;" />
+              <button id="agy-hf-token-save-btn" class="agy-st-btn agy-st-btn-primary" type="button">Lưu &amp; Kiểm tra</button>
+              <button id="agy-hf-token-clear-btn" class="agy-st-btn agy-st-btn-danger" type="button">Xóa Key</button>
+            </div>
+            <div style="font-size: 11.5px; color: #94a3b8; line-height: 1.55;">
+              • <strong>Free HF_TOKEN</strong>: ~<strong>5 phút/ngày</strong> ZeroGPU (300s, reset sau 24h; hỗ trợ <code>HF_TOKEN_1..5</code> trong <code>.env</code>).<br/>
+              • <strong>HF PRO</strong>: ~<strong>40 phút/ngày</strong> ZeroGPU + ưu tiên hàng đợi.
+            </div>
+          </div>
+
+          <div class="agy-st-glass-card">
+            <div style="font-size: 15px; font-weight: 650; color: #f8fafc; margin-bottom: 6px;">Cơ chế Miễn phí Tích hợp (Khi chưa có HF Key)</div>
+            <div style="font-size: 12.5px; color: #cbd5e1; line-height: 1.65;">
+              • <strong>ZeroGPU ẩn danh (~2 phút/ngày)</strong>: Khi chưa cấu hình <code>HF_TOKEN</code>, pipeline tự động dùng hạn mức ZeroGPU ẩn danh miễn phí để chạy <strong>Cloud Wan 2.2 14B</strong> (qua các mirror <code>Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom</code> &amp; <code>multimodalart/wan-2-2-first-last-frame</code>, dự phòng <code>alexnasa/ltx-2-TURBO</code>).<br/>
+              • <strong>Tùy chọn Local / Three.js Fallback</strong>: Hỗ trợ chạy <strong>Local Wan 2.2 5B</strong> hoặc <strong>Three.js 2.5D</strong> khi được chỉ định rõ trong pipeline (<code>--provider local-wan22</code> / <code>--provider threejs</code>).
             </div>
           </div>
         </section>
@@ -8007,12 +9160,6 @@
     const compBootBtn = container.querySelector('#agy-comp-boot-hud-btn');
     if (compBootBtn && modalBackdrop && typeof modalBackdrop._triggerBootHud === 'function') {
       compBootBtn.addEventListener('click', modalBackdrop._triggerBootHud);
-    }
-    const desktopOverlaySel = container.querySelector('#agy-comp-desktop-overlay-mode');
-    if (desktopOverlaySel) {
-      desktopOverlaySel.addEventListener('change', (e) => {
-        applyTheme({ desktopOverlayMode: e.target.value || 'auto' });
-      });
     }
 
     const wpUpload = container.querySelector('#agy-wp-upload');
@@ -8440,6 +9587,146 @@
       });
     });
 
+    container.querySelectorAll('.agy-perm-delete-preset-btn').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const name = btn.dataset.permDelPreset;
+        if (!name || THEME_KEYS.length <= 1) return;
+        if (btn.dataset.confirm !== '1') {
+          btn.dataset.confirm = '1';
+          btn.textContent = 'Xóa?';
+          btn.title = `Nhấn lần nữa để xóa hoàn toàn "${name}"`;
+          setTimeout(() => {
+            if (btn.isConnected && btn.dataset.confirm === '1' && !btn.disabled) {
+              delete btn.dataset.confirm;
+              btn.textContent = '✕';
+              btn.title = 'Xóa hoàn toàn khỏi themes.json & xóa file asset';
+            }
+          }, 4000);
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = '…';
+        const base = (typeof window !== 'undefined' && window.__AGY_MEDIA_BASE_URL__)
+          ? String(window.__AGY_MEDIA_BASE_URL__).replace(/\/+$/, '')
+          : MEDIA_BASE;
+        try {
+          const resp = await fetch(`${base}/api/presets/delete-permanent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: name })
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok || !data.ok) {
+            throw new Error(data.error || `HTTP ${resp.status}`);
+          }
+          delete BUILTIN_THEMES[name];
+          BUILTIN_KEYS.delete(name);
+          delete THEMES[name];
+          const ix = THEME_KEYS.indexOf(name);
+          if (ix >= 0) THEME_KEYS.splice(ix, 1);
+          const allCustom = loadCustomThemes();
+          if (allCustom[name]) {
+            delete allCustom[name];
+            persistCustomThemes(allCustom);
+          }
+          const hidden = loadHiddenBuiltins().filter((x) => x !== name);
+          persistHiddenBuiltins(hidden);
+          const curSt = getState();
+          const fallbackTheme = data.activeTheme && THEMES[data.activeTheme]
+            ? data.activeTheme
+            : (THEMES[curSt.themeName] ? curSt.themeName : THEME_KEYS[0]);
+          if (curSt.themeName === name || curSt.bubbleName === name || !THEMES[curSt.themeName]) {
+            applyTheme({
+              themeName: fallbackTheme,
+              bubbleName: THEMES[curSt.bubbleName] ? curSt.bubbleName : fallbackTheme
+            });
+          }
+          openCustomThemeModal();
+        } catch (err) {
+          btn.disabled = false;
+          delete btn.dataset.confirm;
+          btn.textContent = '✕';
+          const statusEl = container.querySelector('#agy-studio-ai-status');
+          if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.innerHTML = `<span style="color:#fca5a5;">⚠️ Xóa hoàn toàn thất bại: ${escHtml(err.message || err)}</span>`;
+          }
+        }
+      });
+    });
+
+    const hfStatusBadge = container.querySelector('#agy-hf-status-badge');
+    const hfTokenInput = container.querySelector('#agy-hf-token-input');
+    const hfSaveBtn = container.querySelector('#agy-hf-token-save-btn');
+    const hfClearBtn = container.querySelector('#agy-hf-token-clear-btn');
+    const hfRefreshBtn = container.querySelector('#agy-hf-status-refresh-btn');
+    const renderHfStatusData = (data) => {
+      if (!hfStatusBadge) return;
+      if (!data || !data.ok) {
+        hfStatusBadge.innerHTML = `<span style="color:#fca5a5;">⚠️ Không kết nối được daemon HF status (${escHtml((data && data.error) || 'offline')}).</span>`;
+        return;
+      }
+      const probe = data.probe || {};
+      const runningSpaces = Array.isArray(probe.spaces)
+        ? probe.spaces.filter((s) => s && s.stage === 'RUNNING').length
+        : 0;
+      const totalSpaces = Array.isArray(probe.spaces) ? probe.spaces.length : 0;
+      const tokenLine = data.hasToken
+        ? `<span style="color:#86efac;font-weight:600;">Đã cấu hình HF_TOKEN: <code>${escHtml(data.maskedToken)}</code></span> (${Number(data.validTokenCount || 0)} key hợp lệ)`
+        : `<span style="color:#fde047;font-weight:600;">Chưa cấu hình HF_TOKEN</span> — đang dùng ZeroGPU ẩn danh miễn phí (~2 phút/ngày)`;
+      const spaceLine = totalSpaces > 0
+        ? ` · Cloud Spaces: <strong>${runningSpaces}/${totalSpaces} RUNNING</strong>`
+        : '';
+      hfStatusBadge.innerHTML = `${tokenLine}${spaceLine}`;
+    };
+    const fetchHfStatus = async (endpoint = '/api/hf-status', method = 'GET', payloadObj = null) => {
+      const base = (typeof window !== 'undefined' && window.__AGY_MEDIA_BASE_URL__)
+        ? String(window.__AGY_MEDIA_BASE_URL__).replace(/\/+$/, '')
+        : MEDIA_BASE;
+      try {
+        const opts = { method };
+        if (payloadObj !== null) {
+          opts.headers = { 'Content-Type': 'application/json' };
+          opts.body = JSON.stringify(payloadObj);
+        }
+        const r = await fetch(`${base}${endpoint}`, opts);
+        const d = await r.json().catch(() => ({ ok: false, error: `HTTP ${r.status}` }));
+        renderHfStatusData(d);
+      } catch (err) {
+        renderHfStatusData({ ok: false, error: err && err.message ? err.message : String(err) });
+      }
+    };
+    if (hfStatusBadge) {
+      fetchHfStatus('/api/hf-status', 'GET');
+    }
+    if (hfRefreshBtn) {
+      hfRefreshBtn.addEventListener('click', () => {
+        if (hfStatusBadge) hfStatusBadge.textContent = '⏳ Đang kiểm tra lại HF_TOKEN & Cloud Spaces…';
+        fetchHfStatus('/api/hf-status', 'GET');
+      });
+    }
+    if (hfSaveBtn && hfTokenInput) {
+      hfSaveBtn.addEventListener('click', async () => {
+        const tok = hfTokenInput.value.trim();
+        hfSaveBtn.disabled = true;
+        if (hfStatusBadge) hfStatusBadge.textContent = '⏳ Đang lưu HF_TOKEN vào .env & kiểm tra ZeroGPU…';
+        await fetchHfStatus('/api/hf-token', 'POST', { token: tok });
+        hfTokenInput.value = '';
+        hfSaveBtn.disabled = false;
+      });
+    }
+    if (hfClearBtn) {
+      hfClearBtn.addEventListener('click', async () => {
+        hfClearBtn.disabled = true;
+        if (hfStatusBadge) hfStatusBadge.textContent = '⏳ Đang xóa HF_TOKEN khỏi .env…';
+        await fetchHfStatus('/api/hf-token', 'POST', { token: '' });
+        if (hfTokenInput) hfTokenInput.value = '';
+        hfClearBtn.disabled = false;
+      });
+    }
+
     container.querySelectorAll('.agy-preset-card').forEach(card => {
       card.addEventListener('click', () => {
         const name = card.dataset.name;
@@ -8717,73 +10004,288 @@
     }
   }
 
-  function rgbToHsv(r, g, b) {
-    r /= 255; g /= 255; b /= 255;
-    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
-    let h = 0;
-    if (d) {
-      if (mx === r) h = ((g - b) / d) % 6;
-      else if (mx === g) h = (b - r) / d + 2;
-      else h = (r - g) / d + 4;
-      h *= 60; if (h < 0) h += 360;
+  function srgbToLinear(c) {
+    const x = Math.max(0, Math.min(1, c / 255));
+    return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+  }
+
+  function linearToSrgb(x) {
+    const v = Math.max(0, Math.min(1, x));
+    const s = v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+    return Math.round(Math.max(0, Math.min(255, s * 255)));
+  }
+
+  function rgbToOklab(r, g, b) {
+    const lr = srgbToLinear(r), lg = srgbToLinear(g), lb = srgbToLinear(b);
+    const l = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb;
+    const m = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb;
+    const s = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb;
+    const l_ = Math.cbrt(l), m_ = Math.cbrt(m), s_ = Math.cbrt(s);
+    return [
+      0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
+      1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
+      0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
+    ];
+  }
+
+  function rgbToOklch(r, g, b) {
+    const [L, a, bb] = rgbToOklab(r, g, b);
+    const C = Math.hypot(a, bb);
+    let h = Math.atan2(bb, a) * (180 / Math.PI);
+    if (h < 0) h += 360;
+    return [L, C, h];
+  }
+
+  function oklabToLinearRgb(L, a, b) {
+    const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+    const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+    const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+    const l = l_ * l_ * l_, m = m_ * m_ * m_, s = s_ * s_ * s_;
+    return [
+      +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+      -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
+    ];
+  }
+
+  function oklchToRgb(L, C, hDeg) {
+    const Lc = Math.max(0, Math.min(1, L));
+    const rad = (((hDeg % 360) + 360) % 360) * (Math.PI / 180);
+    const cosH = Math.cos(rad), sinH = Math.sin(rad);
+    function inGamut(c) {
+      const [lr, lg, lb] = oklabToLinearRgb(Lc, c * cosH, c * sinH);
+      return lr >= -1e-4 && lr <= 1.0001 && lg >= -1e-4 && lg <= 1.0001 && lb >= -1e-4 && lb <= 1.0001;
     }
-    return [h, mx ? d / mx : 0, mx];
+    let useC = Math.max(0, C);
+    if (!inGamut(useC)) {
+      let lo = 0, hi = useC;
+      for (let i = 0; i < 14; i++) {
+        const mid = (lo + hi) * 0.5;
+        if (inGamut(mid)) lo = mid;
+        else hi = mid;
+      }
+      useC = lo;
+    }
+    const [lr, lg, lb] = oklabToLinearRgb(Lc, useC * cosH, useC * sinH);
+    return [linearToSrgb(lr), linearToSrgb(lg), linearToSrgb(lb)];
   }
 
-  function hsvToRgb(h, s, v) {
-    h = ((h % 360) + 360) % 360;
-    const c = v * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c;
-    let r = 0, g = 0, b = 0;
-    if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; }
-    else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
-    return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+  function obsidianChromaCapClient(hDeg) {
+    const h = ((hDeg % 360) + 360) % 360;
+    if (h >= 82 && h <= 138) return { targetC: 0.090, maxC: 0.125 };
+    if (h >= 15 && h < 82) return { targetC: 0.115, maxC: 0.155 };
+    if (h > 138 && h <= 265) return { targetC: 0.125, maxC: 0.165 };
+    return { targetC: 0.130, maxC: 0.175 };
   }
 
-  const hex2 = (n) => n.toString(16).padStart(2, '0');
-  const toHex = (c) => '#' + c.map(hex2).join('');
-  const rgba = (c, a) => `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})`;
+  function buildSafeObsidianRgbClient(targetL, targetC, hDeg) {
+    let c = Math.max(0, targetC);
+    let rgb = oklchToRgb(targetL, c, hDeg);
+    for (let i = 0; i < 10; i++) {
+      const minCh = Math.min(rgb[0], rgb[1], rgb[2]);
+      const maxCh = Math.max(rgb[0], rgb[1], rgb[2]);
+      if (minCh <= 22 && maxCh >= 72 && maxCh <= 145) break;
+      c = maxCh > 145 ? Math.max(0.025, c * 0.90) : Math.min(0.18, c * 1.12);
+      rgb = oklchToRgb(targetL, c, hDeg);
+    }
+    return rgb;
+  }
+
+  function hex2(n) { return Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0'); }
+  function toHex(c) { return '#' + c.map(hex2).join(''); }
+  function rgba(c, a) { return `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${a})`; }
 
   function hueDiff(h1, h2) {
-    const d = Math.abs(h1 - h2) % 360;
+    const d = Math.abs((((h1 - h2) % 360) + 360) % 360);
     return Math.min(d, 360 - d);
   }
 
-  function clampOverlayRgb(r, g, b, minCh = 3, maxCh = 18, maxSpread = 9) {
-    let ch = [r, g, b].map((x) => Math.max(minCh, Math.min(maxCh, Math.round(x))));
-    const mx = Math.max(...ch), mn = Math.min(...ch);
-    if (mx - mn > maxSpread) {
-      const mean = (ch[0] + ch[1] + ch[2]) / 3;
-      const k = maxSpread / (mx - mn);
-      ch = ch.map((x) => Math.max(minCh, Math.min(maxCh, Math.round(mean + (x - mean) * k))));
+  function tuneAccentRgbClient(rgb, isLight, minRatio, allowNeutral = false) {
+    const raw = Array.isArray(rgb) && rgb.length === 3 ? rgb.map((n) => Math.max(0, Math.min(255, Math.round(n)))) : (isLight ? [37, 99, 235] : [125, 211, 252]);
+    let [L, C, h] = rgbToOklch(raw[0], raw[1], raw[2]);
+    const bgObj = isLight ? { r: 246, g: 248, b: 252, a: 1 } : { r: 20, g: 22, b: 28, a: 1 };
+
+    // Preserve crisp silver / tinted highlights (e.g. #e2e8f0) instead of clobbering to sky blue
+    if (C < 0.042) {
+      if (isLight) {
+        if (!allowNeutral) return [37, 99, 235];
+        if (L >= 0.30 && L <= 0.48 && contrastRatio({ r: raw[0], g: raw[1], b: raw[2] }, bgObj) >= minRatio) return raw;
+        return oklchToRgb(Math.max(0.30, Math.min(0.45, L)), Math.min(0.03, C), h);
+      }
+      if (allowNeutral || L >= 0.76) {
+        if (L >= 0.82 && L <= 0.94 && contrastRatio({ r: raw[0], g: raw[1], b: raw[2] }, bgObj) >= minRatio) return raw;
+        return oklchToRgb(Math.max(0.85, Math.min(0.91, L)), Math.min(0.035, C), h);
+      }
+      return [125, 211, 252];
     }
-    return ch;
+
+    if (isLight) {
+      if (L >= 0.36 && L <= 0.56 && C >= 0.11 && C <= 0.22 && contrastRatio({ r: raw[0], g: raw[1], b: raw[2] }, bgObj) >= minRatio) {
+        return raw;
+      }
+      L = Math.max(0.38, Math.min(0.55, L));
+      C = Math.max(0.11, Math.min(0.20, C));
+      for (let i = 0; i < 24; i++) {
+        const cand = oklchToRgb(L, C, h);
+        if (contrastRatio({ r: cand[0], g: cand[1], b: cand[2] }, bgObj) >= minRatio) return cand;
+        L = Math.max(0.26, L - 0.02);
+      }
+      return oklchToRgb(L, C, h);
+    }
+
+    const isWarmGold = h >= 68 && h <= 108;
+    const minL = 0.69;
+    const maxL = isWarmGold ? 0.87 : 0.84;
+    const minC = allowNeutral ? 0.05 : 0.105;
+    const maxC = isWarmGold ? 0.195 : 0.21;
+    if (L >= minL && L <= maxL && C >= minC && C <= maxC && contrastRatio({ r: raw[0], g: raw[1], b: raw[2] }, bgObj) >= minRatio) {
+      return raw;
+    }
+
+    L = Math.max(0.72, Math.min(isWarmGold ? 0.84 : 0.80, L));
+    C = Math.max(minC, Math.min(0.185, C));
+    for (let i = 0; i < 24; i++) {
+      const cand = oklchToRgb(L, C, h);
+      if (contrastRatio({ r: cand[0], g: cand[1], b: cand[2] }, bgObj) >= minRatio) return cand;
+      if (L < 0.90) L = Math.min(0.90, L + 0.02);
+      else C = Math.max(0.06, C - 0.015);
+    }
+    return oklchToRgb(L, C, h);
   }
 
-  function ensureAccentContrast(rgb, bgObj, minRatio) {
-    let [r, g, b] = rgb;
-    if (contrastRatio({ r, g, b }, bgObj) >= minRatio) return [r, g, b];
-    let [h, s, v] = rgbToHsv(r, g, b);
-    for (let step = 0; step < 12; step++) {
-      v = Math.min(0.98, v + 0.04);
-      [r, g, b] = hsvToRgb(h, s, v);
-      if (contrastRatio({ r, g, b }, bgObj) >= minRatio) return [r, g, b];
-      if (v >= 0.98) break;
+  function sanitizeOverlayRgbClient(rawOv, primaryRgb, isLight) {
+    const pArr = Array.isArray(primaryRgb) && primaryRgb.length === 3 ? primaryRgb : [125, 211, 252];
+    const [, pC, pH] = rgbToOklch(pArr[0], pArr[1], pArr[2]);
+    if (isLight) {
+      const rgb = oklchToRgb(0.97, pC < 0.04 ? 0.005 : 0.012, pH);
+      return rgb.map((c) => Math.max(236, Math.min(252, c)));
     }
-    for (let step = 0; step < 20; step++) {
-      s = Math.max(0.25, s - 0.04);
-      [r, g, b] = hsvToRgb(h, s, Math.max(v, 0.96));
-      if (contrastRatio({ r, g, b }, bgObj) >= minRatio) return [r, g, b];
-      if (s <= 0.25) break;
+    if (typeof rawOv === 'string') {
+      const pts = rawOv.split(',').map((x) => parseInt(x.trim(), 10));
+      if (pts.length === 3 && pts.every((n) => Number.isFinite(n))) {
+        const [bL, bC, bH] = rgbToOklch(pts[0], pts[1], pts[2]);
+        const cap = obsidianChromaCapClient(bC >= 0.012 ? bH : pH);
+        const maxCh = Math.max(...pts);
+        const minCh = Math.min(...pts);
+        // Strictly idempotent fast path when already inside Pure Zero-Chalk Crystal envelope
+        if (bL >= 0.24 && bL <= 0.44 && minCh >= 4 && minCh <= 26 && maxCh >= 72 && maxCh <= 145) {
+          return pts;
+        }
+        const useH = bC >= 0.012 ? bH : (pC >= 0.035 ? pH : 250);
+        const useCap = obsidianChromaCapClient(useH);
+        const targetL = 0.33;
+        const targetC = bC < 0.012
+          ? 0.020
+          : Math.min(useCap.maxC, Math.max(useCap.targetC, bC));
+        return buildSafeObsidianRgbClient(targetL, targetC, useH);
+      }
     }
-    for (let t = 0.05; t <= 1.0; t += 0.05) {
-      const cand = [
-        Math.round(r + (255 - r) * t),
-        Math.round(g + (255 - g) * t),
-        Math.round(b + (255 - b) * t)
-      ];
-      if (contrastRatio({ r: cand[0], g: cand[1], b: cand[2] }, bgObj) >= minRatio) return cand;
+    if (pC < 0.035) {
+      return buildSafeObsidianRgbClient(0.36, 0.020, 250);
     }
-    return [r, g, b];
+    const cap = obsidianChromaCapClient(pH);
+    return buildSafeObsidianRgbClient(0.33, cap.targetC, pH);
+  }
+
+  function buildFrameBgGradientClient(p, s, isLight) {
+    const [, pC, pH] = rgbToOklch(p[0], p[1], p[2]);
+    const [, sC, sH] = rgbToOklch(s[0], s[1], s[2]);
+    const dh = hueDiff(pH, sH);
+    if (sC >= 0.055 && dh > 85) {
+      const bridge = oklchToRgb(isLight ? 0.92 : 0.90, Math.min(0.045, pC * 0.28), pH);
+      return `linear-gradient(135deg, ${rgba(p, 0.64)} 0%, ${rgba(bridge, 0.46)} 50%, ${rgba(s, 0.54)} 100%)`;
+    }
+    return `linear-gradient(135deg, ${rgba(p, 0.62)} 0%, ${rgba(s, 0.44)} 50%, ${rgba(p, 0.56)} 100%)`;
+  }
+
+  function buildCleanSurfacesClient(p, s, ovStr, isLight, brightBackdrop = false) {
+    const oNums = String(ovStr || '').split(',').map((x) => Math.max(0, Math.min(255, parseInt(x.trim(), 10) || 0)));
+    const o = oNums.length === 3 ? oNums : (isLight ? [244, 247, 252] : [14, 44, 106]);
+    const ov = o.join(', ');
+    const frameBg = buildFrameBgGradientClient(p, s, isLight);
+    const brightBoost = brightBackdrop ? 0.06 : 0;
+    if (isLight) {
+      const ovSoft = `${Math.max(230, o[0] - 6)}, ${Math.max(232, o[1] - 5)}, ${Math.max(238, o[2] - 3)}`;
+      return {
+        glow: rgba(p, 0.22),
+        secondaryGlow: rgba(s, 0.16),
+        bg: `linear-gradient(145deg, rgba(${ov}, 0.90) 0%, rgba(${ovSoft}, 0.94) 100%)`,
+        frameBg,
+        borderColor: rgba(p, 0.30),
+        innerBorder: `1px solid ${rgba(p, 0.18)}`,
+        overlayRgb: ov,
+        sidebarBg: `rgba(${ov}, 0.74)`,
+        sidebarHoverBg: rgba(p, 0.12),
+        aiCardBg: `rgba(${ov}, 0.88)`,
+        aiCardBorder: rgba(p, 0.20),
+        headerBg: `rgba(${ov}, 0.78)`,
+        headerBorder: rgba(p, 0.16),
+        btnBg: `rgba(${ovSoft}, 0.85)`,
+        inputGlassBg: `rgba(${ov}, 0.88)`,
+        inputCardBg: `linear-gradient(145deg, rgba(${ov}, 0.94) 0%, rgba(${ovSoft}, 0.96) 100%)`,
+        modalBg: `rgba(${ov}, 0.97)`,
+        modalHeaderBg: `rgba(${ovSoft}, 0.92)`,
+        cardBg: `rgba(${ov}, 0.86)`,
+        cardSelectedBg: rgba(p, 0.16),
+      pillBg: `rgba(${ov}, 0.88)`,
+        pillHoverBg: rgba(p, 0.14),
+        pillBorder: rgba(p, 0.28),
+        textColor: '#0f172a',
+        uiTextColor: '#0f172a',
+        uiMutedColor: '#475569',
+        headingColor: '#1e293b',
+        pillTextColor: '#0f172a',
+        textShadowRgb: '255, 255, 255',
+      };
+    }
+    const [oL, oC, oH] = rgbToOklch(o[0], o[1], o[2]);
+    const [, , pH] = rgbToOklch(p[0], p[1], p[2]);
+    const ovDeep = oklchToRgb(Math.max(0.22, oL - 0.07), oC * 0.95, oH).join(', ');
+    const ovCard = oklchToRgb(Math.min(0.42, oL + 0.045), Math.min(0.17, oC * 1.12), oH).join(', ');
+    const ovHeader = oklchToRgb(Math.min(0.43, oL + 0.055), Math.min(0.17, oC * 1.14), oH).join(', ');
+    const ovElevated = oklchToRgb(Math.min(0.46, oL + 0.080), Math.min(0.18, oC * 1.18), oH).join(', ');
+
+    const bodyInkHex = toHex(oklchToRgb(0.975, 0.014, pH));
+    const mutedInkHex = toHex(oklchToRgb(0.915, 0.030, pH));
+    const headingInkHex = toHex(oklchToRgb(0.89, 0.115, pH));
+    const shadowRgbStr = oklchToRgb(0.11, Math.min(0.04, oC * 0.45), oH).join(', ');
+
+    const aSideHi = Number(Math.min(0.18, 0.09 + brightBoost).toFixed(2));
+    const aSideLo = Number(Math.min(0.24, 0.16 + brightBoost).toFixed(2));
+    const aCardHi = Number(Math.min(0.24, 0.14 + brightBoost).toFixed(2));
+    const aCardLo = Number(Math.min(0.32, 0.22 + brightBoost).toFixed(2));
+
+    return {
+      glow: rgba(p, 0.22),
+      secondaryGlow: rgba(s, 0.16),
+      bg: `linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(${ovElevated}, 0.22) 30%, rgba(${ov}, 0.32) 100%)`,
+      frameBg,
+      borderColor: 'rgba(255, 255, 255, 0.36)',
+      innerBorder: '1px solid rgba(255, 255, 255, 0.30)',
+      overlayRgb: ov,
+      sidebarBg: `linear-gradient(128deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.04) 14%, rgba(${ovElevated}, ${aSideHi}) 34%, rgba(${ov}, ${aSideLo}) 82%, ${rgba(p, 0.14)} 100%)`,
+      sidebarHoverBg: rgba(p, 0.22),
+      aiCardBg: `linear-gradient(128deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 14%, rgba(${ovCard}, ${aCardHi}) 32%, rgba(${ov}, ${aCardLo}) 84%, ${rgba(p, 0.14)} 100%)`,
+      aiCardBorder: 'rgba(255, 255, 255, 0.30)',
+      headerBg: `linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(${ovElevated}, 0.14) 36%, rgba(${ov}, 0.20) 100%)`,
+      headerBorder: 'rgba(255, 255, 255, 0.28)',
+      btnBg: `rgba(${ovElevated}, 0.26)`,
+      inputGlassBg: `linear-gradient(128deg, rgba(255, 255, 255, 0.20) 0%, rgba(${ovElevated}, 0.14) 35%, rgba(${ov}, 0.22) 100%)`,
+      inputCardBg: `linear-gradient(128deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.04) 14%, rgba(${ovCard}, 0.20) 32%, rgba(${ovDeep}, 0.34) 86%, ${rgba(p, 0.16)} 100%)`,
+      modalBg: `rgba(${ovDeep}, 0.78)`,
+      modalHeaderBg: `rgba(${ovHeader}, 0.68)`,
+      cardBg: `rgba(${ovCard}, 0.22)`,
+      cardSelectedBg: rgba(p, 0.28),
+      pillBg: `rgba(${ovElevated}, 0.32)`,
+      pillHoverBg: rgba(p, 0.28),
+      pillBorder: rgba(p, 0.44),
+      textColor: bodyInkHex,
+      uiTextColor: bodyInkHex,
+      uiMutedColor: mutedInkHex,
+      headingColor: headingInkHex,
+      pillTextColor: bodyInkHex,
+      textShadowRgb: shadowRgbStr,
+    };
   }
 
   function analyzePalette(img) {
@@ -8793,79 +10295,155 @@
     const cx = cv.getContext('2d', { willReadFrequently: true });
     cx.drawImage(img, 0, 0, S, S);
     const data = cx.getImageData(0, 0, S, S).data;
-    let ar = 0, ag = 0, ab = 0, n = 0, transparent = 0;
-    const B = 24;
-    const buckets = Array.from({ length: B }, () => ({ w: 0, r: 0, g: 0, b: 0 }));
-    for (let i = 0; i < data.length; i += 4) {
+    let ar = 0, ag = 0, ab = 0, n = 0, transparent = 0, okLSum = 0, brightCnt = 0;
+    const samples = [];
+    const totalPx = S * S;
+    const stride = Math.max(1, Math.floor(totalPx / 900));
+    for (let pxIdx = 0; pxIdx < totalPx; pxIdx++) {
+      const i = pxIdx * 4;
       const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
       if (a < 128) {
-        // Mostly-transparent images (logos, stickers, PNG with alpha):
-        // count them against the dark glass they will sit on, instead of
-        // dropping them and letting a few opaque pixels skew the average.
         transparent++;
-        ar += 10; ag += 14; ab += 24; n++;
+        ar += 14; ag += 17; ab += 24; n++;
+        okLSum += 0.19;
         continue;
       }
       ar += r; ag += g; ab += b; n++;
-      const [h, s, v] = rgbToHsv(r, g, b);
-      if (s < 0.28 || v < 0.38) continue;
-      const w = s * v * v;
-      const bk = buckets[Math.floor(h / (360 / B)) % B];
-      bk.w += w; bk.r += r * w; bk.g += g * w; bk.b += b * w;
+      const [L, la, lb] = rgbToOklab(r, g, b);
+      okLSum += L;
+      if (L >= 0.72) brightCnt++;
+      if (pxIdx % stride === 0) {
+        const x = pxIdx % S;
+        const y = Math.floor(pxIdx / S);
+        const nx = Math.abs((x + 0.5) / S - 0.5) * 2;
+        const ny = Math.abs((y + 0.5) / S - 0.5) * 2;
+        const cw = (nx <= 0.62 && ny <= 0.62) ? 1.25 : 0.85;
+        samples.push([L, la, lb, cw]);
+      }
     }
     n = Math.max(1, n);
     const avg = [Math.round(ar / n), Math.round(ag / n), Math.round(ab / n)];
-    const lum = (0.2126 * avg[0] + 0.7152 * avg[1] + 0.0722 * avg[2]) / 255;
-    const sorted = buckets.map((bk, i) => ({ ...bk, i })).filter((bk) => bk.w > 0).sort((a, b) => b.w - a.w);
-    const isLight = false;
-    const tune = (c, sMin, vMin, vMax) => {
-      const [h, s, v] = rgbToHsv(c[0], c[1], c[2]);
-      return hsvToRgb(h, Math.max(s, sMin), Math.min(vMax, Math.max(v, vMin)));
-    };
-    let primary, secondary;
-    if (sorted.length) {
-      const p = sorted[0];
-      primary = [Math.round(p.r / p.w), Math.round(p.g / p.w), Math.round(p.b / p.w)];
-      const [ph] = rgbToHsv(primary[0], primary[1], primary[2]);
-      const q = sorted.find((bk) => {
-        const d = Math.abs(bk.i - p.i);
-        if (Math.min(d, B - d) < 2) return false;
-        const qr = Math.round(bk.r / bk.w), qg = Math.round(bk.g / bk.w), qb = Math.round(bk.b / bk.w);
-        const [qh] = rgbToHsv(qr, qg, qb);
-        const hd = hueDiff(ph, qh);
-        return hd >= 24 && hd <= 85;
-      });
-      if (q) {
-        secondary = [Math.round(q.r / q.w), Math.round(q.g / q.w), Math.round(q.b / q.w)];
-      } else {
-        const [, s, v] = rgbToHsv(primary[0], primary[1], primary[2]);
-        secondary = hsvToRgb(ph + 34, Math.max(0.42, Math.min(0.92, s * 0.88)), Math.min(0.96, Math.max(v, 0.78)));
+    const lum = relLum({ r: avg[0], g: avg[1], b: avg[2] });
+    const avgOkL = okLSum / n;
+    const brightBackdrop = (avgOkL >= 0.60) || ((brightCnt / n) >= 0.45);
+    const isLight = false; // Always Dark Smoked Glass for Antigravity Dark Mode
+
+    const clusters = [];
+    if (samples.length) {
+      const K = Math.min(6, samples.length);
+      let firstIdx = 0, bestSeed = -1;
+      for (let i = 0; i < samples.length; i++) {
+        const sc = Math.hypot(samples[i][1], samples[i][2]) * (samples[i][0] >= 0.16 && samples[i][0] <= 0.96 ? 1 : 0.3);
+        if (sc > bestSeed) { bestSeed = sc; firstIdx = i; }
       }
+      const centers = [samples[firstIdx].slice(0, 3)];
+      for (let k = 1; k < K; k++) {
+        let bestI = 0, bestD = -1;
+        for (let i = 0; i < samples.length; i++) {
+          let md = 1e9;
+          for (let j = 0; j < centers.length; j++) {
+            const dL = samples[i][0] - centers[j][0];
+            const da = samples[i][1] - centers[j][1];
+            const db = samples[i][2] - centers[j][2];
+            const d = dL * dL + da * da + db * db;
+            if (d < md) md = d;
+          }
+          if (md > bestD) { bestD = md; bestI = i; }
+        }
+        centers.push(samples[bestI].slice(0, 3));
+      }
+      const assign = new Int32Array(samples.length);
+      for (let iter = 0; iter < 12; iter++) {
+        let changed = false;
+        for (let i = 0; i < samples.length; i++) {
+          let bi = 0, bd = 1e9;
+          for (let k = 0; k < K; k++) {
+            const dL = samples[i][0] - centers[k][0];
+            const da = samples[i][1] - centers[k][1];
+            const db = samples[i][2] - centers[k][2];
+            const d = dL * dL + da * da + db * db;
+            if (d < bd) { bd = d; bi = k; }
+          }
+          if (assign[i] !== bi) { assign[i] = bi; changed = true; }
+        }
+        const acc = Array.from({ length: K }, () => [0, 0, 0, 0]);
+        for (let i = 0; i < samples.length; i++) {
+          const a = acc[assign[i]];
+          a[0] += samples[i][0]; a[1] += samples[i][1]; a[2] += samples[i][2]; a[3]++;
+        }
+        for (let k = 0; k < K; k++) {
+          if (acc[k][3] > 0) {
+            centers[k] = [acc[k][0] / acc[k][3], acc[k][1] / acc[k][3], acc[k][2] / acc[k][3]];
+          }
+        }
+        if (!changed) break;
+      }
+      const stats = Array.from({ length: K }, () => [0, 0, 0, 0, 0]);
+      for (let i = 0; i < samples.length; i++) {
+        const st = stats[assign[i]];
+        st[0] += samples[i][0]; st[1] += samples[i][1]; st[2] += samples[i][2]; st[3]++; st[4] += samples[i][3];
+      }
+      for (let k = 0; k < K; k++) {
+        const cnt = stats[k][3];
+        if (!cnt) continue;
+        const L = stats[k][0] / cnt, la = stats[k][1] / cnt, lb = stats[k][2] / cnt;
+        const C = Math.hypot(la, lb);
+        let H = Math.atan2(lb, la) * (180 / Math.PI);
+        if (H < 0) H += 360;
+        clusters.push({ L, C, H, frac: cnt / samples.length, cw: stats[k][4] / cnt });
+      }
+    }
+
+    function focalScore(c) {
+      const mudPen = (c.H >= 45 && c.H <= 92 && c.C < 0.085 && c.L < 0.56) ? 0.45 : 1.0;
+      const lPref = Math.max(0.45, 1.0 - Math.abs(c.L - 0.66) * 0.55);
+      return Math.pow(c.frac, 0.40) * (Math.min(0.24, c.C) / 0.14) * lPref * mudPen * c.cw;
+    }
+
+    const chrom = clusters.filter((c) => c.C >= 0.018 && c.L >= 0.16 && c.L <= 0.96).sort((a, b) => focalScore(b) - focalScore(a));
+    let primary, secondary, overlay;
+    if (chrom.length) {
+      const pCl = chrom[0];
+      const pInitC = pCl.C >= 0.06 ? pCl.C : 0.12;
+      primary = tuneAccentRgbClient(oklchToRgb(pCl.L, pInitC, pCl.H), false, 5.5, false);
+      const [pL, pC, pH] = rgbToOklch(primary[0], primary[1], primary[2]);
+      let sec = null;
+      for (let i = 1; i < chrom.length; i++) {
+        const c = chrom[i];
+        const hd = hueDiff(pH, c.H);
+        if (hd >= 22 && hd <= 74 && c.frac >= 0.015) {
+          sec = tuneAccentRgbClient(oklchToRgb(c.L, c.C >= 0.06 ? c.C : 0.11, c.H), false, 4.8, false);
+          break;
+        }
+      }
+      if (!sec) {
+        const hasLightNeutral = clusters.some((c) => c.L >= 0.72 && c.C <= 0.055 && c.frac >= 0.08);
+        if (hasLightNeutral) {
+          sec = oklchToRgb(0.88, 0.042, (pH + 18) % 360);
+        } else {
+          const candH = (pH + 34) % 360;
+          const shift = (candH >= 82 && candH <= 122) ? -34 : 34;
+          sec = tuneAccentRgbClient(oklchToRgb(Math.max(0.78, pL + 0.04), Math.min(0.15, pC * 0.85), (pH + shift + 360) % 360), false, 4.8, false);
+        }
+      }
+      secondary = sec;
+      const ambCands = clusters.slice().sort((a, b) => {
+        const sa = a.frac * (1.35 - a.cw * 0.4) * (a.L < 0.65 ? 1.15 : 0.75);
+        const sb = b.frac * (1.35 - b.cw * 0.4) * (b.L < 0.65 ? 1.15 : 0.75);
+        return sb - sa;
+      });
+      let ambH = pH;
+      for (let i = 0; i < ambCands.length; i++) {
+        if (ambCands[i].C >= 0.018) { ambH = ambCands[i].H; break; }
+      }
+      const cap = obsidianChromaCapClient(ambH);
+      overlay = buildSafeObsidianRgbClient(0.33, cap.targetC, ambH);
     } else {
-      // Grayscale / monochrome / pastel / near-white / near-black images:
-      // no saturated hue bucket exists, so derive the accent from the
-      // average colour itself (boost saturation) instead of a flat grey.
-      // A near-grey average has no real hue (HSV hue defaults to red),
-      // so use slate blue (210°) instead of an arbitrary reddish tint.
-      const [ah0, as, av] = rgbToHsv(avg[0], avg[1], avg[2]);
-      const ah = as < 0.08 ? 210 : ah0;
-      primary = hsvToRgb(ah, Math.max(as, 0.48), Math.min(0.98, Math.max(av, 0.78)));
-      secondary = hsvToRgb(ah + 34, Math.max(as, 0.38), Math.min(0.96, Math.max(av, 0.74)));
+      primary = [125, 211, 252];
+      secondary = [226, 232, 240];
+      overlay = buildSafeObsidianRgbClient(0.36, 0.020, 250);
     }
-    primary = tune(primary, 0.48, 0.78, 0.98);
-    secondary = tune(secondary, 0.38, 0.74, 0.96);
-    const [phFinal, psFinal, pvFinal] = rgbToHsv(primary[0], primary[1], primary[2]);
-    const [shFinal] = rgbToHsv(secondary[0], secondary[1], secondary[2]);
-    if (hueDiff(phFinal, shFinal) > 85) {
-      secondary = hsvToRgb(phFinal + 34, Math.max(0.38, Math.min(0.92, psFinal * 0.88)), Math.min(0.96, Math.max(pvFinal, 0.76)));
-    }
-    const baseDark = { r: 6, g: 9, b: 18, a: 1 };
-    primary = ensureAccentContrast(primary, baseDark, 5.2);
-    secondary = ensureAccentContrast(secondary, baseDark, 4.4);
-    const [ovH, ovS] = rgbToHsv(primary[0], primary[1], primary[2]);
-    const rawOv = hsvToRgb(ovH, Math.min(0.56, Math.max(0.28, ovS * 0.62)), 0.095);
-    const overlay = clampOverlayRgb(rawOv[0], rawOv[1], rawOv[2], 5, 24, 15);
-    return { avg, lum, isLight, primary, secondary, overlay, transparentRatio: transparent / Math.max(1, n) };
+    return { avg, lum, isLight, brightBackdrop, primary, secondary, overlay, transparentRatio: transparent / Math.max(1, n) };
   }
 
   function makeOrnaments(p, s, o) {
@@ -8876,6 +10454,57 @@
     const sticker = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 38" fill="none"><defs><linearGradient id="og" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="${P}" stop-opacity="0.1"/><stop offset="40%" stop-color="${P}" stop-opacity="0.9"/><stop offset="70%" stop-color="${tint}" stop-opacity="0.95"/><stop offset="100%" stop-color="${S}" stop-opacity="0.2"/></linearGradient><radialGradient id="pg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${orb}"/><stop offset="85%" stop-color="${orb}"/><stop offset="100%" stop-color="${P}" stop-opacity="0.8"/></radialGradient></defs><path d="M 6 26 Q 64 6 122 22" stroke="url(#og)" stroke-width="1.3" stroke-linecap="round"/><path d="M 16 30 Q 64 12 112 25" stroke="${P}" stroke-width="0.75" stroke-dasharray="2 3" opacity="0.6"/><g transform="translate(64, 18)"><circle cx="0" cy="0" r="7.5" fill="url(#pg)" stroke="${P}" stroke-width="0.8"/><ellipse cx="0" cy="0" rx="14" ry="4.2" stroke="${tint}" stroke-width="0.9" transform="rotate(-15)" opacity="0.85"/></g><path d="M 22 18 L 23.2 15 L 26 14 L 23.2 13 L 22 10 L 20.8 13 L 18 14 L 20.8 15 Z" fill="${tint}" opacity="0.9"/><path d="M 104 15 L 105 12.8 L 107 12 L 105 11.2 L 104 9 L 103 11.2 L 101 12 L 103 12.8 Z" fill="${P}" opacity="0.85"/><circle cx="38" cy="14" r="1.2" fill="#ffffff" opacity="0.75"/><circle cx="90" cy="22" r="1.1" fill="${S}" opacity="0.8"/></svg>`;
     const uri = (svg) => 'data:image/svg+xml,' + encodeURIComponent(svg);
     return { cornerSvg: uri(corner), sticker: uri(sticker) };
+  }
+
+  function resolveCausticStyle(theme) {
+    const t = theme || {};
+    const explicit = String(t.causticStyle || '').trim().toLowerCase();
+    if (['water', 'celestial', 'cyber', 'pixel', 'botanical', 'editorial'].includes(explicit)) {
+      return explicit;
+    }
+    const text = [
+      t.id,
+      t.name,
+      t.concept,
+      t.fontVibe,
+      t.dynamicPack && t.dynamicPack.archetype,
+    ].filter(Boolean).join(' ').toLowerCase();
+    if (/\b(furina|hydro|water|ocean|aqua|wave|waves|rain|fontaine|sea|tide)\b/.test(text)) return 'water';
+    if (/\b(pixel|kaiju|retro|8-bit|8bit|arcade|crimson|flame|fire|lava|magma)\b/.test(text)) return 'pixel';
+    if (/\b(miku|cyber|voltage|codex|neon|visor|hud|circuit|mecha|tech|matrix|terminal|telemetry)\b/.test(text) || t.fontVibe === 'cyber' || t.fontVibe === 'mono') return 'cyber';
+    if (/\b(grotto|flora|forest|botanical|sakura|flower|garden|leaf|zen|nature|crystal)\b/.test(text)) return 'botanical';
+    if (/\b(wlop|cosmic|eclipse|celestial|star|starlight|violin|moon|nebula|galaxy|gemini|snow|arcane|astral|orbital)\b/.test(text)) return 'celestial';
+    if (/\b(claude|obsidian|charcoal|minimal|office|editorial|warm)\b/.test(text) || t.fontVibe === 'literary') return 'editorial';
+    return 'editorial';
+  }
+
+  function buildCausticDataUri(primaryHex, secondaryHex, styleKey = 'celestial') {
+    const pCol = (typeof primaryHex === 'string' && /^#[0-9a-f]{3,6}$/i.test(primaryHex.trim())) ? primaryHex.trim() : '#38bdf8';
+    const sCol = (typeof secondaryHex === 'string' && /^#[0-9a-f]{3,6}$/i.test(secondaryHex.trim())) ? secondaryHex.trim() : '#e2e8f0';
+    const key = ['water', 'celestial', 'cyber', 'pixel', 'botanical', 'editorial'].includes(styleKey) ? styleKey : 'celestial';
+    const defs = `<defs><radialGradient id="cg1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.30"/><stop offset="48%" stop-color="${pCol}" stop-opacity="0.18"/><stop offset="100%" stop-color="${pCol}" stop-opacity="0"/></radialGradient><radialGradient id="cg2" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/><stop offset="52%" stop-color="${sCol}" stop-opacity="0.16"/><stop offset="100%" stop-color="${sCol}" stop-opacity="0"/></radialGradient></defs>`;
+    let body = '';
+    if (key === 'water') {
+      // Delicate hydro ripples & droplet glints along top (y=0..21) and bottom (y=239..260) edges
+      body = `<ellipse cx="80" cy="10" rx="68" ry="10" fill="url(#cg1)"/><ellipse cx="394" cy="250" rx="74" ry="10" fill="url(#cg2)"/><path d="M 10 7 Q 134 2 252 11 T 470 6" stroke="#ffffff" stroke-opacity="0.30" stroke-width="0.95" stroke-linecap="round"/><path d="M 18 14 Q 162 6 296 17 T 464 13" stroke="${pCol}" stroke-opacity="0.24" stroke-width="0.9" stroke-linecap="round"/><path d="M 18 252 Q 148 240 280 250 T 466 245" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.0" stroke-linecap="round"/><path d="M 52 256 Q 182 245 318 255 T 470 250" stroke="${sCol}" stroke-opacity="0.22" stroke-width="0.85" stroke-linecap="round"/><circle cx="116" cy="11" r="1.4" fill="#ffffff" fill-opacity="0.36"/><circle cx="368" cy="249" r="1.5" fill="${pCol}" fill-opacity="0.34"/>`;
+    } else if (key === 'celestial') {
+      // Hairline orbital arcs, 4-point starlight sparkles & stardust glints (strictly edge-only)
+      body = `<ellipse cx="88" cy="9" rx="72" ry="9" fill="url(#cg1)"/><ellipse cx="388" cy="251" rx="76" ry="9" fill="url(#cg2)"/><path d="M 14 5 Q 240 17 466 5" stroke="#ffffff" stroke-opacity="0.24" stroke-width="0.85" stroke-linecap="round"/><path d="M 32 13 Q 240 4 448 14" stroke="${pCol}" stroke-opacity="0.22" stroke-width="0.75" stroke-dasharray="3 5" stroke-linecap="round"/><path d="M 16 254 Q 240 241 464 254" stroke="#ffffff" stroke-opacity="0.24" stroke-width="0.85" stroke-linecap="round"/><path d="M 40 247 Q 240 257 440 246" stroke="${sCol}" stroke-opacity="0.22" stroke-width="0.75" stroke-dasharray="2 5" stroke-linecap="round"/><path d="M 54 6 L 55.3 9.5 L 59 10.8 L 55.3 12.1 L 54 15.6 L 52.7 12.1 L 49 10.8 L 52.7 9.5 Z" fill="#ffffff" fill-opacity="0.38"/><path d="M 418 7 L 419 9.5 L 421.5 10.5 L 419 11.5 L 418 14 L 417 11.5 L 414.5 10.5 L 417 9.5 Z" fill="${pCol}" fill-opacity="0.34"/><path d="M 122 243 L 123 245.5 L 125.5 246.5 L 123 247.5 L 122 250 L 121 247.5 L 118.5 246.5 L 121 245.5 Z" fill="${sCol}" fill-opacity="0.34"/><path d="M 392 242 L 393.3 245.8 L 397 247 L 393.3 248.2 L 392 252 L 390.7 248.2 L 387 247 L 390.7 245.8 Z" fill="#ffffff" fill-opacity="0.36"/><circle cx="196" cy="9" r="1.1" fill="#ffffff" fill-opacity="0.32"/><circle cx="310" cy="12" r="1.0" fill="${sCol}" fill-opacity="0.30"/><circle cx="238" cy="251" r="1.1" fill="${pCol}" fill-opacity="0.32"/><circle cx="332" cy="249" r="1.0" fill="#ffffff" fill-opacity="0.28"/>`;
+    } else if (key === 'cyber') {
+      // Angled 45-deg HUD chamfer hairlines, micro circuit nodes & geometric prism ticks
+      body = `<ellipse cx="76" cy="9" rx="64" ry="8" fill="url(#cg1)"/><ellipse cx="402" cy="251" rx="68" ry="8" fill="url(#cg2)"/><path d="M 12 14 L 22 5 L 164 5 L 172 11 L 312 11 L 320 5 L 458 5 L 468 14" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.9"/><path d="M 36 16 L 148 16 L 156 9" stroke="${pCol}" stroke-opacity="0.26" stroke-width="0.85"/><path d="M 14 246 L 24 255 L 176 255 L 184 248 L 328 248 L 336 255 L 456 255 L 466 246" stroke="${pCol}" stroke-opacity="0.28" stroke-width="0.9"/><path d="M 290 244 L 418 244 L 426 251" stroke="${sCol}" stroke-opacity="0.24" stroke-width="0.85"/><path d="M 214 5 L 222 5 M 228 5 L 236 5 M 242 5 L 250 5 M 214 255 L 222 255 M 228 255 L 236 255" stroke="#ffffff" stroke-opacity="0.32" stroke-width="1.0"/><circle cx="172" cy="11" r="1.5" fill="${pCol}" fill-opacity="0.36"/><circle cx="328" cy="248" r="1.5" fill="#ffffff" fill-opacity="0.34"/>`;
+    } else if (key === 'pixel') {
+      // Stepped pixel-crystal refraction clusters & sharp crisp edge blocks
+      body = `<ellipse cx="82" cy="9" rx="62" ry="8" fill="url(#cg1)"/><ellipse cx="396" cy="251" rx="66" ry="8" fill="url(#cg2)"/><path d="M 12 12 L 12 5 L 184 5 M 288 5 L 468 5 L 468 12" stroke="#ffffff" stroke-opacity="0.26" stroke-width="1.0" shape-rendering="crispEdges"/><path d="M 12 248 L 12 255 L 196 255 M 304 255 L 468 255 L 468 248" stroke="${pCol}" stroke-opacity="0.28" stroke-width="1.0" shape-rendering="crispEdges"/><g shape-rendering="crispEdges"><rect x="28" y="8" width="5" height="5" fill="#ffffff" fill-opacity="0.30"/><rect x="36" y="8" width="5" height="5" fill="${pCol}" fill-opacity="0.32"/><rect x="44" y="13" width="4" height="4" fill="${sCol}" fill-opacity="0.26"/><rect x="412" y="7" width="6" height="4" fill="${pCol}" fill-opacity="0.30"/><rect x="422" y="7" width="4" height="4" fill="#ffffff" fill-opacity="0.28"/><rect x="64" y="246" width="5" height="5" fill="${sCol}" fill-opacity="0.28"/><rect x="72" y="250" width="6" height="4" fill="#ffffff" fill-opacity="0.26"/><rect x="392" y="247" width="6" height="5" fill="#ffffff" fill-opacity="0.32"/><rect x="401" y="247" width="5" height="5" fill="${pCol}" fill-opacity="0.34"/><rect x="409" y="243" width="4" height="4" fill="${sCol}" fill-opacity="0.26"/></g>`;
+    } else if (key === 'botanical') {
+      // Faceted crystal diamonds & delicate luminous bio-orb glints along edges
+      body = `<ellipse cx="86" cy="10" rx="68" ry="9" fill="url(#cg1)"/><ellipse cx="390" cy="250" rx="70" ry="9" fill="url(#cg2)"/><path d="M 18 11 C 120 3 210 15 320 7 C 380 3 428 11 462 7" stroke="#ffffff" stroke-opacity="0.24" stroke-width="0.9" stroke-linecap="round"/><path d="M 18 251 C 126 244 218 256 326 248 C 386 244 432 252 464 247" stroke="${pCol}" stroke-opacity="0.24" stroke-width="0.9" stroke-linecap="round"/><polygon points="68,5 73,10 68,15 63,10" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.85" fill="${pCol}" fill-opacity="0.16"/><polygon points="402,243 407,248 402,253 397,248" stroke="#ffffff" stroke-opacity="0.34" stroke-width="0.85" fill="${sCol}" fill-opacity="0.16"/><circle cx="152" cy="9" r="1.8" fill="${pCol}" fill-opacity="0.32"/><circle cx="342" cy="11" r="1.3" fill="#ffffff" fill-opacity="0.34"/><circle cx="140" cy="249" r="1.5" fill="#ffffff" fill-opacity="0.32"/><circle cx="328" cy="248" r="1.8" fill="${sCol}" fill-opacity="0.30"/>`;
+    } else {
+      // Editorial / minimal: crisp double-hairline specular sheen & corner prism ticks
+      body = `<ellipse cx="90" cy="7" rx="70" ry="7" fill="url(#cg1)"/><ellipse cx="390" cy="253" rx="70" ry="7" fill="url(#cg2)"/><path d="M 18 6 L 210 6 M 270 6 L 462 6" stroke="#ffffff" stroke-opacity="0.24" stroke-width="0.8" stroke-linecap="round"/><path d="M 28 10 L 136 10" stroke="${pCol}" stroke-opacity="0.22" stroke-width="0.75" stroke-linecap="round"/><path d="M 18 254 L 210 254 M 270 254 L 462 254" stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.8" stroke-linecap="round"/><path d="M 344 250 L 452 250" stroke="${sCol}" stroke-opacity="0.22" stroke-width="0.75" stroke-linecap="round"/>`;
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" preserveAspectRatio="none" fill="none">${defs}${body}</svg>`;
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   }
 
   function parseCssColor(str) {
@@ -8912,11 +10541,7 @@
   }
 
   function relLum(c) {
-    const ch = [c.r, c.g, c.b].map((v) => {
-      const s = v / 255;
-      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-    });
-    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+    return 0.2126 * srgbToLinear(c.r) + 0.7152 * srgbToLinear(c.g) + 0.0722 * srgbToLinear(c.b);
   }
 
   function contrastRatio(c1, c2) {
@@ -8946,7 +10571,7 @@
 
   function ensureReadableInk(inkCss, surfaceCss, minRatio, isLight, fallbackHex) {
     const ink = parseCssColor(inkCss);
-    const surf = extractFirstColor(surfaceCss) || (isLight ? { r: 248, g: 250, b: 252, a: 0.9 } : { r: 10, g: 14, b: 24, a: 0.9 });
+    const surf = extractFirstColor(surfaceCss) || (isLight ? { r: 248, g: 250, b: 252, a: 0.9 } : { r: 18, g: 21, b: 28, a: 0.9 });
     const worstUnder = isLight ? { r: 24, g: 28, b: 36, a: 1 } : { r: 235, g: 240, b: 248, a: 1 };
     const effectiveBg = compositeOver(surf, worstUnder);
     const pureBg = { r: surf.r, g: surf.g, b: surf.b, a: 1 };
@@ -8960,57 +10585,88 @@
   }
 
   function enforceReadableTheme(t, pal) {
-    delete t.isLight;
-    const L = false;
-    const ovParts = String(t.overlayRgb || '').split(',').map((x) => parseInt(x.trim(), 10));
-    const validOv = ovParts.length === 3 && ovParts.every((n) => Number.isFinite(n) && n >= 0 && n <= 255);
-    if (!validOv) {
-      t.overlayRgb = '7, 11, 20';
+    const L = typeof t.isLight === 'boolean' ? t.isLight : false;
+    const brightBackdrop = Boolean(t.brightBackdrop || (pal && pal.brightBackdrop));
+    t.isLight = L;
+    if (brightBackdrop) t.brightBackdrop = true;
+    const pParsed = parseCssColor(t.primary) || (pal && pal.primary ? { r: pal.primary[0], g: pal.primary[1], b: pal.primary[2] } : (L ? { r: 37, g: 99, b: 235 } : { r: 125, g: 211, b: 252 }));
+    const sParsed = parseCssColor(t.secondary) || (pal && pal.secondary ? { r: pal.secondary[0], g: pal.secondary[1], b: pal.secondary[2] } : (L ? { r: 99, g: 102, b: 241 } : { r: 226, g: 232, b: 240 }));
+    const pArr = tuneAccentRgbClient([Math.round(pParsed.r), Math.round(pParsed.g), Math.round(pParsed.b)], L, L ? 4.5 : 5.5, false);
+    const sArr = tuneAccentRgbClient([Math.round(sParsed.r), Math.round(sParsed.g), Math.round(sParsed.b)], L, L ? 4.0 : 4.8, true);
+    t.primary = toHex(pArr);
+    t.secondary = toHex(sArr);
+
+    const ovArr = sanitizeOverlayRgbClient(t.overlayRgb, pArr, L);
+    const ov = ovArr.join(', ');
+    const cleanSurfaces = buildCleanSurfacesClient(pArr, sArr, ov, L, brightBackdrop);
+    Object.assign(t, cleanSurfaces);
+
+    if (L) {
+      t.uiTextColor = ensureReadableInk(t.uiTextColor, t.aiCardBg, 7.0, L, '#0f172a');
+      t.uiMutedColor = ensureReadableInk(t.uiMutedColor, t.aiCardBg, 4.5, L, '#475569');
+      t.pillTextColor = ensureReadableInk(t.pillTextColor, t.pillBg, 7.0, L, '#0f172a');
+      t.textColor = ensureReadableInk(t.textColor, t.bg, 7.0, L, '#0f172a');
     } else {
-      t.overlayRgb = clampOverlayRgb(ovParts[0], ovParts[1], ovParts[2], 4, 24, 16).join(', ');
+      // On clear crystal dark glass, preserve OKLCH light harmonized inks unless genuinely too dim
+      const isBrightInk = (css, minLum) => {
+        const c = parseCssColor(css);
+        return Boolean(c && relLum(c) >= minLum);
+      };
+      if (!isBrightInk(t.uiTextColor, 0.72)) t.uiTextColor = cleanSurfaces.uiTextColor;
+      if (!isBrightInk(t.uiMutedColor, 0.56)) t.uiMutedColor = cleanSurfaces.uiMutedColor;
+      if (!isBrightInk(t.pillTextColor, 0.72)) t.pillTextColor = cleanSurfaces.pillTextColor;
+      if (!isBrightInk(t.textColor, 0.72)) t.textColor = cleanSurfaces.textColor;
     }
-    const ov = t.overlayRgb;
-    const darkGlass = { r: 8, g: 12, b: 20, a: 1 };
-    const pParsed = parseCssColor(t.primary) || (pal && pal.primary ? { r: pal.primary[0], g: pal.primary[1], b: pal.primary[2] } : { r: 56, g: 189, b: 248 });
-    const sParsed = parseCssColor(t.secondary) || (pal && pal.secondary ? { r: pal.secondary[0], g: pal.secondary[1], b: pal.secondary[2] } : { r: 226, g: 232, b: 240 });
-    t.primary = toHex(ensureAccentContrast([Math.round(pParsed.r), Math.round(pParsed.g), Math.round(pParsed.b)], darkGlass, 4.8));
-    t.secondary = toHex(ensureAccentContrast([Math.round(sParsed.r), Math.round(sParsed.g), Math.round(sParsed.b)], darkGlass, 4.2));
-
-    t.aiCardBg = enforceSurfaceAlpha(t.aiCardBg, 0.86, L, `rgba(${ov}, 0.88)`);
-    t.sidebarBg = enforceSurfaceAlpha(t.sidebarBg, 0.56, L, `rgba(${ov}, 0.58)`);
-    t.headerBg = enforceSurfaceAlpha(t.headerBg, 0.56, L, `rgba(${ov}, 0.58)`);
-    t.inputGlassBg = enforceSurfaceAlpha(t.inputGlassBg, 0.82, L, `rgba(${ov}, 0.84)`);
-    t.modalBg = enforceSurfaceAlpha(t.modalBg, 0.96, L, `rgba(${ov}, 0.97)`);
-    t.cardBg = enforceSurfaceAlpha(t.cardBg, 0.78, L, `rgba(${ov}, 0.80)`);
-    t.pillBg = enforceSurfaceAlpha(t.pillBg, 0.84, L, `rgba(${ov}, 0.86)`);
-
-    const icBase = extractFirstColor(t.inputCardBg);
-    if (!icBase || relLum(icBase) > 0.08 || icBase.a < 0.88) {
-      t.inputCardBg = `linear-gradient(145deg, rgba(${ov}, 0.92) 0%, rgba(${ov}, 0.96) 100%)`;
-    }
-    const bgBase = extractFirstColor(t.bg);
-    if (!bgBase || relLum(bgBase) > 0.12 || bgBase.a < 0.88) {
-      t.bg = `linear-gradient(145deg, rgba(${ov}, 0.92) 0%, rgba(${ov}, 0.96) 100%)`;
-    }
-
-    t.uiTextColor = ensureReadableInk(t.uiTextColor, t.aiCardBg, 9.0, L, '#f8fafc');
-    t.uiMutedColor = ensureReadableInk(t.uiMutedColor, t.aiCardBg, 6.0, L, '#cbd5e1');
-    t.pillTextColor = ensureReadableInk(t.pillTextColor, t.pillBg, 9.0, L, '#f8fafc');
-    t.textColor = ensureReadableInk(t.textColor, t.bg, 9.0, L, '#f8fafc');
-    t.sidebarEnhanceText = true;
+    t.sidebarEnhanceText = !L;
+    t.clearBackdrop = true;
+    t.unifiedGlass = true;
+    if (!t.fontVibe) t.fontVibe = getThemeFontPairing(t, t.dynamicPack).vibe;
     t.dynamicPack = resolveDynamicPack(t);
     return t;
   }
 
+  function applyUserHintsToClientTheme(theme, userPrompt) {
+    if (!theme || typeof theme !== 'object') return theme;
+    const raw = typeof userPrompt === 'string' ? userPrompt.trim() : '';
+    if (!raw) return theme;
+    const p = raw.toLowerCase();
+    const colorMap = [
+      [/\b(tím|purple|violet|lavender|neon\s*tím|cyberpunk)\b/i, '#c084fc', '#f472b6', '23, 18, 32'],
+      [/\b(hồng|pink|magenta|rose|sakura)\b/i, '#f472b6', '#c084fc', '28, 18, 26'],
+      [/\b(xanh dương|blue|sapphire|ocean|thủy)\b/i, '#38bdf8', '#818cf8', '14, 22, 32'],
+      [/\b(ngọc|cyan|teal|aqua|miku|băng)\b/i, '#2dd4bf', '#38bdf8', '13, 25, 27'],
+      [/\b(vàng|gold|amber|nắng|warm|ấm)\b/i, '#fbbf24', '#f5e6c8', '25, 21, 16'],
+      [/\b(đỏ|red|crimson|kaiju|lửa)\b/i, '#fb7185', '#fb923c', '28, 17, 19'],
+      [/\b(xanh lá|emerald|green|forest|grotto)\b/i, '#34d399', '#2dd4bf', '14, 25, 20'],
+    ];
+    for (let i = 0; i < colorMap.length; i++) {
+      const [re, pri, sec, rgb] = colorMap[i];
+      if (re.test(p)) {
+        theme.primary = pri;
+        theme.secondary = sec;
+        theme.overlayRgb = rgb;
+        enforceReadableTheme(theme);
+        const pCol = parseCssColor(theme.primary);
+        const sCol = parseCssColor(theme.secondary);
+        const oArr = String(theme.overlayRgb || '18, 21, 28').split(',').map((x) => parseInt(x.trim(), 10) || 18);
+        if (pCol && sCol) {
+          Object.assign(theme, makeOrnaments([pCol.r, pCol.g, pCol.b], [sCol.r, sCol.g, sCol.b], oArr));
+        }
+        break;
+      }
+    }
+    theme.concept = `Refined • ${raw.slice(0, 48)}`;
+    return theme;
+  }
+
   function buildThemeFromPalette(pal, wallpaper, concept, nameHint = '') {
+    const isLight = Boolean(pal && pal.isLight);
+    const brightBackdrop = Boolean(pal && pal.brightBackdrop);
     const p = pal.primary, s = pal.secondary, o = pal.overlay;
     const ov = o.join(', ');
-    const ovDeep = o.map((c) => Math.max(3, Math.round(c * 0.65))).join(', ');
-    const ovCard = o.map((c, i) => Math.min(34, Math.round(c * 0.92 + p[i] * 0.06))).join(', ');
-    const ovBtn = o.map((c, i) => Math.min(42, Math.round(c * 0.88 + p[i] * 0.11))).join(', ');
-    const dark = (a) => `rgba(${ov}, ${a})`;
     const primaryHex = toHex(p);
     const secondaryHex = toHex(s);
+    const surfaces = buildCleanSurfacesClient(p, s, ov, isLight, brightBackdrop);
     const cleanBrand = String(nameHint || concept || 'Custom Studio')
       .replace(/[^\p{L}\p{N}\s'-]/gu, ' ')
       .trim()
@@ -9022,26 +10678,12 @@
     const t = {
       concept,
       primary: primaryHex, secondary: secondaryHex,
-      glow: rgba(p, 0.28), secondaryGlow: rgba(s, 0.20),
-      bg: `linear-gradient(145deg, ${dark(0.92)} 0%, rgba(${ovDeep}, 0.96) 100%)`,
-      frameBg: `linear-gradient(135deg, ${rgba(p, 0.78)} 0%, ${rgba(s, 0.52)} 50%, ${rgba(p, 0.68)} 100%)`,
-      textColor: '#f8fafc',
-      borderColor: rgba(p, 0.36), innerBorder: `1px solid ${rgba(p, 0.20)}`,
-      clearBackdrop: true, overlayRgb: ov, bgPosition: 'center center',
-      sidebarBg: dark(0.58), sidebarBlur: '3px', sidebarHoverBg: rgba(p, 0.18), sidebarEnhanceText: true,
-      aiCardBg: `rgba(${ovDeep}, 0.88)`, aiCardBorder: rgba(s, 0.20),
-      headerBg: dark(0.58), headerBlur: '3px', headerBorder: rgba(p, 0.16),
-      unifiedGlass: true,
-      btnBg: `rgba(${ovBtn}, 0.76)`,
-      inputGlassBg: dark(0.84),
-      inputCardBg: `linear-gradient(145deg, ${dark(0.90)} 0%, rgba(${ovDeep}, 0.96) 100%)`,
-      modalBg: `rgba(${ovDeep}, 0.97)`,
-      modalHeaderBg: dark(0.92),
-      cardBg: `rgba(${ovCard}, 0.80)`,
-      cardSelectedBg: rgba(p, 0.26),
-      uiTextColor: '#f8fafc', uiMutedColor: '#cbd5e1',
-      pillBg: dark(0.86), pillHoverBg: rgba(p, 0.22),
-      pillTextColor: '#f8fafc', pillBorder: rgba(p, 0.32),
+      ...surfaces,
+      isLight,
+      brightBackdrop,
+      clearBackdrop: true, bgPosition: 'center center',
+      sidebarBlur: '3px', sidebarEnhanceText: !isLight,
+      headerBlur: '3px', unifiedGlass: true,
       wallpaper, isOrnament: true, ...makeOrnaments(p, s, o), stickerW: 96, stickerH: 30, stickerTop: -15, stickerRight: 14,
       isCustomImageTheme: true,
       workIdentity: {
@@ -9278,9 +10920,8 @@
     return 'data:image/svg+xml,' + encodeURIComponent(s);
   }
 
-  function sanitizeDesignedTheme(raw, wallpaper, pal) {
+  function sanitizeDesignedTheme(raw, wallpaper, pal, opts = {}) {
     const fb = buildThemeFromPalette(pal, wallpaper, 'AI Glass', raw && raw.name);
-    const ornaments = makeOrnaments(pal.primary, pal.secondary, pal.overlay);
     const t = { ...fb };
     ['primary', 'secondary', 'glow', 'secondaryGlow', 'bg', 'frameBg', 'textColor', 'borderColor', 'innerBorder',
       'bgPosition', 'sidebarBg', 'sidebarHoverBg', 'aiCardBg', 'aiCardBorder', 'headerBg', 'headerBorder',
@@ -9288,20 +10929,18 @@
     ].forEach((k) => { t[k] = cssVal(raw[k], fb[k]); });
     if (typeof raw.concept === 'string' && raw.concept.trim()) t.concept = raw.concept.trim().slice(0, 80);
     t.overlayRgb = /^\d{1,3},\s*\d{1,3},\s*\d{1,3}$/.test(String(raw.overlayRgb || '').trim()) ? String(raw.overlayRgb).trim() : fb.overlayRgb;
-    t.isLight = !!raw.isLight;
-    t.sidebarEnhanceText = raw.sidebarEnhanceText !== false;
+    t.isLight = typeof raw.isLight === 'boolean' ? raw.isLight : false;
+    if (raw.brightBackdrop || (pal && pal.brightBackdrop)) t.brightBackdrop = true;
+    t.sidebarEnhanceText = !t.isLight;
     if (t.isLight) {
       ['uiTextColor', 'uiMutedColor', 'pillBg', 'pillHoverBg', 'pillTextColor', 'pillBorder'].forEach((k) => {
         const v = cssVal(raw[k], fb[k]); if (v) t[k] = v;
       });
     } else {
-      delete t.isLight;
       ['uiTextColor', 'uiMutedColor', 'pillBg', 'pillHoverBg', 'pillTextColor', 'pillBorder'].forEach((k) => {
         const v = cssVal(raw[k], ''); if (v) t[k] = v;
       });
     }
-    t.cornerSvg = svgToDataUri(raw.cornerSvgMarkup, ornaments.cornerSvg);
-    t.sticker = svgToDataUri(raw.stickerSvgMarkup, ornaments.sticker);
     t.isOrnament = true;
     t.bgPosition = 'center center';
     t.stickerW = numIn(raw.stickerW, 40, 200, 96);
@@ -9332,30 +10971,27 @@
     if (typeof raw.brandLogoUrl === 'string' && raw.brandLogoUrl.trim()) t.brandLogoUrl = raw.brandLogoUrl.trim();
     if (raw.brandLogoMeta && typeof raw.brandLogoMeta === 'object') t.brandLogoMeta = raw.brandLogoMeta;
     if (typeof raw.brandTitle === 'string' && raw.brandTitle.trim()) t.brandTitle = raw.brandTitle.trim().slice(0, 80);
-    t.isAiDesigned = true;
+    if (typeof raw.wallpaperVideo === 'string' && raw.wallpaperVideo.trim()) t.wallpaperVideo = raw.wallpaperVideo.trim();
+    if (typeof raw.videoUrl === 'string' && raw.videoUrl.trim()) t.videoUrl = raw.videoUrl.trim();
+    if (typeof raw.posterUrl === 'string' && raw.posterUrl.trim()) t.posterUrl = raw.posterUrl.trim();
+    if (typeof raw.wallpaperUrl === 'string' && raw.wallpaperUrl.trim()) t.wallpaperUrl = raw.wallpaperUrl.trim();
+    if (typeof raw.fontVibe === 'string' && raw.fontVibe.trim()) t.fontVibe = raw.fontVibe.trim();
+    const isLocalFallback = Boolean((opts && opts.isLocalFallback) || (raw && raw.isLocalFallback));
+    t.isAiDesigned = !isLocalFallback;
+    if (isLocalFallback) t.isLocalFallback = true;
+
     const out = enforceReadableTheme(t, pal);
     const pCol = parseCssColor(out.primary);
     const sCol = parseCssColor(out.secondary);
     const pArr = pCol ? [Math.round(pCol.r), Math.round(pCol.g), Math.round(pCol.b)] : pal.primary;
     const sArr = sCol ? [Math.round(sCol.r), Math.round(sCol.g), Math.round(sCol.b)] : pal.secondary;
-
-    const frameStr = String(out.frameBg || '');
-    const frameAlphas = [...frameStr.matchAll(/rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\s*\)/gi)].map((m) => Number(m[1]));
-    const hasHexInFrame = /#[0-9a-f]{3,8}\b/i.test(frameStr);
-    if (frameAlphas.length < 2 || hasHexInFrame || frameAlphas.some((a) => !Number.isFinite(a) || a > 0.85)) {
-      out.frameBg = `linear-gradient(135deg, ${rgba(pArr, 0.74)} 0%, ${rgba(sArr, 0.50)} 50%, ${rgba(pArr, 0.66)} 100%)`;
-    }
-    const glowCol = parseCssColor(out.glow);
-    if (!glowCol || glowCol.a > 0.40 || glowCol.a < 0.10 || relLum(glowCol) < 0.05) {
-      out.glow = rgba(pArr, 0.26);
-    }
-    const secGlowCol = parseCssColor(out.secondaryGlow);
-    if (!secGlowCol || secGlowCol.a > 0.35 || secGlowCol.a < 0.08 || relLum(secGlowCol) < 0.05) {
-      out.secondaryGlow = rgba(sArr, 0.18);
-    }
-    const brdCol = parseCssColor(out.borderColor);
-    if (!brdCol || brdCol.a > 0.50 || brdCol.a < 0.12) {
-      out.borderColor = rgba(pArr, 0.34);
+    const oArr = String(out.overlayRgb || '18, 21, 28').split(',').map((x) => Math.max(0, Math.min(255, parseInt(x.trim(), 10) || 18)));
+    // Derive fallback ornaments from the FINAL harmonized palette (never raw pre-harmonized pal)
+    const finalOrnaments = makeOrnaments(pArr, sArr, oArr.length === 3 ? oArr : pal.overlay);
+    out.cornerSvg = svgToDataUri(raw.cornerSvgMarkup, finalOrnaments.cornerSvg);
+    out.sticker = svgToDataUri(raw.stickerSvgMarkup, finalOrnaments.sticker);
+    if (out.workIdentity && typeof out.workIdentity === 'object') {
+      out.workIdentity = { ...out.workIdentity, secondary: out.secondary };
     }
     return out;
   }
@@ -9390,15 +11026,18 @@
         ? res.wpMeta.wallpaperUrl.trim()
         : '';
       const wallpaper = persistedWpUrl || normalizedDataUrl;
+      const isDaemonFallback = Boolean((res.wpMeta && (res.wpMeta.isLocalFallback || res.wpMeta.aiOutpainted === false)) || (res.theme && res.theme.isLocalFallback));
+      const fallbackReason = (res.wpMeta && typeof res.wpMeta.fallbackReason === 'string') ? res.wpMeta.fallbackReason.trim() : '';
       const wpMeta = {
         width: 3840,
         height: 2160,
-        aiOutpainted: !!(res.wpMeta && res.wpMeta.aiOutpainted !== false),
+        aiOutpainted: !isDaemonFallback && Boolean(res.wpMeta && res.wpMeta.aiOutpainted !== false),
+        isLocalFallback: isDaemonFallback,
         wallpaperUrl: persistedWpUrl
       };
       const pal = analyzePalette(aiImg);
-      const theme = sanitizeDesignedTheme(res.theme || {}, wallpaper, pal);
-      const aiName = res.theme && typeof res.theme.name === 'string'
+      const theme = sanitizeDesignedTheme(res.theme || {}, wallpaper, pal, { isLocalFallback: isDaemonFallback });
+      const aiName = (!isDaemonFallback && res.theme && typeof res.theme.name === 'string')
         ? res.theme.name.trim().replace(/[^\p{L}\p{N} '&-]/gu, '').slice(0, 24)
         : '';
 
@@ -9419,19 +11058,24 @@
       applyTheme({ themeName: name, bubbleName: name, customWp: '' });
       return {
         name,
-        pal: { primary: hexToRgbList(theme.primary), secondary: hexToRgbList(theme.secondary), overlay: theme.overlayRgb.split(',').map((x) => parseInt(x, 10)), isLight: false },
+        pal: { primary: hexToRgbList(theme.primary), secondary: hexToRgbList(theme.secondary), overlay: theme.overlayRgb.split(',').map((x) => parseInt(x, 10)), isLight: Boolean(theme.isLight) },
         wallpaper: persistedWpUrl ? resolveMediaUrl(persistedWpUrl) : normalizedDataUrl,
-        aiNote: '',
+        aiNote: isDaemonFallback
+          ? (fallbackReason ? `AI không dùng được (${fallbackReason.slice(0, 110)}), đã tạo bằng palette OKLCH tự động.` : 'AI không dùng được, đã tạo bằng palette OKLCH tự động.')
+          : '',
         ai: !!theme.isAiDesigned,
         wpMeta
       };
       }
-      // ── Local fallback (no AI): palette + 4K cover from the original image ──
-      if (onStatus) onStatus('AI không khả dụng — đang tạo theme từ palette của ảnh gốc…');
+      // ── Local fallback (no AI): OKLCH palette + 4K cover from the original image ──
+      if (onStatus) onStatus('AI không khả dụng — đang tạo theme từ palette OKLCH của ảnh gốc…');
       const palLocal = analyzePalette(img);
       const wallpaperLocal = finalize4k16x9Wallpaper(img).dataUrl;
       let baseLocal = (file.name || 'My Theme').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 24) || 'My Theme';
-      const themeLocal = buildThemeFromPalette(palLocal, wallpaperLocal, 'Auto Palette', baseLocal);
+      const themeLocal = applyUserHintsToClientTheme(
+        buildThemeFromPalette(palLocal, wallpaperLocal, 'Auto Palette • OKLCH', baseLocal),
+        userPrompt
+      );
       let nameLocal = baseLocal, j = 2;
       while (THEMES[nameLocal]) nameLocal = `${baseLocal} ${j++}`;
       const allLocal = loadCustomThemes();
@@ -9448,11 +11092,11 @@
       applyTheme({ themeName: nameLocal, bubbleName: nameLocal, customWp: '' });
       return {
         name: nameLocal,
-        pal: { primary: hexToRgbList(themeLocal.primary), secondary: hexToRgbList(themeLocal.secondary), overlay: themeLocal.overlayRgb.split(',').map((x) => parseInt(x, 10)), isLight: false },
+        pal: { primary: hexToRgbList(themeLocal.primary), secondary: hexToRgbList(themeLocal.secondary), overlay: themeLocal.overlayRgb.split(',').map((x) => parseInt(x, 10)), isLight: Boolean(themeLocal.isLight) },
         wallpaper: wallpaperLocal,
         aiNote: aiError ? `AI không dùng được (${aiError.slice(0, 120)}), đã tạo bằng palette tự động.` : 'AI không dùng được, đã tạo bằng palette tự động.',
         ai: false,
-        wpMeta: { width: 3840, height: 2160, aiOutpainted: false }
+        wpMeta: { width: 3840, height: 2160, aiOutpainted: false, isLocalFallback: true }
       };
     } finally {
       URL.revokeObjectURL(url);
@@ -9506,8 +11150,10 @@
         ? res.wpMeta.wallpaperUrl.trim()
         : '';
       const wallpaper = persistedWpUrl || normalizedDataUrl;
+      const isDaemonFallback = Boolean((res.wpMeta && (res.wpMeta.isLocalFallback || res.wpMeta.aiOutpainted === false)) || (res.theme && res.theme.isLocalFallback));
+      const fallbackReason = (res.wpMeta && typeof res.wpMeta.fallbackReason === 'string') ? res.wpMeta.fallbackReason.trim() : '';
       const pal = analyzePalette(aiImg);
-      const refined = sanitizeDesignedTheme(res.theme || {}, wallpaper, pal);
+      const refined = sanitizeDesignedTheme(res.theme || {}, wallpaper, pal, { isLocalFallback: isDaemonFallback });
       if (th.petSpriteUrl && (!refined.petSpriteUrl || refined.petId === 'rocky')) {
         refined.petSpriteUrl = th.petSpriteUrl;
         refined.petId = th.petId;
@@ -9530,9 +11176,11 @@
       applyTheme({ themeName: outName, bubbleName: outName, customWp: '' });
       return {
         name: outName,
-        pal: { primary: hexToRgbList(refined.primary), secondary: hexToRgbList(refined.secondary), overlay: refined.overlayRgb.split(',').map((x) => parseInt(x, 10)), isLight: false },
+        pal: { primary: hexToRgbList(refined.primary), secondary: hexToRgbList(refined.secondary), overlay: refined.overlayRgb.split(',').map((x) => parseInt(x, 10)), isLight: Boolean(refined.isLight) },
         wallpaper: persistedWpUrl ? resolveMediaUrl(persistedWpUrl) : normalizedDataUrl,
-        aiNote: '',
+        aiNote: isDaemonFallback
+          ? (fallbackReason ? `AI không khả dụng (${fallbackReason.slice(0, 90)}), đã cân chỉnh cục bộ bằng OKLCH.` : 'Đã cân chỉnh cục bộ bằng OKLCH.')
+          : '',
         ai: !!refined.isAiDesigned
       };
     }
@@ -9543,7 +11191,10 @@
     const palLocal = analyzePalette(img);
     const wpLocal = existingWallpaperPath || finalize4k16x9Wallpaper(img).dataUrl;
     const outName = isCustom ? targetName : `${targetName} Remix`;
-    const themeLocal = buildThemeFromPalette(palLocal, wpLocal, cleanPrompt ? `Refined • ${cleanPrompt.slice(0, 36)}` : 'Auto Refined', outName);
+    const themeLocal = applyUserHintsToClientTheme(
+      buildThemeFromPalette(palLocal, wpLocal, cleanPrompt ? `Refined • ${cleanPrompt.slice(0, 36)}` : 'Auto Refined • OKLCH', outName),
+      cleanPrompt
+    );
     if (th.petSpriteUrl) {
       themeLocal.petSpriteUrl = th.petSpriteUrl;
       themeLocal.petId = th.petId;
@@ -9558,7 +11209,7 @@
     applyTheme({ themeName: outName, bubbleName: outName, customWp: '' });
     return {
       name: outName,
-      pal: { primary: hexToRgbList(themeLocal.primary), secondary: hexToRgbList(themeLocal.secondary), overlay: themeLocal.overlayRgb.split(',').map((x) => parseInt(x, 10)), isLight: false },
+      pal: { primary: hexToRgbList(themeLocal.primary), secondary: hexToRgbList(themeLocal.secondary), overlay: themeLocal.overlayRgb.split(',').map((x) => parseInt(x, 10)), isLight: Boolean(themeLocal.isLight) },
       wallpaper: resolvedSrc,
       aiNote: aiError ? `AI không khả dụng (${aiError.slice(0, 90)}), đã tự cân chỉnh cục bộ.` : 'Đã tự cân chỉnh cục bộ.',
       ai: false
@@ -9811,9 +11462,14 @@
   function findTopbarMountTarget() {
     const toolbar = document.querySelector('[data-testid="pane-titlebar-toolbar"]');
     if (isElementVisible(toolbar)) {
-      const group = toolbar.querySelector(':scope > div') || toolbar;
-      const moreBtn = group.querySelector('[data-testid="titlebar-more-actions"]');
-      return { parent: group, before: moreBtn || group.firstChild, mode: 'native' };
+      const moreBtn = toolbar.querySelector('[data-testid="titlebar-more-actions"]');
+      if (isElementVisible(moreBtn) && moreBtn.parentElement) {
+        return { parent: moreBtn.parentElement, before: moreBtn, mode: 'native' };
+      }
+      const group = Array.from(toolbar.children).find((el) =>
+        el.tagName === 'DIV' && !el.shadowRoot && !el.classList.contains('wm-capsule-host') && isElementVisible(el)
+      ) || toolbar;
+      return { parent: group, before: group.firstChild, mode: 'native' };
     }
     const anchorBtn =
       document.querySelector('[data-testid="titlebar-more-actions"]') ||
@@ -9841,16 +11497,59 @@
     return null;
   }
 
-  function styleTopbarButton(btn, mode) {
+  function isChatFeedHidden() {
+    try {
+      return localStorage.getItem(STORAGE_CHAT_FEED_HIDDEN) === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function syncChatFeedToggleBtn(btnOverride) {
+    const btn = btnOverride || document.getElementById('agy-toggle-chat-feed-btn');
+    if (!btn) return;
+    const hidden = isChatFeedHidden();
+    btn.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+    btn.setAttribute('aria-label', hidden ? 'Hiện khu vực trả lời' : 'Ẩn khu vực trả lời');
+    btn.title = hidden ? 'Hiện lại khu vực trả lời' : 'Ẩn khu vực trả lời (xem hình nền)';
+    btn.innerHTML = hidden
+      ? '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>'
+      : '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>';
+  }
+
+  function setChatFeedHidden(hidden) {
+    const next = Boolean(hidden);
+    try { localStorage.setItem(STORAGE_CHAT_FEED_HIDDEN, next ? '1' : '0'); } catch (_) {}
+    if (document.body) {
+      document.body.dataset.agyChatFeedHidden = next ? '1' : '0';
+    }
+    syncChatFeedToggleBtn();
+  }
+
+  function styleTopbarButton(btn, mode, floatingRightPx = 156) {
     btn.dataset.agyMountMode = mode;
     if (mode === 'floating') {
       const th = THEMES[getState().themeName] || THEMES[getDefaultThemeKey()] || {};
       btn.className = 'inline-flex items-center justify-center cursor-pointer select-none outline-none';
-      btn.style.cssText = `position:fixed;top:8px;right:156px;z-index:2147482000;width:28px;height:28px;border-radius:8px;app-region:no-drag;background:${th.btnBg || 'rgba(15, 23, 42, 0.72)'};border:1px solid ${th.borderColor || 'rgba(255,255,255,0.18)'};color:${th.primary || '#38bdf8'};box-shadow:0 4px 14px rgba(0,0,0,0.35);`;
+      btn.style.cssText = `position:fixed;top:8px;right:${floatingRightPx}px;z-index:2147482000;width:28px;height:28px;border-radius:8px;app-region:no-drag;background:${th.btnBg || 'rgba(15, 23, 42, 0.72)'};border:1px solid ${th.borderColor || 'rgba(255,255,255,0.18)'};color:${th.primary || '#38bdf8'};box-shadow:0 4px 14px rgba(0,0,0,0.35);`;
     } else {
       btn.className = 'agy-button agy-button-icon-lg inline-flex items-center font-medium transition-colors select-none outline-none cursor-pointer justify-center h-7 w-7 shrink-0 rounded-lg bg-transparent text-secondary-foreground hover:text-foreground hover:bg-secondary focus-visible:text-foreground focus-visible:bg-secondary';
       btn.style.cssText = 'app-region: no-drag;';
     }
+  }
+
+  function createChatFeedToggleButton(mode) {
+    const btn = document.createElement('button');
+    btn.id = 'agy-toggle-chat-feed-btn';
+    btn.type = 'button';
+    styleTopbarButton(btn, mode, 190);
+    syncChatFeedToggleBtn(btn);
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setChatFeedHidden(!isChatFeedHidden());
+    });
+    return btn;
   }
 
   function createTopbarButton(mode) {
@@ -9861,7 +11560,7 @@
     btn.setAttribute('aria-haspopup', 'dialog');
     btn.setAttribute('aria-expanded', 'false');
     btn.title = 'Custom Theme Studio (hoặc thả ảnh vào đây)';
-    styleTopbarButton(btn, mode);
+    styleTopbarButton(btn, mode, 156);
     btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>';
     btn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -9884,30 +11583,58 @@
     if (all.length > 1) {
       for (let i = 1; i < all.length; i++) all[i].remove();
     }
-    const existing = all[0] || null;
+    let existing = all[0] || null;
 
     if (existing && existing.isConnected) {
       const rect = existing.getBoundingClientRect();
       const visible = rect.width > 0 && rect.height > 0;
       const inTarget = existing.parentElement === target.parent;
       const sameMode = existing.dataset.agyMountMode === target.mode;
-      if (visible && inTarget && sameMode) return;
-      styleTopbarButton(existing, target.mode);
-      if (!inTarget) {
-        if (target.before && target.before.parentElement === target.parent) {
-          target.parent.insertBefore(existing, target.before);
-        } else {
-          target.parent.appendChild(existing);
+      if (!visible || !inTarget || !sameMode) {
+        styleTopbarButton(existing, target.mode, 156);
+        if (!inTarget) {
+          if (target.before && target.before.parentElement === target.parent) {
+            target.parent.insertBefore(existing, target.before);
+          } else {
+            target.parent.appendChild(existing);
+          }
         }
       }
-      return;
+    } else {
+      existing = createTopbarButton(target.mode);
+      if (target.before && target.before.parentElement === target.parent) {
+        target.parent.insertBefore(existing, target.before);
+      } else {
+        target.parent.appendChild(existing);
+      }
     }
 
-    const btn = createTopbarButton(target.mode);
-    if (target.before && target.before.parentElement === target.parent) {
-      target.parent.insertBefore(btn, target.before);
+    const allToggle = document.querySelectorAll('#agy-toggle-chat-feed-btn');
+    if (allToggle.length > 1) {
+      for (let i = 1; i < allToggle.length; i++) allToggle[i].remove();
+    }
+    let toggleBtn = allToggle[0] || null;
+    if (toggleBtn && toggleBtn.isConnected) {
+      const tRect = toggleBtn.getBoundingClientRect();
+      const tVisible = tRect.width > 0 && tRect.height > 0;
+      const tInTarget = toggleBtn.parentElement === target.parent;
+      const tSameMode = toggleBtn.dataset.agyMountMode === target.mode;
+      if (!tVisible || !tInTarget || !tSameMode || toggleBtn.nextElementSibling !== existing) {
+        styleTopbarButton(toggleBtn, target.mode, 190);
+        if (target.mode === 'native' && existing && existing.parentElement === target.parent) {
+          target.parent.insertBefore(toggleBtn, existing);
+        } else if (!tInTarget) {
+          target.parent.appendChild(toggleBtn);
+        }
+      }
+      syncChatFeedToggleBtn(toggleBtn);
     } else {
-      target.parent.appendChild(btn);
+      toggleBtn = createChatFeedToggleButton(target.mode);
+      if (target.mode === 'native' && existing && existing.parentElement === target.parent) {
+        target.parent.insertBefore(toggleBtn, existing);
+      } else {
+        target.parent.appendChild(toggleBtn);
+      }
     }
   }
 
@@ -10226,6 +11953,8 @@
   if (staleBackdrop) staleBackdrop.remove();
   const staleTopbarBtn = document.getElementById('agy-custom-theme-topbar-btn');
   if (staleTopbarBtn) staleTopbarBtn.remove();
+  const staleChatFeedBtn = document.getElementById('agy-toggle-chat-feed-btn');
+  if (staleChatFeedBtn) staleChatFeedBtn.remove();
   const staleQuickMenu = document.getElementById('agy-theme-popup-backdrop');
   if (staleQuickMenu) staleQuickMenu.remove();
   const staleSidebarBtn = document.getElementById('agy-custom-theme-sidebar-btn');
@@ -10238,29 +11967,46 @@
     window.__AGY_MODAL_OBSERVER__.disconnect();
   }
   window.__AGY_MODAL_OBSERVER__ = new MutationObserver(scheduleTick);
-  window.__AGY_MODAL_OBSERVER__.observe(document.body, {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: ['data-has-browser-hole', 'data-browser-hole']
-  });
+  const attachModalObserver = () => {
+    const obsTarget = document.body || document.documentElement;
+    if (obsTarget && window.__AGY_MODAL_OBSERVER__) {
+      window.__AGY_MODAL_OBSERVER__.observe(obsTarget, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['data-has-browser-hole', 'data-browser-hole']
+      });
+    }
+  };
+  if (document.body) {
+    attachModalObserver();
+  } else {
+    window.addEventListener('DOMContentLoaded', attachModalObserver, { once: true });
+  }
+  if (window.__AGY_TOPBAR_WATCHDOG__) {
+    clearInterval(window.__AGY_TOPBAR_WATCHDOG__);
+  }
   window.__AGY_TOPBAR_WATCHDOG__ = setInterval(() => {
     try { injectTopbarButton(); } catch (e) {}
   }, 2000);
+  if (window.__AGY_VIDEO_WATCHDOG__) {
+    clearInterval(window.__AGY_VIDEO_WATCHDOG__);
+  }
   window.__AGY_VIDEO_WATCHDOG__ = setInterval(() => {
     try {
       if (document.hidden) return;
       const vid = document.getElementById('agy-live-bg-video');
-      if (!vid || vid.paused || vid.readyState < 2 || !vid.getAttribute('data-src')) return;
+      if (!vid || vid.style.display === 'none' || vid.readyState < 2 || !vid.getAttribute('data-src')) return;
+      if (vid.paused) {
+        vid.play().catch(() => {});
+        return;
+      }
       const curT = vid.currentTime;
       if (vid.__agyLastTime !== undefined && curT === vid.__agyLastTime) {
         vid.__agyStallCount = (vid.__agyStallCount || 0) + 1;
-        if (vid.__agyStallCount >= 3) {
+        if (vid.__agyStallCount >= 4) {
           vid.__agyStallCount = 0;
           try { vid.load(); } catch (_) {}
-          vid.play().catch(() => {});
-        } else {
-          try { vid.currentTime = Math.max(0, curT + 0.01); } catch (_) {}
           vid.play().catch(() => {});
         }
       } else {

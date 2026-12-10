@@ -1,0 +1,36 @@
+{
+  "width": 3840,
+  "height": 2160,
+  "fgRatio": 0.2207,
+  "mood": "bioluminescent",
+  "palette": {
+    "primary": "#4f6877",
+    "secondary": "#607e90"
+  },
+  "hotspots": [
+    {
+      "x_norm": 0.072,
+      "y_norm": 0.6992,
+      "radius_norm": 0.22,
+      "r": 223,
+      "g": 231,
+      "b": 234
+    },
+    {
+      "x_norm": 0.0125,
+      "y_norm": 0.5292,
+      "radius_norm": 0.1813,
+      "r": 186,
+      "g": 202,
+      "b": 209
+    },
+    {
+      "x_norm": 0.2692,
+      "y_norm": 0.7409,
+      "radius_norm": 0.1987,
+      "r": 172,
+      "g": 191,
+      "b": 201
+    }
+  ]
+}

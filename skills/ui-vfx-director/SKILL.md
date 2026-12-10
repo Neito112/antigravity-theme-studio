@@ -13,9 +13,10 @@ Transforms any uploaded wallpaper or artwork into a cohesive **Brand Identity (`
 
 Analyze the input image (`sourceImagePath`) across four dimensions before emitting any tokens:
 
-1. **IP / World / Subject Identification**:
+1. **IP / World / Subject Identification & OKLCH 60-30-10 Color Architecture**:
    - Identify the exact franchise, character, creature, or iconic central object (e.g., *Kaiju / Titan*, *Gengar / Phantom Voltage*, *Furina / Hydro Court*, *Rainy Espresso Cafe*).
-   - Extract lighting mood, temperature, `primary` (dominant accent), `secondary` (highlight), `overlayRgb` (`"R, G, B"` darkened glass base), and `isLight: false` (default dark smoked glass for crisp contrast).
+   - Extract lighting mood, temperature, `primary` (OKLCH focal accent `L ≈ 0.72–0.84, C ≈ 0.11–0.19`, WCAG `>= 5.5:1`), `secondary` (analogous `22°–74°` partner or crisp high-value silver/champagne highlight `L ≈ 0.85–0.91`), `overlayRgb` (`"R, G, B"` artwork-tinted obsidian glass at OKLCH `L ≈ 0.16–0.21` — warm espresso/charcoal for warm images, deep sapphire/teal/amethyst for cool images, never crushed flat black or forced blue), `frameBg` (inserting a luminous pearl/champagne bridge if `primary` and `secondary` exceed `85°` hue gap to avoid muddy sRGB midpoints), and `isLight: false` (always Dark Smoked Glass by default, lifting scrim opacity slightly via `brightBackdrop: true` for bright/pastel wallpapers).
+   - **Multi-Zone Elevation**: Topbar (`headerBg`), Left Sidebar (`sidebarBg`), AI Cards (`aiCardBg`), Code Wells (`ovDeep`), User Bubbles (`bg`), Composer (`inputCardBg`), Pills (`pillBg`), Modal (`modalBg`/`modalHeaderBg`), and YouTube Bar all derive from the same OKLCH obsidian hue axis with theme-tinted borders (`aiCardBorder` / `headerBorder`) and zero hardcoded cold-navy leaks. Never overwrite Antigravity's native `--secondary` surface token; always compute dynamic `--primary-foreground` for `>= 4.5:1` contrast.
 2. **Brand Title (`workIdentity.brandTitle`) — Total "Antigravity" Replacement**:
    - Output a punchy **1–3 word uppercase brand title** (e.g., `"KAIJU CRIMSON"`, `"PHANTOM VOLTAGE"`, `"HYDRO COURT"`, `"STARLIGHT NEXUS"`).
    - **Rule**: Replace EVERY visible `"Antigravity"` label across the IDE (titlebar `[data-testid="title-menu-bar-item"]`, `[data-testid="brand"]`, `document.title`, modals, and Boot HUD) with `brandTitle || franchise`. **NEVER** output `"ANTIGRAVITY"`.

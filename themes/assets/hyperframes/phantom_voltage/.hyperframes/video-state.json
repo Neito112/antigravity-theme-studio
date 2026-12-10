@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "historyId": "3842f85a-c69e-494a-84c9-9624322848df",
+  "currentRevision": "67d385c5-dfcd-4397-9068-11b9cd1ef00e",
+  "pendingChanges": false,
+  "files": {
+    "assets/bg.webp": {
+      "hash": "e8a0e5c64a5104a0eb6888c9c03c94cf45b3722f028401736ddb1879e3eb9213",
+      "content": "C:\\Users\\HOMIE\\.cache\\hyperframes\\history\\3842f85a-c69e-494a-84c9-9624322848df\\blobs\\e8\\e8a0e5c64a5104a0eb6888c9c03c94cf45b3722f028401736ddb1879e3eb9213"
+    },
+    "hyperframes.json": {
+      "hash": "5a4e2911a955449041760863f59ee1359c5bcbab287ab4ce4c899a9fa42a89c9",
+      "content": "C:\\Users\\HOMIE\\.cache\\hyperframes\\history\\3842f85a-c69e-494a-84c9-9624322848df\\blobs\\5a\\5a4e2911a955449041760863f59ee1359c5bcbab287ab4ce4c899a9fa42a89c9"
+    },
+    "index.html": {
+      "hash": "288845c4a1f05dfbf57f5c3cfc936d97104ddb3832565ae8c05131203f4b8742",
+      "content": "C:\\Users\\HOMIE\\.cache\\hyperframes\\history\\3842f85a-c69e-494a-84c9-9624322848df\\blobs\\28\\288845c4a1f05dfbf57f5c3cfc936d97104ddb3832565ae8c05131203f4b8742"
+    },
+    "assets/fg.png": {
+      "hash": "a4253f2657f561e1fabe67d6f0d39af31eb984523c9ae255d947fbbf8aee32fa",
+      "content": "C:\\Users\\HOMIE\\.cache\\hyperframes\\history\\3842f85a-c69e-494a-84c9-9624322848df\\blobs\\a4\\a4253f2657f561e1fabe67d6f0d39af31eb984523c9ae255d947fbbf8aee32fa"
+    },
+    "assets/scene_meta.json": {
+      "hash": "5fa9d5399284e0a813033d0d6b75d338bc64c47f4912f68607a32bce2a3bcfb6",
+      "content": "C:\\Users\\HOMIE\\.cache\\hyperframes\\history\\3842f85a-c69e-494a-84c9-9624322848df\\blobs\\5f\\5fa9d5399284e0a813033d0d6b75d338bc64c47f4912f68607a32bce2a3bcfb6"
+    }
+  },
+  "revisions": {
+    "e1a587db-c760-40eb-8864-5f4eaae56f57": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1795837763206,
+      "endedAt": 1795837763209,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\HOMIE\\.cache\\hyperframes\\history\\3842f85a-c69e-494a-84c9-9624322848df\\blobs\\ab\\ab21927e12757a89644baf4849e7fa0b823ad35da4e72e7c43193c72021a9b2b",
+          "after": "C:\\Users\\HOMIE\\.cache\\hyperframes\\history\\3842f85a-c69e-494a-84c9-9624322848df\\blobs\\86\\86af02de97cb5f2506c3a562c0a361fa2066c9b1ad5fb72f546642aae913e7f5"
+        }
+      }
+    },
+    "67d385c5-dfcd-4397-9068-11b9cd1ef00e": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1795839786406,
+      "endedAt": 1795839786591,
+      "files": {
+        "assets/bg.webp": {
+          "before": "C:\\Users\\HOMIE\\.cache\\hyperframes\\history\\3842f85a-c69e-494a-84c9-9624322848df\\blobs\\e3\\e35cb30e98b9d5fe174c63c73811b0eb349319b0fe54f8c6ae952e739ec0c81b",
+          "after": "C:\\Users\\HOMIE\\.cache\\hyperframes\\history\\3842f85a-c69e-494a-84c9-9624322848df\\blobs\\e8\\e8a0e5c64a5104a0eb6888c9c03c94cf45b3722f028401736ddb1879e3eb9213"
+        },
+        "assets/fg.png": {
+          "before": null,
+          "after": "C:\\Users\\HOMIE\\.cache\\hyperframes\\history\\3842f85a-c69e-494a-84c9-9624322848df\\blobs\\a4\\a4253f2657f561e1fabe67d6f0d39af31eb984523c9ae255d947fbbf8aee32fa"
+        },
+        "assets/scene_meta.json": {
+          "before": null,
+          "after": "C:\\Users\\HOMIE\\.cache\\hyperframes\\history\\3842f85a-c69e-494a-84c9-9624322848df\\blobs\\5f\\5fa9d5399284e0a813033d0d6b75d338bc64c47f4912f68607a32bce2a3bcfb6"
+        },
+        "index.html": {
+          "before": "C:\\Users\\HOMIE\\.cache\\hyperframes\\history\\3842f85a-c69e-494a-84c9-9624322848df\\blobs\\86\\86af02de97cb5f2506c3a562c0a361fa2066c9b1ad5fb72f546642aae913e7f5",
+          "after": "C:\\Users\\HOMIE\\.cache\\hyperframes\\history\\3842f85a-c69e-494a-84c9-9624322848df\\blobs\\28\\288845c4a1f05dfbf57f5c3cfc936d97104ddb3832565ae8c05131203f4b8742"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "67d385c5-dfcd-4397-9068-11b9cd1ef00e",
+      "id": "6acf3fdf-b8e6-4cc0-81d0-f48be8e3b619"
+    },
+    "revisions": {
+      "e1a587db-c760-40eb-8864-5f4eaae56f57": [
+        {
+          "id": "3d4aca1d-af9e-4201-81de-5cd37ffdefbf",
+          "scope": "project",
+          "report": "C:\\Users\\HOMIE\\.gemini\\config\\skills\\antigravity-custom-theme\\themes\\assets\\hyperframes\\phantom_voltage\\.hyperframes\\artifacts\\checks\\3d4aca1d-af9e-4201-81de-5cd37ffdefbf.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1795837765513,
+          "contentHash": "f1e40fbd34487b47b6a1e9fcee1ff9ba1df92b9f960f9e05c7fd501a2f7e1c53",
+          "revision": "e1a587db-c760-40eb-8864-5f4eaae56f57",
+          "inputFingerprint": "c86bce4784619284b3d7fe2f44c30ddcc1321c90c6f8d5230cd1e97bfcdbfebe",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "67d385c5-dfcd-4397-9068-11b9cd1ef00e": [
+        {
+          "id": "6acf3fdf-b8e6-4cc0-81d0-f48be8e3b619",
+          "scope": "project",
+          "report": "C:\\Users\\HOMIE\\.gemini\\config\\skills\\antigravity-custom-theme\\themes\\assets\\hyperframes\\phantom_voltage\\.hyperframes\\artifacts\\checks\\6acf3fdf-b8e6-4cc0-81d0-f48be8e3b619.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1795839788657,
+          "contentHash": "47f750840f49933df11e437c8b716a62884b694f97a9684954fdbeaa1bcebf83",
+          "revision": "67d385c5-dfcd-4397-9068-11b9cd1ef00e",
+          "inputFingerprint": "1b04afd43e81e9d17c4a967237e4bd4c01adc7dcb32161dc8caf9689e5b7ec57",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "43091c94-1c45-4852-bb1e-2909dca6dd8e",
+        "scope": "project",
+        "report": "C:\\Users\\HOMIE\\.gemini\\config\\skills\\antigravity-custom-theme\\themes\\assets\\hyperframes\\phantom_voltage\\.hyperframes\\artifacts\\checks\\43091c94-1c45-4852-bb1e-2909dca6dd8e.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1795837426302,
+        "contentHash": "d0ce9f60c7982351feae951947081852126fbcbd24c9abdf8b70831cc85da261",
+        "revision": null,
+        "inputFingerprint": "13c0ffd4a82fc1070acf5518ae6f40fd3b9f49e88354a019c1a5d5139e298186",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  }
+}

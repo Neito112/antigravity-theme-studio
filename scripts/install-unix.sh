@@ -174,6 +174,17 @@ case "$cmd" in
         ;;
     install)
         NODE_BIN="$(find_node)"
+        if command -v python3 >/dev/null 2>&1; then
+            if ! python3 -c "import PIL, numpy, cv2, edge_tts" >/dev/null 2>&1; then
+                echo "[install-unix] Tip: install Python media deps for live video/voice generation:"
+                echo "               pip3 install --user -r \"$REPO_ROOT/requirements.txt\""
+            fi
+        else
+            echo "[install-unix] Note: python3 not found (built-in themes work; generating new videos/voices needs Python 3 + requirements.txt)."
+        fi
+        if ! command -v ffmpeg >/dev/null 2>&1; then
+            echo "[install-unix] Note: ffmpeg not found (built-in MP4 wallpapers work; generating new MP4s needs ffmpeg)."
+        fi
         ensure_payload "$NODE_BIN"
         stop_existing_pid
         OS_NAME="$(uname -s)"

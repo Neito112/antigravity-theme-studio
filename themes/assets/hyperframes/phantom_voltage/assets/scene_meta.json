@@ -1,0 +1,36 @@
+{
+  "width": 3840,
+  "height": 2160,
+  "fgRatio": 0.1924,
+  "mood": "neon_electric",
+  "palette": {
+    "primary": "#e35492",
+    "secondary": "#f1ce2c"
+  },
+  "hotspots": [
+    {
+      "x_norm": 0.4742,
+      "y_norm": 0.0919,
+      "radius_norm": 0.2024,
+      "r": 249,
+      "g": 215,
+      "b": 8
+    },
+    {
+      "x_norm": 0.3302,
+      "y_norm": 0.3565,
+      "radius_norm": 0.1942,
+      "r": 248,
+      "g": 221,
+      "b": 9
+    },
+    {
+      "x_norm": 0.662,
+      "y_norm": 0.2089,
+      "radius_norm": 0.1903,
+      "r": 248,
+      "g": 203,
+      "b": 15
+    }
+  ]
+}

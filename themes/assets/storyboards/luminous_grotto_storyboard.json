@@ -1,0 +1,292 @@
+{
+  "ok": true,
+  "pipelineVersion": "7-stage-v1",
+  "model": "gemini-3.5-flash-lite",
+  "mood": "bioluminescent",
+  "hotspots": [
+    {
+      "x": 0.19,
+      "y": 0.81,
+      "r": 0.08,
+      "role": "core"
+    },
+    {
+      "x": 0.78,
+      "y": 0.25,
+      "r": 0.12,
+      "role": "spine"
+    }
+  ],
+  "isPixelArt": false,
+  "motionBudget": "subtle",
+  "negativePrompt": "sudden camera cuts, warping geometry, character disappearance, morphing architecture, noisy pixel artifacting",
+  "palette": {
+    "primary": "#1b3a60",
+    "secondary": "#2be3e2"
+  },
+  "stages": {
+    "stage1_subjectAnalysis": {
+      "subjects": [
+        {
+          "identity": "Child",
+          "role": "protagonist",
+          "anatomyAndAttire": "Small humanoid silhouette with dark hair, light-colored tunic, sitting with legs folded.",
+          "pose": "Seated on the bioluminescent mossy ground in the lower-left foreground, looking upward.",
+          "expression": "Calm, curious, contemplative.",
+          "movableParts": [
+            "head tilting slightly",
+            "hair swaying in the cavern draft"
+          ],
+          "props": [],
+          "bbox": {
+            "x": 0.17,
+            "y": 0.75,
+            "w": 0.05,
+            "h": 0.12
+          }
+        },
+        {
+          "identity": "Robotic Automaton",
+          "role": "focal_object",
+          "anatomyAndAttire": "Tall, slender mechanical humanoid constructed of segmented white/grey metallic plating with glowing light crevices.",
+          "pose": "Standing erect on a raised crystalline ledge on the mid-right, profile view looking down toward the center.",
+          "expression": "Expressionless, stoic sentinel.",
+          "movableParts": [
+            "subtle chest breathing mechanism or glowing core pulse",
+            "slight weight shift"
+          ],
+          "props": [],
+          "bbox": {
+            "x": 0.74,
+            "y": 0.08,
+            "w": 0.08,
+            "h": 0.48
+          }
+        }
+      ],
+      "primarySubjectSummary": "A small child sitting peacefully on the luminous grotto floor facing a towering robotic automaton standing on a rocky ledge."
+    },
+    "stage2_contextAnalysis": {
+      "location": "A vast, cavernous bioluminescent grotto with glowing flora, streams, and crystalline pillars.",
+      "timeOfDay": "timeless",
+      "weather": "mist",
+      "lighting": "Strong volumetric sunbeams cutting diagonally through the upper cavern mist, contrasting with cool cyan and warm magenta bioluminescent ground flora.",
+      "atmosphere": "Ethereal, magical, quiet, and cavernous with floating dust motes and mist particles.",
+      "depthLayers": [
+        "Foreground: Glowing mossy banks, blue crystal formations, seated child",
+        "Midground: Flowing water stream, giant carved cavern archways, blooming crystal flowers",
+        "Background: Deep cavern recesses, towering stone pillars, volumetric light shafts"
+      ],
+      "genre": "bioluminescent fantasy sci-fi",
+      "artStyle": {
+        "medium": "painterly digital anime",
+        "renderingTechnique": "clean cel-shading with rich atmospheric lighting gradients and textured brushwork",
+        "isPixelArt": false,
+        "palette": {
+          "primary": "#1b3a60",
+          "secondary": "#2be3e2"
+        }
+      },
+      "environmentalElements": [
+        "volumetric light shafts",
+        "floating dust motes",
+        "flowing stream water",
+        "pulsing bioluminescent flora"
+      ]
+    },
+    "stage3_currentActionAnalysis": {
+      "frame0Situation": "The child rests quietly on the grotto floor while the metallic sentinel stands watch under dramatic shafts of sunlight filtering into the subterranean chamber.",
+      "activeForces": [
+        "gentle downward gravity",
+        "subterranean air drafts causing slow mist flow",
+        "light photon beams"
+      ],
+      "frozenMotionCues": [
+        "volumetric light rays caught in suspended cavern dust",
+        "water ripples along the stream surface"
+      ],
+      "energyState": "calm",
+      "cameraFraming": "Wide cinematic master shot, low-angle perspective emphasizing the towering scale of the grotto and sentinel relative to the child."
+    },
+    "stage4_actionPrediction": {
+      "logicalNextActions": [
+        "The child slowly looks up further and shifts weight",
+        "The sentinel shifts its stance or emits a soft pulse of light from its joints",
+        "Light beams shift subtly as atmospheric dust motes drift across the shafts"
+      ],
+      "physicalCauseAndEffect": [
+        "Air currents cause the child's hair and surrounding foliage to sway gently",
+        "Water ripples continuously downstream"
+      ],
+      "predictedTrajectory": "A gentle 5-second ambient loop where dust motes drift across light rays, water flows steadily, and both characters exhibit subtle breathing/shifting movements before returning to exact rest.",
+      "secondaryMotion": [
+        "floating dust particles drifting upward along light shafts",
+        "water surface caustics shifting on the rocks"
+      ],
+      "avoidedIrreversibleEvents": [
+        "character repositioning out of frame",
+        "abrupt lighting changes that break loop continuity"
+      ]
+    },
+    "stage5_loopScriptInference": {
+      "narrativeSummary": "A peaceful moment of silent communion between a child and a sentinel within a sunlit, bioluminescent subterranean grotto.",
+      "motionMode": "ambient",
+      "loopStrategy": "cyclic_return",
+      "loopClosurePlan": "All characters return to original positions, dust motes cycle back to initial scatter pattern, and lighting intensity plateaus back to frame-0 baseline.",
+      "beats": [
+        {
+          "beatIndex": 1,
+          "phase": "anticipation",
+          "tStart": 0.0,
+          "tEnd": 0.35,
+          "subjectAction": "Child slightly shifts weight; sentinel's chest plate emits a faint internal glow pulse.",
+          "environmentReaction": "Dust motes drift upward along the diagonal light shafts; water ripples along the stream.",
+          "cameraMove": "Static locked-off wide shot.",
+          "vfxCues": [
+            "light ray shimmer",
+            "dust particle float"
+          ]
+        },
+        {
+          "beatIndex": 2,
+          "phase": "climax",
+          "tStart": 0.35,
+          "tEnd": 0.72,
+          "subjectAction": "Child tilts head slightly upward; sentinel subtly adjusts right arm position.",
+          "environmentReaction": "Bioluminescent plants pulse softly with cyan and magenta light.",
+          "cameraMove": "Imperceptible slow push-in.",
+          "vfxCues": [
+            "flora glow pulse",
+            "water caustics"
+          ]
+        },
+        {
+          "beatIndex": 3,
+          "phase": "recovery",
+          "tStart": 0.72,
+          "tEnd": 1.0,
+          "subjectAction": "Child settles back into exact opening seated pose; sentinel rests in static guard stance.",
+          "environmentReaction": "Light shafts and dust particles return to initial frame-0 distribution.",
+          "cameraMove": "Returns smoothly to opening framing.",
+          "vfxCues": [
+            "ambient particle fade",
+            "return"
+          ]
+        }
+      ],
+      "negativePrompt": "sudden camera cuts, warping geometry, character disappearance, morphing architecture, noisy pixel artifacting",
+      "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A small child sitting peacefully on the luminous grotto floor facing a towering robotic automaton standing on a rocky ledge; The child rests quietly on the grotto floor while the metallic sentinel stands watch under dramatic shafts of sunlight filtering into the subterranean chamber). Predicted physical motion: A gentle 5-second ambient loop where dust motes drift across light rays, water flows steadily, and both characters exhibit subtle breathing/shifting movements before returning to exact rest. Beat 1 (anticipation): Child slightly shifts weight; sentinel's chest plate emits a faint internal glow pulse, Dust motes drift upward along the diagonal light shafts; water ripples along the stream, Static locked-off wide shot. Beat 2 (climax): Child tilts head slightly upward; sentinel subtly adjusts right arm position, Bioluminescent plants pulse softly with cyan and magenta light, Imperceptible slow push-in. Beat 3 (recovery): Child settles back into exact opening seated pose; sentinel rests in static guard stance, Light shafts and dust particles return to initial frame-0 distribution, Returns smoothly to opening framing. Secondary physics: floating dust particles drifting upward along light shafts, water surface caustics shifting on the rocks. Seamless loop closure: All characters return to original positions, dust motes cycle back to initial scatter pattern, and lighting intensity plateaus back to frame-0 baseline. Strict fidelity: preserve exact character face, identity, painterly digital anime (clean cel-shading with rich atmospheric lighting gradients and textured brushwork) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering."
+    }
+  },
+  "characters": [
+    {
+      "identity": "Child",
+      "role": "protagonist",
+      "anatomyAndAttire": "Small humanoid silhouette with dark hair, light-colored tunic, sitting with legs folded.",
+      "pose": "Seated on the bioluminescent mossy ground in the lower-left foreground, looking upward.",
+      "expression": "Calm, curious, contemplative.",
+      "movableParts": [
+        "head tilting slightly",
+        "hair swaying in the cavern draft"
+      ],
+      "props": [],
+      "bbox": {
+        "x": 0.17,
+        "y": 0.75,
+        "w": 0.05,
+        "h": 0.12
+      }
+    },
+    {
+      "identity": "Robotic Automaton",
+      "role": "focal_object",
+      "anatomyAndAttire": "Tall, slender mechanical humanoid constructed of segmented white/grey metallic plating with glowing light crevices.",
+      "pose": "Standing erect on a raised crystalline ledge on the mid-right, profile view looking down toward the center.",
+      "expression": "Expressionless, stoic sentinel.",
+      "movableParts": [
+        "subtle chest breathing mechanism or glowing core pulse",
+        "slight weight shift"
+      ],
+      "props": [],
+      "bbox": {
+        "x": 0.74,
+        "y": 0.08,
+        "w": 0.08,
+        "h": 0.48
+      }
+    }
+  ],
+  "setting": {
+    "location": "A vast, cavernous bioluminescent grotto with glowing flora, streams, and crystalline pillars.",
+    "timeOfDay": "timeless",
+    "weather": "mist",
+    "lighting": "Strong volumetric sunbeams cutting diagonally through the upper cavern mist, contrasting with cool cyan and warm magenta bioluminescent ground flora.",
+    "atmosphere": "Ethereal, magical, quiet, and cavernous with floating dust motes and mist particles.",
+    "depthLayers": [
+      "Foreground: Glowing mossy banks, blue crystal formations, seated child",
+      "Midground: Flowing water stream, giant carved cavern archways, blooming crystal flowers",
+      "Background: Deep cavern recesses, towering stone pillars, volumetric light shafts"
+    ]
+  },
+  "genre": "bioluminescent fantasy sci-fi",
+  "artStyle": {
+    "medium": "painterly digital anime",
+    "renderingTechnique": "clean cel-shading with rich atmospheric lighting gradients and textured brushwork",
+    "isPixelArt": false,
+    "palette": {
+      "primary": "#1b3a60",
+      "secondary": "#2be3e2"
+    }
+  },
+  "currentSituation": "The child rests quietly on the grotto floor while the metallic sentinel stands watch under dramatic shafts of sunlight filtering into the subterranean chamber.",
+  "continuationScript": {
+    "narrativeSummary": "A peaceful moment of silent communion between a child and a sentinel within a sunlit, bioluminescent subterranean grotto.",
+    "motionMode": "ambient",
+    "loopStrategy": "cyclic_return",
+    "loopClosurePlan": "All characters return to original positions, dust motes cycle back to initial scatter pattern, and lighting intensity plateaus back to frame-0 baseline.",
+    "beats": [
+      {
+        "beatIndex": 1,
+        "phase": "anticipation",
+        "tStart": 0.0,
+        "tEnd": 0.35,
+        "subjectAction": "Child slightly shifts weight; sentinel's chest plate emits a faint internal glow pulse.",
+        "environmentReaction": "Dust motes drift upward along the diagonal light shafts; water ripples along the stream.",
+        "cameraMove": "Static locked-off wide shot.",
+        "vfxCues": [
+          "light ray shimmer",
+          "dust particle float"
+        ]
+      },
+      {
+        "beatIndex": 2,
+        "phase": "climax",
+        "tStart": 0.35,
+        "tEnd": 0.72,
+        "subjectAction": "Child tilts head slightly upward; sentinel subtly adjusts right arm position.",
+        "environmentReaction": "Bioluminescent plants pulse softly with cyan and magenta light.",
+        "cameraMove": "Imperceptible slow push-in.",
+        "vfxCues": [
+          "flora glow pulse",
+          "water caustics"
+        ]
+      },
+      {
+        "beatIndex": 3,
+        "phase": "recovery",
+        "tStart": 0.72,
+        "tEnd": 1.0,
+        "subjectAction": "Child settles back into exact opening seated pose; sentinel rests in static guard stance.",
+        "environmentReaction": "Light shafts and dust particles return to initial frame-0 distribution.",
+        "cameraMove": "Returns smoothly to opening framing.",
+        "vfxCues": [
+          "ambient particle fade",
+          "return"
+        ]
+      }
+    ]
+  },
+  "motionMode": "ambient",
+  "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A small child sitting peacefully on the luminous grotto floor facing a towering robotic automaton standing on a rocky ledge; The child rests quietly on the grotto floor while the metallic sentinel stands watch under dramatic shafts of sunlight filtering into the subterranean chamber). Predicted physical motion: A gentle 5-second ambient loop where dust motes drift across light rays, water flows steadily, and both characters exhibit subtle breathing/shifting movements before returning to exact rest. Beat 1 (anticipation): Child slightly shifts weight; sentinel's chest plate emits a faint internal glow pulse, Dust motes drift upward along the diagonal light shafts; water ripples along the stream, Static locked-off wide shot. Beat 2 (climax): Child tilts head slightly upward; sentinel subtly adjusts right arm position, Bioluminescent plants pulse softly with cyan and magenta light, Imperceptible slow push-in. Beat 3 (recovery): Child settles back into exact opening seated pose; sentinel rests in static guard stance, Light shafts and dust particles return to initial frame-0 distribution, Returns smoothly to opening framing. Secondary physics: floating dust particles drifting upward along light shafts, water surface caustics shifting on the rocks. Seamless loop closure: All characters return to original positions, dust motes cycle back to initial scatter pattern, and lighting intensity plateaus back to frame-0 baseline. Strict fidelity: preserve exact character face, identity, painterly digital anime (clean cel-shading with rich atmospheric lighting gradients and textured brushwork) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering.",
+  "stagesValid": true
+}

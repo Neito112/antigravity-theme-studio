@@ -1,0 +1,257 @@
+{
+  "ok": true,
+  "pipelineVersion": "7-stage-v1",
+  "model": "gemini-3.5-flash-lite",
+  "mood": "cosmic_ethereal",
+  "hotspots": [
+    {
+      "x": 0.55,
+      "y": 0.48,
+      "r": 0.12,
+      "role": "weapon"
+    }
+  ],
+  "isPixelArt": false,
+  "motionBudget": "subtle",
+  "negativePrompt": "jerky motion, erratic camera cuts, pixelation, distortion, sudden lighting shifts, modern UI overlays",
+  "palette": {
+    "primary": "#113355",
+    "secondary": "#FFB84D"
+  },
+  "stages": {
+    "stage1_subjectAnalysis": {
+      "subjects": [
+        {
+          "identity": "Female violinist",
+          "role": "protagonist",
+          "anatomyAndAttire": "Slender female figure with fair skin, delicate facial features, and dark hair pulled back. Wears a sleek, form-fitting black evening gown with delicate strap details.",
+          "pose": "Holding an intricate futuristic/fantasy violin under her chin with her left hand fingering the fretboard, while her right hand draws a spiral/tapered bow across the strings.",
+          "expression": "Serene, absorbed, and peaceful, eyes closed or softly lowered in musical concentration.",
+          "movableParts": [
+            "Dark hair strands shifting in micro-gravity",
+            "Right arm and bow moving across strings",
+            "Left fingers pressing strings",
+            "Torso swaying gently to the rhythm"
+          ],
+          "props": [
+            "Intricate futuristic violin with glowing amber accent lights",
+            "Spiral-tapered bow"
+          ],
+          "bbox": {
+            "x": 0.3,
+            "y": 0.1,
+            "w": 0.4,
+            "h": 0.9
+          }
+        }
+      ],
+      "primarySubjectSummary": "A young female violinist with dark hair, wearing a sleek black dress, performing suspended in space against a backdrop of Earth's glowing city lights."
+    },
+    "stage2_contextAnalysis": {
+      "location": "Low Earth orbit overlooking night-side continents with glowing city lights",
+      "timeOfDay": "night",
+      "weather": "cosmic_wind",
+      "lighting": "Soft lunar/earth-shine rim light on the left side of the subject, cold deep-blue cosmic ambient light from the right, warm golden city light reflections scattered below.",
+      "atmosphere": "Serene, vast, silent void of space with luminous planetary curvature and twinkling city grid clusters.",
+      "depthLayers": [
+        "foreground: subject and violin",
+        "midground: curve of Earth's atmosphere and continent light grids",
+        "background: deep blue space and sparse distant starlight"
+      ],
+      "genre": "cosmic fantasy",
+      "artStyle": {
+        "medium": "painterly digital anime",
+        "renderingTechnique": "WLOP-style smooth digital painting with dramatic rim lighting and luminous highlights",
+        "isPixelArt": false,
+        "palette": {
+          "primary": "#113355",
+          "secondary": "#FFB84D"
+        }
+      },
+      "environmentalElements": [
+        "City light grids twinkling on Earth's surface",
+        "Curved atmospheric rim glow",
+        "Subtle floating cosmic dust particles"
+      ]
+    },
+    "stage3_currentActionAnalysis": {
+      "frame0Situation": "The violinist is mid-stroke, pulling the bow across the strings as glowing golden city lights illuminate the Earth below her in the background.",
+      "activeForces": [
+        "Micro-gravity float",
+        "Bow-string friction and movement",
+        "Subtle orbital drift"
+      ],
+      "frozenMotionCues": [
+        "The blurred tip of the moving bow",
+        "Hair strands suspended in weightless drift",
+        "Soft luminous energy emanations from the violin"
+      ],
+      "energyState": "building",
+      "cameraFraming": "Medium close-up shot, angled slightly upward, focusing on the violinist with Earth sprawling in the deep background under a shallow depth of field."
+    },
+    "stage4_actionPrediction": {
+      "logicalNextActions": [
+        "Complete the bow stroke downward across the strings",
+        "Lift the bow smoothly for an up-bow motion",
+        "Sway upper torso slightly in response to the musical phrase"
+      ],
+      "physicalCauseAndEffect": [
+        "Bow motion creates subtle resonance waves on the violin body",
+        "Weightless hair responds smoothly to the slight shift in upper body posture"
+      ],
+      "predictedTrajectory": "The violinist finishes the musical phrase with a fluid down-bow stroke, lets the note sustain as she lifts the bow in an arc, and gently settles back to the initial starting posture.",
+      "secondaryMotion": [
+        "Hair gently floating and settling in micro-gravity",
+        "Cloth of the black dress reacting subtly to body shifts"
+      ],
+      "avoidedIrreversibleEvents": [
+        "Sudden camera cuts",
+        "Drastic shifts in subject position away from center frame",
+        "Rapid unnatural jerky movements"
+      ]
+    },
+    "stage5_loopScriptInference": {
+      "narrativeSummary": "A seamless 3-beat cycle where the violinist draws her bow across the strings in zero-g, sustains the celestial melody, and smoothly returns to her serene starting pose.",
+      "motionMode": "progressive",
+      "loopStrategy": "cyclic_return",
+      "loopClosurePlan": "Beat 3 reverses the bow stroke precisely back to the exact frame-0 position while the hair and posture settle back into the initial opening alignment.",
+      "beats": [
+        {
+          "beatIndex": 1,
+          "phase": "anticipation",
+          "tStart": 0.0,
+          "tEnd": 0.35,
+          "subjectAction": "Draws the bow smoothly across the violin strings, lifting left fingers on the fretboard.",
+          "environmentReaction": "Earth city lights pulse softly with the imaginary musical tempo.",
+          "cameraMove": "Subtle drift inward toward the violinist.",
+          "vfxCues": [
+            "Warm amber glow on violin intensifies slightly"
+          ]
+        },
+        {
+          "beatIndex": 2,
+          "phase": "climax",
+          "tStart": 0.35,
+          "tEnd": 0.72,
+          "subjectAction": "Completes peak of the bow stroke with expressive upper body sway.",
+          "environmentReaction": "Atmospheric rim light shimmers along Earth's curvature.",
+          "cameraMove": "Holds steady with gentle floating parallax.",
+          "vfxCues": [
+            "Subtle light harmonics radiate from the bow string contact point"
+          ]
+        },
+        {
+          "beatIndex": 3,
+          "phase": "recovery",
+          "tStart": 0.72,
+          "tEnd": 1.0,
+          "subjectAction": "Lifts and arcs the bow back, returning smoothly to exact frame-0 opening pose",
+          "environmentReaction": "City lights stabilize to static night illumination pattern",
+          "cameraMove": "Returns smoothly to opening framing",
+          "vfxCues": [
+            "Glow settles back to base intensity",
+            "return"
+          ]
+        }
+      ],
+      "negativePrompt": "jerky motion, erratic camera cuts, pixelation, distortion, sudden lighting shifts, modern UI overlays",
+      "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A young female violinist with dark hair, wearing a sleek black dress, performing suspended in space against a backdrop of Earth's glowing city lights; The violinist is mid-stroke, pulling the bow across the strings as glowing golden city lights illuminate the Earth below her in the background). Predicted physical motion: The violinist finishes the musical phrase with a fluid down-bow stroke, lets the note sustain as she lifts the bow in an arc, and gently settles back to the initial starting posture. Beat 1 (anticipation): Draws the bow smoothly across the violin strings, lifting left fingers on the fretboard, Earth city lights pulse softly with the imaginary musical tempo, Subtle drift inward toward the violinist. Beat 2 (climax): Completes peak of the bow stroke with expressive upper body sway, Atmospheric rim light shimmers along Earth's curvature, Holds steady with gentle floating parallax. Beat 3 (recovery): Lifts and arcs the bow back, returning smoothly to exact frame-0 opening pose, City lights stabilize to static night illumination pattern, Returns smoothly to opening framing. Secondary physics: Hair gently floating and settling in micro-gravity, Cloth of the black dress reacting subtly to body shifts. Seamless loop closure: Beat 3 reverses the bow stroke precisely back to the exact frame-0 position while the hair and posture settle back into the initial opening alignment. Strict fidelity: preserve exact character face, identity, painterly digital anime (WLOP-style smooth digital painting with dramatic rim lighting and luminous highlights) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering."
+    }
+  },
+  "characters": [
+    {
+      "identity": "Female violinist",
+      "role": "protagonist",
+      "anatomyAndAttire": "Slender female figure with fair skin, delicate facial features, and dark hair pulled back. Wears a sleek, form-fitting black evening gown with delicate strap details.",
+      "pose": "Holding an intricate futuristic/fantasy violin under her chin with her left hand fingering the fretboard, while her right hand draws a spiral/tapered bow across the strings.",
+      "expression": "Serene, absorbed, and peaceful, eyes closed or softly lowered in musical concentration.",
+      "movableParts": [
+        "Dark hair strands shifting in micro-gravity",
+        "Right arm and bow moving across strings",
+        "Left fingers pressing strings",
+        "Torso swaying gently to the rhythm"
+      ],
+      "props": [
+        "Intricate futuristic violin with glowing amber accent lights",
+        "Spiral-tapered bow"
+      ],
+      "bbox": {
+        "x": 0.3,
+        "y": 0.1,
+        "w": 0.4,
+        "h": 0.9
+      }
+    }
+  ],
+  "setting": {
+    "location": "Low Earth orbit overlooking night-side continents with glowing city lights",
+    "timeOfDay": "night",
+    "weather": "cosmic_wind",
+    "lighting": "Soft lunar/earth-shine rim light on the left side of the subject, cold deep-blue cosmic ambient light from the right, warm golden city light reflections scattered below.",
+    "atmosphere": "Serene, vast, silent void of space with luminous planetary curvature and twinkling city grid clusters.",
+    "depthLayers": [
+      "foreground: subject and violin",
+      "midground: curve of Earth's atmosphere and continent light grids",
+      "background: deep blue space and sparse distant starlight"
+    ]
+  },
+  "genre": "cosmic fantasy",
+  "artStyle": {
+    "medium": "painterly digital anime",
+    "renderingTechnique": "WLOP-style smooth digital painting with dramatic rim lighting and luminous highlights",
+    "isPixelArt": false,
+    "palette": {
+      "primary": "#113355",
+      "secondary": "#FFB84D"
+    }
+  },
+  "currentSituation": "The violinist is mid-stroke, pulling the bow across the strings as glowing golden city lights illuminate the Earth below her in the background.",
+  "continuationScript": {
+    "narrativeSummary": "A seamless 3-beat cycle where the violinist draws her bow across the strings in zero-g, sustains the celestial melody, and smoothly returns to her serene starting pose.",
+    "motionMode": "progressive",
+    "loopStrategy": "cyclic_return",
+    "loopClosurePlan": "Beat 3 reverses the bow stroke precisely back to the exact frame-0 position while the hair and posture settle back into the initial opening alignment.",
+    "beats": [
+      {
+        "beatIndex": 1,
+        "phase": "anticipation",
+        "tStart": 0.0,
+        "tEnd": 0.35,
+        "subjectAction": "Draws the bow smoothly across the violin strings, lifting left fingers on the fretboard.",
+        "environmentReaction": "Earth city lights pulse softly with the imaginary musical tempo.",
+        "cameraMove": "Subtle drift inward toward the violinist.",
+        "vfxCues": [
+          "Warm amber glow on violin intensifies slightly"
+        ]
+      },
+      {
+        "beatIndex": 2,
+        "phase": "climax",
+        "tStart": 0.35,
+        "tEnd": 0.72,
+        "subjectAction": "Completes peak of the bow stroke with expressive upper body sway.",
+        "environmentReaction": "Atmospheric rim light shimmers along Earth's curvature.",
+        "cameraMove": "Holds steady with gentle floating parallax.",
+        "vfxCues": [
+          "Subtle light harmonics radiate from the bow string contact point"
+        ]
+      },
+      {
+        "beatIndex": 3,
+        "phase": "recovery",
+        "tStart": 0.72,
+        "tEnd": 1.0,
+        "subjectAction": "Lifts and arcs the bow back, returning smoothly to exact frame-0 opening pose",
+        "environmentReaction": "City lights stabilize to static night illumination pattern",
+        "cameraMove": "Returns smoothly to opening framing",
+        "vfxCues": [
+          "Glow settles back to base intensity",
+          "return"
+        ]
+      }
+    ]
+  },
+  "motionMode": "progressive",
+  "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A young female violinist with dark hair, wearing a sleek black dress, performing suspended in space against a backdrop of Earth's glowing city lights; The violinist is mid-stroke, pulling the bow across the strings as glowing golden city lights illuminate the Earth below her in the background). Predicted physical motion: The violinist finishes the musical phrase with a fluid down-bow stroke, lets the note sustain as she lifts the bow in an arc, and gently settles back to the initial starting posture. Beat 1 (anticipation): Draws the bow smoothly across the violin strings, lifting left fingers on the fretboard, Earth city lights pulse softly with the imaginary musical tempo, Subtle drift inward toward the violinist. Beat 2 (climax): Completes peak of the bow stroke with expressive upper body sway, Atmospheric rim light shimmers along Earth's curvature, Holds steady with gentle floating parallax. Beat 3 (recovery): Lifts and arcs the bow back, returning smoothly to exact frame-0 opening pose, City lights stabilize to static night illumination pattern, Returns smoothly to opening framing. Secondary physics: Hair gently floating and settling in micro-gravity, Cloth of the black dress reacting subtly to body shifts. Seamless loop closure: Beat 3 reverses the bow stroke precisely back to the exact frame-0 position while the hair and posture settle back into the initial opening alignment. Strict fidelity: preserve exact character face, identity, painterly digital anime (WLOP-style smooth digital painting with dramatic rim lighting and luminous highlights) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering.",
+  "stagesValid": true
+}

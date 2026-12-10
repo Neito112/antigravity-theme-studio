@@ -47,23 +47,31 @@ function resolvePortFile() {
 
 function stopDaemon() {
     const killed = new Set();
-    for (const [label, pFile] of [['daemon', PID_FILE], ['desktop overlay', OVERLAY_PID_FILE]]) {
-        if (fs.existsSync(pFile)) {
-            const pid = parseInt(fs.readFileSync(pFile, 'utf8').trim(), 10);
-            if (pid) {
-                try {
-                    process.kill(pid, 'SIGTERM');
-                    killed.add(pid);
-                    console.log(`[uninstall] Stopped ${label} PID ${pid}.`);
-                } catch (_) {
-                    console.log(`[uninstall] ${label} PID ${pid} already exited.`);
-                }
+    if (fs.existsSync(PID_FILE)) {
+        const pid = parseInt(fs.readFileSync(PID_FILE, 'utf8').trim(), 10);
+        if (pid) {
+            try {
+                process.kill(pid, 'SIGTERM');
+                killed.add(pid);
+                console.log(`[uninstall] Stopped daemon PID ${pid}.`);
+            } catch (_) {
+                console.log(`[uninstall] daemon PID ${pid} already exited.`);
             }
-            try { fs.unlinkSync(pFile); } catch (_) {}
         }
+        try { fs.unlinkSync(PID_FILE); } catch (_) {}
     }
     if (!fs.existsSync(PID_FILE) && killed.size === 0) {
         console.log('[uninstall] No active daemon.pid found.');
+    }
+    if (fs.existsSync(OVERLAY_PID_FILE)) {
+        const opid = parseInt(fs.readFileSync(OVERLAY_PID_FILE, 'utf8').trim(), 10);
+        if (Number.isFinite(opid) && opid > 0) {
+            try {
+                process.kill(opid, 'SIGTERM');
+                console.log(`[uninstall] Stopped pet overlay PID ${opid}.`);
+            } catch (_) {}
+        }
+        try { fs.unlinkSync(OVERLAY_PID_FILE); } catch (_) {}
     }
 
     if (process.platform === 'win32') {

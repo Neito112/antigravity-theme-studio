@@ -1,0 +1,1725 @@
+{
+  "ok": true,
+  "pipelineVersion": "7-stage-v1",
+  "model": "gemini-3.5-flash-lite",
+  "mood": "cosmic_ethereal_serene",
+  "hotspots": [
+    {
+      "x": 0.53,
+      "y": 0.48,
+      "r": 0.12,
+      "role": "weapon"
+    },
+    {
+      "x": 0.55,
+      "y": 0.28,
+      "r": 0.1,
+      "role": "eyes"
+    }
+  ],
+  "isPixelArt": false,
+  "motionBudget": "subtle",
+  "negativePrompt": "jittery motion, abrupt cuts, distorted facial features, extra limbs, breaking character model, color shifting away from blue and gold palette, fast camera movement, zoom punch-in, large sweeping arm motion, bow leaving the frame, abrupt motion, hard cuts, hand touching face, hand near nose or mouth, fingers near the face, abstract or futuristic instrument, unrecognizable violin, deformed hands",
+  "palette": {
+    "primary": "#13315c",
+    "secondary": "#ffbd59"
+  },
+  "hyperframes": {
+    "composition": "16:9",
+    "durationSeconds": 5.0,
+    "fps": 60,
+    "isPixelArt": false,
+    "vfxEffects": {
+      "snow": false,
+      "stars": true,
+      "embers": false,
+      "water": false,
+      "sunbeams": false,
+      "lightning": false,
+      "smoke": false,
+      "wind": true,
+      "bokeh": true
+    },
+    "layers": [
+      {
+        "id": "background",
+        "role": "world_backdrop",
+        "parallaxDepth": 0.45,
+        "source": "bg"
+      },
+      {
+        "id": "midground_atmosphere",
+        "role": "depth_atmosphere",
+        "parallaxDepth": 0.75,
+        "elements": [
+          "city lights",
+          "orbital horizon glow",
+          "floating star particles",
+          "zero-g hair/cloth drift"
+        ]
+      },
+      {
+        "id": "foreground_subject",
+        "role": "hero_subject",
+        "parallaxDepth": 1.15,
+        "bbox": {
+          "x": 0.31,
+          "y": 0.12,
+          "w": 0.38,
+          "h": 0.88
+        },
+        "anchor": {
+          "x": 0.5,
+          "y": 0.56
+        },
+        "animatedParts": [
+          "hair strands floating in zero-g",
+          "right arm and wrist moving the bow",
+          "left fingers shifting on the violin neck",
+          "fabric folds of the black gown"
+        ]
+      },
+      {
+        "id": "foreground_vfx",
+        "role": "particles_and_energy",
+        "parallaxDepth": 1.35,
+        "hotspots": [
+          {
+            "x": 0.53,
+            "y": 0.48,
+            "r": 0.12,
+            "role": "weapon"
+          },
+          {
+            "x": 0.55,
+            "y": 0.28,
+            "r": 0.1,
+            "role": "eyes"
+          }
+        ],
+        "activeEffects": [
+          "stars",
+          "wind",
+          "bokeh"
+        ]
+      },
+      {
+        "id": "lighting_grade",
+        "role": "color_and_bloom",
+        "parallaxDepth": 1.0,
+        "palette": {
+          "primary": "#13315c",
+          "secondary": "#ffbd59"
+        }
+      }
+    ],
+    "parallax": {
+      "bgScaleMax": 1.03,
+      "fgScaleMax": 1.02,
+      "subjectBbox": {
+        "x": 0.31,
+        "y": 0.12,
+        "w": 0.38,
+        "h": 0.88
+      },
+      "subjectAnchor": {
+        "x": 0.5,
+        "y": 0.56
+      }
+    },
+    "loopBoundary": {
+      "strategy": "cyclic_return",
+      "resetWindowNorm": 0.1,
+      "seamless": true
+    },
+    "hyperframesPlan": {
+      "depthLayers": [
+        {
+          "id": "sky_backdrop",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": -0.8,
+          "motionType": "drift"
+        },
+        {
+          "id": "midground",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.25,
+            "w": 1.0,
+            "h": 0.75
+          },
+          "zDepth": -0.25,
+          "motionType": "pulse"
+        },
+        {
+          "id": "hero_subject",
+          "bbox": {
+            "x": 0.31,
+            "y": 0.12,
+            "w": 0.38,
+            "h": 0.88
+          },
+          "zDepth": 0.4,
+          "motionType": "sway"
+        },
+        {
+          "id": "foreground_frame",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": 0.85,
+          "motionType": "orbit"
+        }
+      ],
+      "focalMotionZones": [
+        {
+          "id": "zone_1",
+          "label": "hair strands floating in zero-g",
+          "bbox": {
+            "x": 0.41,
+            "y": 0.36,
+            "w": 0.24,
+            "h": 0.24
+          },
+          "motion": "hair_flow",
+          "intensity": 0.85,
+          "directionDeg": -15
+        },
+        {
+          "id": "zone_2",
+          "label": "right arm and wrist moving the bow",
+          "bbox": {
+            "x": 0.45,
+            "y": 0.18,
+            "w": 0.2,
+            "h": 0.2
+          },
+          "motion": "bow_sweep",
+          "intensity": 0.65,
+          "directionDeg": 18
+        },
+        {
+          "id": "zone_3",
+          "label": "left fingers shifting on the violin neck",
+          "bbox": {
+            "x": 0.31,
+            "y": 0.12,
+            "w": 0.38,
+            "h": 0.88
+          },
+          "motion": "bow_sweep",
+          "intensity": 0.65,
+          "directionDeg": 18
+        },
+        {
+          "id": "zone_4",
+          "label": "fabric folds of the black gown",
+          "bbox": {
+            "x": 0.31,
+            "y": 0.12,
+            "w": 0.38,
+            "h": 0.88
+          },
+          "motion": "robe_flutter",
+          "intensity": 0.65,
+          "directionDeg": 12
+        }
+      ],
+      "cameraTrajectory": {
+        "type": "static_soft_drift",
+        "zoomRange": [
+          1.0,
+          1.005
+        ],
+        "panX": 0.001,
+        "panY": 0.001,
+        "tiltDeg": 0.1
+      },
+      "lightingCues": {
+        "keyLightOrigin": {
+          "x": 0.53,
+          "y": 0.48
+        },
+        "rimColor": "#ffbd59",
+        "sweepType": "corona_pulse",
+        "intensity": 0.65
+      },
+      "registryPresets": [
+        "starfield",
+        "aurora-drift",
+        "light-sweep-pass",
+        "organic-light-leak-overlay",
+        "lens-flare",
+        "grain-overlay"
+      ]
+    }
+  },
+  "hyperframesPlan": {
+    "depthLayers": [
+      {
+        "id": "sky_backdrop",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.0,
+          "w": 1.0,
+          "h": 1.0
+        },
+        "zDepth": -0.8,
+        "motionType": "drift"
+      },
+      {
+        "id": "midground",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.25,
+          "w": 1.0,
+          "h": 0.75
+        },
+        "zDepth": -0.25,
+        "motionType": "pulse"
+      },
+      {
+        "id": "hero_subject",
+        "bbox": {
+          "x": 0.31,
+          "y": 0.12,
+          "w": 0.38,
+          "h": 0.88
+        },
+        "zDepth": 0.4,
+        "motionType": "sway"
+      },
+      {
+        "id": "foreground_frame",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.0,
+          "w": 1.0,
+          "h": 1.0
+        },
+        "zDepth": 0.85,
+        "motionType": "orbit"
+      }
+    ],
+    "focalMotionZones": [
+      {
+        "id": "zone_1",
+        "label": "hair strands floating in zero-g",
+        "bbox": {
+          "x": 0.41,
+          "y": 0.36,
+          "w": 0.24,
+          "h": 0.24
+        },
+        "motion": "hair_flow",
+        "intensity": 0.85,
+        "directionDeg": -15
+      },
+      {
+        "id": "zone_2",
+        "label": "right arm and wrist moving the bow",
+        "bbox": {
+          "x": 0.45,
+          "y": 0.18,
+          "w": 0.2,
+          "h": 0.2
+        },
+        "motion": "bow_sweep",
+        "intensity": 0.65,
+        "directionDeg": 18
+      },
+      {
+        "id": "zone_3",
+        "label": "left fingers shifting on the violin neck",
+        "bbox": {
+          "x": 0.31,
+          "y": 0.12,
+          "w": 0.38,
+          "h": 0.88
+        },
+        "motion": "bow_sweep",
+        "intensity": 0.65,
+        "directionDeg": 18
+      },
+      {
+        "id": "zone_4",
+        "label": "fabric folds of the black gown",
+        "bbox": {
+          "x": 0.31,
+          "y": 0.12,
+          "w": 0.38,
+          "h": 0.88
+        },
+        "motion": "robe_flutter",
+        "intensity": 0.65,
+        "directionDeg": 12
+      }
+    ],
+    "cameraTrajectory": {
+      "type": "static_soft_drift",
+      "zoomRange": [
+        1.0,
+        1.005
+      ],
+      "panX": 0.001,
+      "panY": 0.001,
+      "tiltDeg": 0.1
+    },
+    "lightingCues": {
+      "keyLightOrigin": {
+        "x": 0.53,
+        "y": 0.48
+      },
+      "rimColor": "#ffbd59",
+      "sweepType": "corona_pulse",
+      "intensity": 0.65
+    },
+    "registryPresets": [
+      "starfield",
+      "aurora-drift",
+      "light-sweep-pass",
+      "organic-light-leak-overlay",
+      "lens-flare",
+      "grain-overlay"
+    ]
+  },
+  "stages": {
+    "stage1_subjectAnalysis": {
+      "subjects": [
+        {
+          "identity": "Female violinist in orbit",
+          "role": "protagonist",
+          "appearance": "Dark flowing hair, serene expression, wearing a tight-fitting sleeveless black dress with golden glowing ornamentation near the collarbone.",
+          "anatomyAndAttire": "Dark flowing hair, serene expression, wearing a tight-fitting sleeveless black dress with golden glowing ornamentation near the collarbone.",
+          "pose": "Standing gracefully in microgravity holding a futuristic violin against her left collarbone, right hand drawing the bow across the strings.",
+          "expression": "Calm, deeply focused, eyes half-closed in musical trance.",
+          "movableParts": [
+            "hair strands floating in zero-g",
+            "right arm and wrist moving the bow",
+            "left fingers shifting on the violin neck",
+            "fabric folds of the black gown"
+          ],
+          "props": [
+            "futuristic mechanical violin",
+            "glowing bow"
+          ],
+          "bbox": {
+            "x": 0.31,
+            "y": 0.12,
+            "w": 0.38,
+            "h": 0.88
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.56
+          }
+        }
+      ],
+      "primarySubjectSummary": "A young woman with dark hair dressed in a sleek black gown, standing in low orbit above Earth while playing an intricate, glowing futuristic violin."
+    },
+    "stage2_contextAnalysis": {
+      "location": "Earth orbit, looking down at night-side continents illuminated by city lights",
+      "timeOfDay": "night",
+      "weather": "cosmic_wind",
+      "lighting": "Warm golden rim lighting from the horizon sunrise/sunset line and city lights reflecting upward, cool blue celestial ambient light from above.",
+      "atmosphere": "Ethereal, serene, vast space vacuum with zero gravity drift.",
+      "depthLayers": [
+        "foreground: violinist and glowing instrument",
+        "midground: orbital curvature and horizon glow",
+        "background: Earth's continents lit by city lights and deep space starfield"
+      ],
+      "genre": "cosmic fantasy",
+      "artStyle": {
+        "medium": "painterly digital anime",
+        "renderingTechnique": "soft airbrushing with high-contrast cinematic lighting and detailed glow effects",
+        "isPixelArt": false,
+        "palette": {
+          "primary": "#13315c",
+          "secondary": "#ffbd59"
+        }
+      },
+      "environmentalElements": [
+        "city lights",
+        "orbital horizon glow",
+        "floating star particles",
+        "zero-g hair/cloth drift"
+      ]
+    },
+    "stage3_currentActionAnalysis": {
+      "frame0Situation": "The violinist is mid-stroke, drawing her bow across the violin while suspended silently above the glowing curved horizon of Earth.",
+      "momentum": "Smooth, flowing bow motion and gentle zero-gravity drift of hair and dress fabric.",
+      "tension": "Harmonic musical tension held in suspension, waiting for the resonance note to bloom outward across the planet.",
+      "activeForces": [
+        "zero-g micro-drift",
+        "bow friction on strings",
+        "cosmic ambient photon pressure"
+      ],
+      "frozenMotionCues": [
+        "hair floating outwards at slight angles",
+        "bow positioned midway across the strings",
+        "light glints shimmering along the violin's golden accents"
+      ],
+      "energyState": "building",
+      "cameraFraming": "Medium close-up shot, angled slightly downward with wide depth of field encompassing both the musician and the planetary curve."
+    },
+    "stage4_actionPrediction": {
+      "logicalNextActions": [
+        "complete the downward bow stroke",
+        "emit a wave of golden acoustic light resonance from the violin",
+        "smoothly return the bow to starting position for the next phrase"
+      ],
+      "physicalCauseAndEffect": [
+        "violin strings vibrate, casting warm golden light ripples across the background cloud layers and horizon"
+      ],
+      "predictedTrajectory": "The bow sweeps across in a continuous arc while the musician's hair sways fluidly in zero gravity, releasing a gentle pulse of light that ripples over the curve of the Earth before resetting.",
+      "secondaryMotion": [
+        "hair strands drifting and settling",
+        "black dress fabric subtly shifting",
+        "city lights below twinkling in sync with the musical resonance"
+      ],
+      "avoidedIrreversibleEvents": [
+        "sudden camera cuts",
+        "jerky movements",
+        "drastic changes in lighting or color palette"
+      ]
+    },
+    "stage5_loopScriptInference": {
+      "narrativeSummary": "The violinist draws her bow across the instrument in zero gravity, sending a pulse of golden musical light sweeping across the glowing night-side of Earth before seamlessly looping back.",
+      "durationSeconds": 5.0,
+      "motionMode": "progressive",
+      "loopStrategy": "cyclic_return",
+      "loopClosurePlan": "Bow finishes its full stroke and glides smoothly back to the exact frame-0 contact point on the strings while hair and dress return to their starting float state.",
+      "beats": [
+        {
+          "beatIndex": 1,
+          "phase": "anticipation",
+          "tStart": 0.0,
+          "tEnd": 0.35,
+          "ease": "sine.inOut",
+          "energy": 0.3,
+          "zoomDelta": 0.0,
+          "subjectAction": "Right arm glides the bow in a short, soft, slow stroke across the strings of the clearly recognizable classical wooden violin; left hand stays on the neck well below the chin, never near the face.",
+          "environmentReaction": "City lights on Earth shimmer faintly as a warm aura begins to emanate from the violin.",
+          "cameraMove": "Camera stays almost still, only a breath-slow drift; framing unchanged.",
+          "vfxCues": [
+            "warm golden glow intensifies on violin body"
+          ],
+          "camera": {
+            "zoom": 1.002,
+            "panX": 0.001,
+            "panY": 0.0,
+            "shake": 0.0
+          },
+          "fgMotion": {
+            "scale": 1.002,
+            "shiftX": 0.001,
+            "shiftY": 0.0,
+            "swayDeg": 0.2
+          },
+          "vfx": {
+            "charge": 0.6,
+            "climax": 0.2,
+            "bloom": 0.35,
+            "beamLen": 0.1,
+            "ringExpand": 0.2
+          }
+        },
+        {
+          "beatIndex": 2,
+          "phase": "climax",
+          "tStart": 0.35,
+          "tEnd": 0.72,
+          "ease": "sine.inOut",
+          "energy": 0.55,
+          "zoomDelta": 0.0,
+          "subjectAction": "The bow stroke deepens slightly and slowly on the classical violin, head tilts a fraction deeper in quiet feeling; hands stay clear of the face.",
+          "environmentReaction": "A wave of golden light ripples across the curved horizon of the Earth.",
+          "cameraMove": "Camera holds steady; framing stays wide enough to keep the whole bow in frame.",
+          "vfxCues": [
+            "golden soundwave expansion across space"
+          ],
+          "camera": {
+            "zoom": 1.005,
+            "panX": 0.0,
+            "panY": 0.0,
+            "shake": 0.0
+          },
+          "fgMotion": {
+            "scale": 1.005,
+            "shiftX": 0.0,
+            "shiftY": 0.0,
+            "swayDeg": 0.4
+          },
+          "vfx": {
+            "charge": 0.9,
+            "climax": 0.6,
+            "bloom": 0.5,
+            "beamLen": 0.5,
+            "ringExpand": 0.8
+          }
+        },
+        {
+          "beatIndex": 3,
+          "phase": "recovery",
+          "tStart": 0.72,
+          "tEnd": 1.0,
+          "ease": "power2.inOut",
+          "energy": 0.1,
+          "zoomDelta": 0.0,
+          "subjectAction": "Bow gracefully glides back to the exact frame-0 starting position, hair and dress settle back.",
+          "environmentReaction": "Golden horizon ripple fades back into steady planetary night-lights.",
+          "cameraMove": "Camera returns smoothly to opening framing.",
+          "vfxCues": [
+            "glow subsides to resting state",
+            "return"
+          ],
+          "camera": {
+            "zoom": 1.0,
+            "panX": 0.0,
+            "panY": 0.0,
+            "shake": 0.0
+          },
+          "fgMotion": {
+            "scale": 1.0,
+            "shiftX": 0.0,
+            "shiftY": 0.0,
+            "swayDeg": 0.0
+          },
+          "vfx": {
+            "charge": 0.2,
+            "climax": 0.05,
+            "bloom": 0.2,
+            "beamLen": 0.0,
+            "ringExpand": 0.0
+          }
+        }
+      ],
+      "hyperframes": {
+        "composition": "16:9",
+        "durationSeconds": 5.0,
+        "fps": 60,
+        "isPixelArt": false,
+        "vfxEffects": {
+          "snow": false,
+          "stars": true,
+          "embers": false,
+          "water": false,
+          "sunbeams": false,
+          "lightning": false,
+          "smoke": false,
+          "wind": true,
+          "bokeh": true
+        },
+        "layers": [
+          {
+            "id": "background",
+            "role": "world_backdrop",
+            "parallaxDepth": 0.45,
+            "source": "bg"
+          },
+          {
+            "id": "midground_atmosphere",
+            "role": "depth_atmosphere",
+            "parallaxDepth": 0.75,
+            "elements": [
+              "city lights",
+              "orbital horizon glow",
+              "floating star particles",
+              "zero-g hair/cloth drift"
+            ]
+          },
+          {
+            "id": "foreground_subject",
+            "role": "hero_subject",
+            "parallaxDepth": 1.15,
+            "bbox": {
+              "x": 0.31,
+              "y": 0.12,
+              "w": 0.38,
+              "h": 0.88
+            },
+            "anchor": {
+              "x": 0.5,
+              "y": 0.56
+            },
+            "animatedParts": [
+              "hair strands floating in zero-g",
+              "right arm and wrist moving the bow",
+              "left fingers shifting on the violin neck",
+              "fabric folds of the black gown"
+            ]
+          },
+          {
+            "id": "foreground_vfx",
+            "role": "particles_and_energy",
+            "parallaxDepth": 1.35,
+            "hotspots": [
+              {
+                "x": 0.53,
+                "y": 0.48,
+                "r": 0.12,
+                "role": "weapon"
+              },
+              {
+                "x": 0.55,
+                "y": 0.28,
+                "r": 0.1,
+                "role": "eyes"
+              }
+            ],
+            "activeEffects": [
+              "stars",
+              "wind",
+              "bokeh"
+            ]
+          },
+          {
+            "id": "lighting_grade",
+            "role": "color_and_bloom",
+            "parallaxDepth": 1.0,
+            "palette": {
+              "primary": "#13315c",
+              "secondary": "#ffbd59"
+            }
+          }
+        ],
+        "parallax": {
+          "bgScaleMax": 1.03,
+          "fgScaleMax": 1.02,
+          "subjectBbox": {
+            "x": 0.31,
+            "y": 0.12,
+            "w": 0.38,
+            "h": 0.88
+          },
+          "subjectAnchor": {
+            "x": 0.5,
+            "y": 0.56
+          }
+        },
+        "loopBoundary": {
+          "strategy": "cyclic_return",
+          "resetWindowNorm": 0.1,
+          "seamless": true
+        },
+        "hyperframesPlan": {
+          "depthLayers": [
+            {
+              "id": "sky_backdrop",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 1.0,
+                "h": 1.0
+              },
+              "zDepth": -0.8,
+              "motionType": "drift"
+            },
+            {
+              "id": "midground",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.25,
+                "w": 1.0,
+                "h": 0.75
+              },
+              "zDepth": -0.25,
+              "motionType": "pulse"
+            },
+            {
+              "id": "hero_subject",
+              "bbox": {
+                "x": 0.31,
+                "y": 0.12,
+                "w": 0.38,
+                "h": 0.88
+              },
+              "zDepth": 0.4,
+              "motionType": "sway"
+            },
+            {
+              "id": "foreground_frame",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 1.0,
+                "h": 1.0
+              },
+              "zDepth": 0.85,
+              "motionType": "orbit"
+            }
+          ],
+          "focalMotionZones": [
+            {
+              "id": "zone_1",
+              "label": "hair strands floating in zero-g",
+              "bbox": {
+                "x": 0.41,
+                "y": 0.36,
+                "w": 0.24,
+                "h": 0.24
+              },
+              "motion": "hair_flow",
+              "intensity": 0.85,
+              "directionDeg": -15
+            },
+            {
+              "id": "zone_2",
+              "label": "right arm and wrist moving the bow",
+              "bbox": {
+                "x": 0.45,
+                "y": 0.18,
+                "w": 0.2,
+                "h": 0.2
+              },
+              "motion": "bow_sweep",
+              "intensity": 0.65,
+              "directionDeg": 18
+            },
+            {
+              "id": "zone_3",
+              "label": "left fingers shifting on the violin neck",
+              "bbox": {
+                "x": 0.31,
+                "y": 0.12,
+                "w": 0.38,
+                "h": 0.88
+              },
+              "motion": "bow_sweep",
+              "intensity": 0.65,
+              "directionDeg": 18
+            },
+            {
+              "id": "zone_4",
+              "label": "fabric folds of the black gown",
+              "bbox": {
+                "x": 0.31,
+                "y": 0.12,
+                "w": 0.38,
+                "h": 0.88
+              },
+              "motion": "robe_flutter",
+              "intensity": 0.65,
+              "directionDeg": 12
+            }
+          ],
+          "cameraTrajectory": {
+            "type": "static_soft_drift",
+            "zoomRange": [
+              1.0,
+              1.005
+            ],
+            "panX": 0.001,
+            "panY": 0.001,
+            "tiltDeg": 0.1
+          },
+          "lightingCues": {
+            "keyLightOrigin": {
+              "x": 0.53,
+              "y": 0.48
+            },
+            "rimColor": "#ffbd59",
+            "sweepType": "corona_pulse",
+            "intensity": 0.65
+          },
+          "registryPresets": [
+            "starfield",
+            "aurora-drift",
+            "light-sweep-pass",
+            "organic-light-leak-overlay",
+            "lens-flare",
+            "grain-overlay"
+          ]
+        }
+      },
+      "hyperframesPlan": {
+        "depthLayers": [
+          {
+            "id": "sky_backdrop",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": -0.8,
+            "motionType": "drift"
+          },
+          {
+            "id": "midground",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.25,
+              "w": 1.0,
+              "h": 0.75
+            },
+            "zDepth": -0.25,
+            "motionType": "pulse"
+          },
+          {
+            "id": "hero_subject",
+            "bbox": {
+              "x": 0.31,
+              "y": 0.12,
+              "w": 0.38,
+              "h": 0.88
+            },
+            "zDepth": 0.4,
+            "motionType": "sway"
+          },
+          {
+            "id": "foreground_frame",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": 0.85,
+            "motionType": "orbit"
+          }
+        ],
+        "focalMotionZones": [
+          {
+            "id": "zone_1",
+            "label": "hair strands floating in zero-g",
+            "bbox": {
+              "x": 0.41,
+              "y": 0.36,
+              "w": 0.24,
+              "h": 0.24
+            },
+            "motion": "hair_flow",
+            "intensity": 0.85,
+            "directionDeg": -15
+          },
+          {
+            "id": "zone_2",
+            "label": "right arm and wrist moving the bow",
+            "bbox": {
+              "x": 0.45,
+              "y": 0.18,
+              "w": 0.2,
+              "h": 0.2
+            },
+            "motion": "bow_sweep",
+            "intensity": 0.65,
+            "directionDeg": 18
+          },
+          {
+            "id": "zone_3",
+            "label": "left fingers shifting on the violin neck",
+            "bbox": {
+              "x": 0.31,
+              "y": 0.12,
+              "w": 0.38,
+              "h": 0.88
+            },
+            "motion": "bow_sweep",
+            "intensity": 0.65,
+            "directionDeg": 18
+          },
+          {
+            "id": "zone_4",
+            "label": "fabric folds of the black gown",
+            "bbox": {
+              "x": 0.31,
+              "y": 0.12,
+              "w": 0.38,
+              "h": 0.88
+            },
+            "motion": "robe_flutter",
+            "intensity": 0.65,
+            "directionDeg": 12
+          }
+        ],
+        "cameraTrajectory": {
+          "type": "static_soft_drift",
+          "zoomRange": [
+            1.0,
+            1.005
+          ],
+          "panX": 0.001,
+          "panY": 0.001,
+          "tiltDeg": 0.1
+        },
+        "lightingCues": {
+          "keyLightOrigin": {
+            "x": 0.53,
+            "y": 0.48
+          },
+          "rimColor": "#ffbd59",
+          "sweepType": "corona_pulse",
+          "intensity": 0.65
+        },
+        "registryPresets": [
+          "starfield",
+          "aurora-drift",
+          "light-sweep-pass",
+          "organic-light-leak-overlay",
+          "lens-flare",
+          "grain-overlay"
+        ]
+      },
+      "negativePrompt": "jittery motion, abrupt cuts, distorted facial features, extra limbs, breaking character model, color shifting away from blue and gold palette, fast camera movement, zoom punch-in, large sweeping arm motion, bow leaving the frame, abrupt motion, hard cuts, hand touching face, hand near nose or mouth, fingers near the face, abstract or futuristic instrument, unrecognizable violin, deformed hands",
+      "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A young woman with dark hair dressed in a sleek black gown, standing in low orbit above Earth while playing a classical wooden violin -- warm brown wood body with f-holes, four strings, scroll and chin rest, clearly recognizable as a violin at a glance, never an abstract or futuristic shape; The violinist is mid-stroke, drawing her bow across the violin while suspended silently above the glowing curved horizon of Earth). EMOTION FIRST: she is serene, tender, deeply calm -- eyes half-closed in a quiet musical trance. Everything moves the way she plays: slow, soft, unhurried, weightless. HANDS AND INSTRUMENT (readability is the point): her left hand grips the violin neck well below her chin, fingers pressing the strings on the fingerboard, NEVER touching her face; her right hand holds the bow extended outward, the bow clearly crossing the strings; both hands stay clear of her face at all times; at a glance the pose must read unmistakably as playing the violin, never as touching her face. CAMERA: almost completely still -- a breath-slow drift only, no push-in, no pan following the bow, no zoom; framing stays wide enough that the whole bow, the violin and her hair remain inside the frame for the entire loop; keep the framing identical to frame 0 throughout, do not crop tighter or reframe. MOTION: short, soft, slow bow strokes close to the strings (small gentle arcs, never a big sweeping gesture); hair drifts weightlessly; black gown barely sways; city lights twinkle slowly; a faint golden glow breathes on the violin. Beat 1: bow glides a short soft stroke, warmth gathers slowly on the violin. Beat 2: the stroke deepens slightly, head tilts a fraction deeper, a slow wave of golden light ripples across the horizon -- all still slow and soft. Beat 3: bow glides back to the exact frame-0 contact point, hair and dress settle, glow subsides. Seamless loop closure: bow finishes its short soft stroke and returns to the exact frame-0 contact point on the strings while hair and dress return to their starting float state. Strict fidelity: preserve exact character face, identity, painterly digital anime (soft airbrushing with high-contrast cinematic lighting and detailed glow effects) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering."
+    }
+  },
+  "subjectAnalysis": {
+    "subjects": [
+      {
+        "identity": "Female violinist in orbit",
+        "role": "protagonist",
+        "appearance": "Dark flowing hair, serene expression, wearing a tight-fitting sleeveless black dress with golden glowing ornamentation near the collarbone.",
+        "anatomyAndAttire": "Dark flowing hair, serene expression, wearing a tight-fitting sleeveless black dress with golden glowing ornamentation near the collarbone.",
+        "pose": "Standing gracefully in microgravity holding a futuristic violin against her left collarbone, right hand drawing the bow across the strings.",
+        "expression": "Calm, deeply focused, eyes half-closed in musical trance.",
+        "movableParts": [
+          "hair strands floating in zero-g",
+          "right arm and wrist moving the bow",
+          "left fingers shifting on the violin neck",
+          "fabric folds of the black gown"
+        ],
+        "props": [
+          "futuristic mechanical violin",
+          "glowing bow"
+        ],
+        "bbox": {
+          "x": 0.31,
+          "y": 0.12,
+          "w": 0.38,
+          "h": 0.88
+        },
+        "anchor": {
+          "x": 0.5,
+          "y": 0.56
+        }
+      }
+    ],
+    "primarySubjectSummary": "A young woman with dark hair dressed in a sleek black gown, standing in low orbit above Earth while playing an intricate, glowing futuristic violin."
+  },
+  "contextAnalysis": {
+    "location": "Earth orbit, looking down at night-side continents illuminated by city lights",
+    "timeOfDay": "night",
+    "weather": "cosmic_wind",
+    "lighting": "Warm golden rim lighting from the horizon sunrise/sunset line and city lights reflecting upward, cool blue celestial ambient light from above.",
+    "atmosphere": "Ethereal, serene, vast space vacuum with zero gravity drift.",
+    "depthLayers": [
+      "foreground: violinist and glowing instrument",
+      "midground: orbital curvature and horizon glow",
+      "background: Earth's continents lit by city lights and deep space starfield"
+    ],
+    "genre": "cosmic fantasy",
+    "artStyle": {
+      "medium": "painterly digital anime",
+      "renderingTechnique": "soft airbrushing with high-contrast cinematic lighting and detailed glow effects",
+      "isPixelArt": false,
+      "palette": {
+        "primary": "#13315c",
+        "secondary": "#ffbd59"
+      }
+    },
+    "environmentalElements": [
+      "city lights",
+      "orbital horizon glow",
+      "floating star particles",
+      "zero-g hair/cloth drift"
+    ]
+  },
+  "actionAnalysis": {
+    "frame0Situation": "The violinist is mid-stroke, drawing her bow across the violin while suspended silently above the glowing curved horizon of Earth.",
+    "momentum": "Smooth, flowing bow motion and gentle zero-gravity drift of hair and dress fabric.",
+    "tension": "Harmonic musical tension held in suspension, waiting for the resonance note to bloom outward across the planet.",
+    "activeForces": [
+      "zero-g micro-drift",
+      "bow friction on strings",
+      "cosmic ambient photon pressure"
+    ],
+    "frozenMotionCues": [
+      "hair floating outwards at slight angles",
+      "bow positioned midway across the strings",
+      "light glints shimmering along the violin's golden accents"
+    ],
+    "energyState": "building",
+    "cameraFraming": "Medium close-up shot, angled slightly downward with wide depth of field encompassing both the musician and the planetary curve."
+  },
+  "actionPrediction": {
+    "logicalNextActions": [
+      "complete the downward bow stroke",
+      "emit a wave of golden acoustic light resonance from the violin",
+      "smoothly return the bow to starting position for the next phrase"
+    ],
+    "physicalCauseAndEffect": [
+      "violin strings vibrate, casting warm golden light ripples across the background cloud layers and horizon"
+    ],
+    "predictedTrajectory": "The bow sweeps across in a continuous arc while the musician's hair sways fluidly in zero gravity, releasing a gentle pulse of light that ripples over the curve of the Earth before resetting.",
+    "secondaryMotion": [
+      "hair strands drifting and settling",
+      "black dress fabric subtly shifting",
+      "city lights below twinkling in sync with the musical resonance"
+    ],
+    "avoidedIrreversibleEvents": [
+      "sudden camera cuts",
+      "jerky movements",
+      "drastic changes in lighting or color palette"
+    ]
+  },
+  "loopScript": {
+    "narrativeSummary": "The violinist draws her bow across the instrument in zero gravity, sending a pulse of golden musical light sweeping across the glowing night-side of Earth before seamlessly looping back.",
+    "durationSeconds": 5.0,
+    "motionMode": "progressive",
+    "loopStrategy": "cyclic_return",
+    "loopClosurePlan": "Bow finishes its full stroke and glides smoothly back to the exact frame-0 contact point on the strings while hair and dress return to their starting float state.",
+    "beats": [
+      {
+        "beatIndex": 1,
+        "phase": "anticipation",
+        "tStart": 0.0,
+        "tEnd": 0.35,
+        "ease": "sine.inOut",
+        "energy": 0.3,
+        "zoomDelta": 0.0,
+        "subjectAction": "Right arm glides the bow in a short, soft, slow stroke across the strings of the clearly recognizable classical wooden violin; left hand stays on the neck well below the chin, never near the face.",
+        "environmentReaction": "City lights on Earth shimmer faintly as a warm aura begins to emanate from the violin.",
+        "cameraMove": "Camera stays almost still, only a breath-slow drift; framing unchanged.",
+        "vfxCues": [
+          "warm golden glow intensifies on violin body"
+        ],
+        "camera": {
+          "zoom": 1.002,
+          "panX": 0.001,
+          "panY": 0.0,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.002,
+          "shiftX": 0.001,
+          "shiftY": 0.0,
+          "swayDeg": 0.2
+        },
+        "vfx": {
+          "charge": 0.6,
+          "climax": 0.2,
+          "bloom": 0.35,
+          "beamLen": 0.1,
+          "ringExpand": 0.2
+        }
+      },
+      {
+        "beatIndex": 2,
+        "phase": "climax",
+        "tStart": 0.35,
+        "tEnd": 0.72,
+        "ease": "sine.inOut",
+        "energy": 0.55,
+        "zoomDelta": 0.0,
+        "subjectAction": "The bow stroke deepens slightly and slowly on the classical violin, head tilts a fraction deeper in quiet feeling; hands stay clear of the face.",
+        "environmentReaction": "A wave of golden light ripples across the curved horizon of the Earth.",
+        "cameraMove": "Camera holds steady; framing stays wide enough to keep the whole bow in frame.",
+        "vfxCues": [
+          "golden soundwave expansion across space"
+        ],
+        "camera": {
+          "zoom": 1.005,
+          "panX": 0.0,
+          "panY": 0.0,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.005,
+          "shiftX": 0.0,
+          "shiftY": 0.0,
+          "swayDeg": 0.4
+        },
+        "vfx": {
+          "charge": 0.9,
+          "climax": 0.6,
+          "bloom": 0.5,
+          "beamLen": 0.5,
+          "ringExpand": 0.8
+        }
+      },
+      {
+        "beatIndex": 3,
+        "phase": "recovery",
+        "tStart": 0.72,
+        "tEnd": 1.0,
+        "ease": "power2.inOut",
+        "energy": 0.1,
+        "zoomDelta": 0.0,
+        "subjectAction": "Bow gracefully glides back to the exact frame-0 starting position, hair and dress settle back.",
+        "environmentReaction": "Golden horizon ripple fades back into steady planetary night-lights.",
+        "cameraMove": "Camera returns smoothly to opening framing.",
+        "vfxCues": [
+          "glow subsides to resting state",
+          "return"
+        ],
+        "camera": {
+          "zoom": 1.0,
+          "panX": 0.0,
+          "panY": 0.0,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.0,
+          "shiftX": 0.0,
+          "shiftY": 0.0,
+          "swayDeg": 0.0
+        },
+        "vfx": {
+          "charge": 0.2,
+          "climax": 0.05,
+          "bloom": 0.2,
+          "beamLen": 0.0,
+          "ringExpand": 0.0
+        }
+      }
+    ],
+    "hyperframes": {
+      "composition": "16:9",
+      "durationSeconds": 5.0,
+      "fps": 60,
+      "isPixelArt": false,
+      "vfxEffects": {
+        "snow": false,
+        "stars": true,
+        "embers": false,
+        "water": false,
+        "sunbeams": false,
+        "lightning": false,
+        "smoke": false,
+        "wind": true,
+        "bokeh": true
+      },
+      "layers": [
+        {
+          "id": "background",
+          "role": "world_backdrop",
+          "parallaxDepth": 0.45,
+          "source": "bg"
+        },
+        {
+          "id": "midground_atmosphere",
+          "role": "depth_atmosphere",
+          "parallaxDepth": 0.75,
+          "elements": [
+            "city lights",
+            "orbital horizon glow",
+            "floating star particles",
+            "zero-g hair/cloth drift"
+          ]
+        },
+        {
+          "id": "foreground_subject",
+          "role": "hero_subject",
+          "parallaxDepth": 1.15,
+          "bbox": {
+            "x": 0.31,
+            "y": 0.12,
+            "w": 0.38,
+            "h": 0.88
+          },
+          "anchor": {
+            "x": 0.5,
+            "y": 0.56
+          },
+          "animatedParts": [
+            "hair strands floating in zero-g",
+            "right arm and wrist moving the bow",
+            "left fingers shifting on the violin neck",
+            "fabric folds of the black gown"
+          ]
+        },
+        {
+          "id": "foreground_vfx",
+          "role": "particles_and_energy",
+          "parallaxDepth": 1.35,
+          "hotspots": [
+            {
+              "x": 0.53,
+              "y": 0.48,
+              "r": 0.12,
+              "role": "weapon"
+            },
+            {
+              "x": 0.55,
+              "y": 0.28,
+              "r": 0.1,
+              "role": "eyes"
+            }
+          ],
+          "activeEffects": [
+            "stars",
+            "wind",
+            "bokeh"
+          ]
+        },
+        {
+          "id": "lighting_grade",
+          "role": "color_and_bloom",
+          "parallaxDepth": 1.0,
+          "palette": {
+            "primary": "#13315c",
+            "secondary": "#ffbd59"
+          }
+        }
+      ],
+      "parallax": {
+        "bgScaleMax": 1.03,
+        "fgScaleMax": 1.02,
+        "subjectBbox": {
+          "x": 0.31,
+          "y": 0.12,
+          "w": 0.38,
+          "h": 0.88
+        },
+        "subjectAnchor": {
+          "x": 0.5,
+          "y": 0.56
+        }
+      },
+      "loopBoundary": {
+        "strategy": "cyclic_return",
+        "resetWindowNorm": 0.1,
+        "seamless": true
+      },
+      "hyperframesPlan": {
+        "depthLayers": [
+          {
+            "id": "sky_backdrop",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": -0.8,
+            "motionType": "drift"
+          },
+          {
+            "id": "midground",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.25,
+              "w": 1.0,
+              "h": 0.75
+            },
+            "zDepth": -0.25,
+            "motionType": "pulse"
+          },
+          {
+            "id": "hero_subject",
+            "bbox": {
+              "x": 0.31,
+              "y": 0.12,
+              "w": 0.38,
+              "h": 0.88
+            },
+            "zDepth": 0.4,
+            "motionType": "sway"
+          },
+          {
+            "id": "foreground_frame",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": 0.85,
+            "motionType": "orbit"
+          }
+        ],
+        "focalMotionZones": [
+          {
+            "id": "zone_1",
+            "label": "hair strands floating in zero-g",
+            "bbox": {
+              "x": 0.41,
+              "y": 0.36,
+              "w": 0.24,
+              "h": 0.24
+            },
+            "motion": "hair_flow",
+            "intensity": 0.85,
+            "directionDeg": -15
+          },
+          {
+            "id": "zone_2",
+            "label": "right arm and wrist moving the bow",
+            "bbox": {
+              "x": 0.45,
+              "y": 0.18,
+              "w": 0.2,
+              "h": 0.2
+            },
+            "motion": "bow_sweep",
+            "intensity": 0.65,
+            "directionDeg": 18
+          },
+          {
+            "id": "zone_3",
+            "label": "left fingers shifting on the violin neck",
+            "bbox": {
+              "x": 0.31,
+              "y": 0.12,
+              "w": 0.38,
+              "h": 0.88
+            },
+            "motion": "bow_sweep",
+            "intensity": 0.65,
+            "directionDeg": 18
+          },
+          {
+            "id": "zone_4",
+            "label": "fabric folds of the black gown",
+            "bbox": {
+              "x": 0.31,
+              "y": 0.12,
+              "w": 0.38,
+              "h": 0.88
+            },
+            "motion": "robe_flutter",
+            "intensity": 0.65,
+            "directionDeg": 12
+          }
+        ],
+        "cameraTrajectory": {
+          "type": "static_soft_drift",
+          "zoomRange": [
+            1.0,
+            1.005
+          ],
+          "panX": 0.001,
+          "panY": 0.001,
+          "tiltDeg": 0.1
+        },
+        "lightingCues": {
+          "keyLightOrigin": {
+            "x": 0.53,
+            "y": 0.48
+          },
+          "rimColor": "#ffbd59",
+          "sweepType": "corona_pulse",
+          "intensity": 0.65
+        },
+        "registryPresets": [
+          "starfield",
+          "aurora-drift",
+          "light-sweep-pass",
+          "organic-light-leak-overlay",
+          "lens-flare",
+          "grain-overlay"
+        ]
+      }
+    },
+    "hyperframesPlan": {
+      "depthLayers": [
+        {
+          "id": "sky_backdrop",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": -0.8,
+          "motionType": "drift"
+        },
+        {
+          "id": "midground",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.25,
+            "w": 1.0,
+            "h": 0.75
+          },
+          "zDepth": -0.25,
+          "motionType": "pulse"
+        },
+        {
+          "id": "hero_subject",
+          "bbox": {
+            "x": 0.31,
+            "y": 0.12,
+            "w": 0.38,
+            "h": 0.88
+          },
+          "zDepth": 0.4,
+          "motionType": "sway"
+        },
+        {
+          "id": "foreground_frame",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": 0.85,
+          "motionType": "orbit"
+        }
+      ],
+      "focalMotionZones": [
+        {
+          "id": "zone_1",
+          "label": "hair strands floating in zero-g",
+          "bbox": {
+            "x": 0.41,
+            "y": 0.36,
+            "w": 0.24,
+            "h": 0.24
+          },
+          "motion": "hair_flow",
+          "intensity": 0.85,
+          "directionDeg": -15
+        },
+        {
+          "id": "zone_2",
+          "label": "right arm and wrist moving the bow",
+          "bbox": {
+            "x": 0.45,
+            "y": 0.18,
+            "w": 0.2,
+            "h": 0.2
+          },
+          "motion": "bow_sweep",
+          "intensity": 0.65,
+          "directionDeg": 18
+        },
+        {
+          "id": "zone_3",
+          "label": "left fingers shifting on the violin neck",
+          "bbox": {
+            "x": 0.31,
+            "y": 0.12,
+            "w": 0.38,
+            "h": 0.88
+          },
+          "motion": "bow_sweep",
+          "intensity": 0.65,
+          "directionDeg": 18
+        },
+        {
+          "id": "zone_4",
+          "label": "fabric folds of the black gown",
+          "bbox": {
+            "x": 0.31,
+            "y": 0.12,
+            "w": 0.38,
+            "h": 0.88
+          },
+          "motion": "robe_flutter",
+          "intensity": 0.65,
+          "directionDeg": 12
+        }
+      ],
+      "cameraTrajectory": {
+        "type": "static_soft_drift",
+        "zoomRange": [
+          1.0,
+          1.005
+        ],
+        "panX": 0.001,
+        "panY": 0.001,
+        "tiltDeg": 0.1
+      },
+      "lightingCues": {
+        "keyLightOrigin": {
+          "x": 0.53,
+          "y": 0.48
+        },
+        "rimColor": "#ffbd59",
+        "sweepType": "corona_pulse",
+        "intensity": 0.65
+      },
+      "registryPresets": [
+        "starfield",
+        "aurora-drift",
+        "light-sweep-pass",
+        "organic-light-leak-overlay",
+        "lens-flare",
+        "grain-overlay"
+      ]
+    },
+    "negativePrompt": "jittery motion, abrupt cuts, distorted facial features, extra limbs, breaking character model, color shifting away from blue and gold palette, fast camera movement, zoom punch-in, large sweeping arm motion, bow leaving the frame, abrupt motion, hard cuts, hand touching face, hand near nose or mouth, fingers near the face, abstract or futuristic instrument, unrecognizable violin, deformed hands",
+    "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A young woman with dark hair dressed in a sleek black gown, standing in low orbit above Earth while playing a classical wooden violin -- warm brown wood body with f-holes, four strings, scroll and chin rest, clearly recognizable as a violin at a glance, never an abstract or futuristic shape; The violinist is mid-stroke, drawing her bow across the violin while suspended silently above the glowing curved horizon of Earth). EMOTION FIRST: she is serene, tender, deeply calm -- eyes half-closed in a quiet musical trance. Everything moves the way she plays: slow, soft, unhurried, weightless. HANDS AND INSTRUMENT (readability is the point): her left hand grips the violin neck well below her chin, fingers pressing the strings on the fingerboard, NEVER touching her face; her right hand holds the bow extended outward, the bow clearly crossing the strings; both hands stay clear of her face at all times; at a glance the pose must read unmistakably as playing the violin, never as touching her face. CAMERA: almost completely still -- a breath-slow drift only, no push-in, no pan following the bow, no zoom; framing stays wide enough that the whole bow, the violin and her hair remain inside the frame for the entire loop; keep the framing identical to frame 0 throughout, do not crop tighter or reframe. MOTION: short, soft, slow bow strokes close to the strings (small gentle arcs, never a big sweeping gesture); hair drifts weightlessly; black gown barely sways; city lights twinkle slowly; a faint golden glow breathes on the violin. Beat 1: bow glides a short soft stroke, warmth gathers slowly on the violin. Beat 2: the stroke deepens slightly, head tilts a fraction deeper, a slow wave of golden light ripples across the horizon -- all still slow and soft. Beat 3: bow glides back to the exact frame-0 contact point, hair and dress settle, glow subsides. Seamless loop closure: bow finishes its short soft stroke and returns to the exact frame-0 contact point on the strings while hair and dress return to their starting float state. Strict fidelity: preserve exact character face, identity, painterly digital anime (soft airbrushing with high-contrast cinematic lighting and detailed glow effects) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering."
+  },
+  "characters": [
+    {
+      "identity": "Female violinist in orbit",
+      "role": "protagonist",
+      "appearance": "Dark flowing hair, serene expression, wearing a tight-fitting sleeveless black dress with golden glowing ornamentation near the collarbone.",
+      "anatomyAndAttire": "Dark flowing hair, serene expression, wearing a tight-fitting sleeveless black dress with golden glowing ornamentation near the collarbone.",
+      "pose": "Standing gracefully in microgravity holding a futuristic violin against her left collarbone, right hand drawing the bow across the strings.",
+      "expression": "Calm, deeply focused, eyes half-closed in musical trance.",
+      "movableParts": [
+        "hair strands floating in zero-g",
+        "right arm and wrist moving the bow",
+        "left fingers shifting on the violin neck",
+        "fabric folds of the black gown"
+      ],
+      "props": [
+        "futuristic mechanical violin",
+        "glowing bow"
+      ],
+      "bbox": {
+        "x": 0.31,
+        "y": 0.12,
+        "w": 0.38,
+        "h": 0.88
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.56
+      }
+    }
+  ],
+  "setting": {
+    "location": "Earth orbit, looking down at night-side continents illuminated by city lights",
+    "timeOfDay": "night",
+    "weather": "cosmic_wind",
+    "lighting": "Warm golden rim lighting from the horizon sunrise/sunset line and city lights reflecting upward, cool blue celestial ambient light from above.",
+    "atmosphere": "Ethereal, serene, vast space vacuum with zero gravity drift.",
+    "depthLayers": [
+      "foreground: violinist and glowing instrument",
+      "midground: orbital curvature and horizon glow",
+      "background: Earth's continents lit by city lights and deep space starfield"
+    ]
+  },
+  "genre": "cosmic fantasy",
+  "artStyle": {
+    "medium": "painterly digital anime",
+    "renderingTechnique": "soft airbrushing with high-contrast cinematic lighting and detailed glow effects",
+    "isPixelArt": false,
+    "palette": {
+      "primary": "#13315c",
+      "secondary": "#ffbd59"
+    }
+  },
+  "currentSituation": "The violinist is mid-stroke, drawing her bow across the violin while suspended silently above the glowing curved horizon of Earth.",
+  "continuationScript": {
+    "narrativeSummary": "The violinist draws her bow across the instrument in zero gravity, sending a pulse of golden musical light sweeping across the glowing night-side of Earth before seamlessly looping back.",
+    "durationSeconds": 5.0,
+    "motionMode": "progressive",
+    "loopStrategy": "cyclic_return",
+    "loopClosurePlan": "Bow finishes its full stroke and glides smoothly back to the exact frame-0 contact point on the strings while hair and dress return to their starting float state.",
+    "beats": [
+      {
+        "beatIndex": 1,
+        "phase": "anticipation",
+        "tStart": 0.0,
+        "tEnd": 0.35,
+        "ease": "sine.inOut",
+        "energy": 0.3,
+        "zoomDelta": 0.0,
+        "subjectAction": "Right arm glides the bow in a short, soft, slow stroke across the strings of the clearly recognizable classical wooden violin; left hand stays on the neck well below the chin, never near the face.",
+        "environmentReaction": "City lights on Earth shimmer faintly as a warm aura begins to emanate from the violin.",
+        "cameraMove": "Camera stays almost still, only a breath-slow drift; framing unchanged.",
+        "vfxCues": [
+          "warm golden glow intensifies on violin body"
+        ],
+        "camera": {
+          "zoom": 1.002,
+          "panX": 0.001,
+          "panY": 0.0,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.002,
+          "shiftX": 0.001,
+          "shiftY": 0.0,
+          "swayDeg": 0.2
+        },
+        "vfx": {
+          "charge": 0.6,
+          "climax": 0.2,
+          "bloom": 0.35,
+          "beamLen": 0.1,
+          "ringExpand": 0.2
+        }
+      },
+      {
+        "beatIndex": 2,
+        "phase": "climax",
+        "tStart": 0.35,
+        "tEnd": 0.72,
+        "ease": "sine.inOut",
+        "energy": 0.55,
+        "zoomDelta": 0.0,
+        "subjectAction": "The bow stroke deepens slightly and slowly on the classical violin, head tilts a fraction deeper in quiet feeling; hands stay clear of the face.",
+        "environmentReaction": "A wave of golden light ripples across the curved horizon of the Earth.",
+        "cameraMove": "Camera holds steady; framing stays wide enough to keep the whole bow in frame.",
+        "vfxCues": [
+          "golden soundwave expansion across space"
+        ],
+        "camera": {
+          "zoom": 1.005,
+          "panX": 0.0,
+          "panY": 0.0,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.005,
+          "shiftX": 0.0,
+          "shiftY": 0.0,
+          "swayDeg": 0.4
+        },
+        "vfx": {
+          "charge": 0.9,
+          "climax": 0.6,
+          "bloom": 0.5,
+          "beamLen": 0.5,
+          "ringExpand": 0.8
+        }
+      },
+      {
+        "beatIndex": 3,
+        "phase": "recovery",
+        "tStart": 0.72,
+        "tEnd": 1.0,
+        "ease": "power2.inOut",
+        "energy": 0.1,
+        "zoomDelta": 0.0,
+        "subjectAction": "Bow gracefully glides back to the exact frame-0 starting position, hair and dress settle back.",
+        "environmentReaction": "Golden horizon ripple fades back into steady planetary night-lights.",
+        "cameraMove": "Camera returns smoothly to opening framing.",
+        "vfxCues": [
+          "glow subsides to resting state",
+          "return"
+        ],
+        "camera": {
+          "zoom": 1.0,
+          "panX": 0.0,
+          "panY": 0.0,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.0,
+          "shiftX": 0.0,
+          "shiftY": 0.0,
+          "swayDeg": 0.0
+        },
+        "vfx": {
+          "charge": 0.2,
+          "climax": 0.05,
+          "bloom": 0.2,
+          "beamLen": 0.0,
+          "ringExpand": 0.0
+        }
+      }
+    ]
+  },
+  "motionMode": "progressive",
+  "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A young woman with dark hair dressed in a sleek black gown, standing in low orbit above Earth while playing a classical wooden violin -- warm brown wood body with f-holes, four strings, scroll and chin rest, clearly recognizable as a violin at a glance, never an abstract or futuristic shape; The violinist is mid-stroke, drawing her bow across the violin while suspended silently above the glowing curved horizon of Earth). EMOTION FIRST: she is serene, tender, deeply calm -- eyes half-closed in a quiet musical trance. Everything moves the way she plays: slow, soft, unhurried, weightless. HANDS AND INSTRUMENT (readability is the point): her left hand grips the violin neck well below her chin, fingers pressing the strings on the fingerboard, NEVER touching her face; her right hand holds the bow extended outward, the bow clearly crossing the strings; both hands stay clear of her face at all times; at a glance the pose must read unmistakably as playing the violin, never as touching her face. CAMERA: almost completely still -- a breath-slow drift only, no push-in, no pan following the bow, no zoom; framing stays wide enough that the whole bow, the violin and her hair remain inside the frame for the entire loop; keep the framing identical to frame 0 throughout, do not crop tighter or reframe. MOTION: short, soft, slow bow strokes close to the strings (small gentle arcs, never a big sweeping gesture); hair drifts weightlessly; black gown barely sways; city lights twinkle slowly; a faint golden glow breathes on the violin. Beat 1: bow glides a short soft stroke, warmth gathers slowly on the violin. Beat 2: the stroke deepens slightly, head tilts a fraction deeper, a slow wave of golden light ripples across the horizon -- all still slow and soft. Beat 3: bow glides back to the exact frame-0 contact point, hair and dress settle, glow subsides. Seamless loop closure: bow finishes its short soft stroke and returns to the exact frame-0 contact point on the strings while hair and dress return to their starting float state. Strict fidelity: preserve exact character face, identity, painterly digital anime (soft airbrushing with high-contrast cinematic lighting and detailed glow effects) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering.",
+  "stagesValid": true,
+  "emotion": "serene, tender, deeply calm — a violinist lost in a quiet musical trance; the whole scene breathes slowly, nothing hurries"
+}

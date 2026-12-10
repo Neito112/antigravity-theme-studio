@@ -1,0 +1,89 @@
+{
+  "ok": true,
+  "passed": true,
+  "score": 88.9,
+  "video": "C:\\Users\\HOMIE\\AppData\\Local\\Temp\\agy_7stage_pixel_kaiju_Xl6BYn\\pixel_kaiju_stage6_60fps_try0.mp4",
+  "stream": {
+    "width": 832,
+    "height": 480,
+    "fps": 60.0,
+    "frameCount": 242,
+    "durationSec": 4.033
+  },
+  "checks": {
+    "streamIntegrity": {
+      "ok": true,
+      "width": 832,
+      "height": 480,
+      "fps": 60.0,
+      "frameCount": 242,
+      "durationSec": 4.033
+    },
+    "temporalMotion": {
+      "ok": true,
+      "zero_step_ratio": 0.0,
+      "mean_consec_mad": 3.0723,
+      "mean_step_mad": 23.322,
+      "median_step_mad": 24.238,
+      "max_dev_f0": 58.785,
+      "mean_flow_px": 2.275,
+      "flow_spatial_std_px": 2.25,
+      "frozen_interval_ratio": 0.0,
+      "subjectFlow": {
+        "subjectFlowMean": 3.085,
+        "bgFlowMean": 1.959,
+        "ratio": 1.575,
+        "animatedParts": [
+          "jaw",
+          "tail",
+          "dorsal spines",
+          "limbs",
+          "mouth interior (red)"
+        ]
+      }
+    },
+    "temporalStability": {
+      "ok": true,
+      "max_step_mad": 33.479,
+      "spike_ratio": 1.381,
+      "flicker_ratio": 0.0
+    },
+    "loopSeam": {
+      "ok": true,
+      "seam_mad": 6.803,
+      "seam_corr": 0.9883,
+      "allow_open_seam": false
+    },
+    "sourceFidelity": {
+      "ok": true,
+      "checked": true,
+      "src_mad": 24.827,
+      "src_corr": 0.7808
+    },
+    "visionStoryboard": {
+      "ok": true,
+      "ran": true,
+      "model": "gemini-3.5-flash-lite",
+      "scores": {
+        "subjectPreservation": 9.0,
+        "motionRealism": 8.0,
+        "storyboardAlignment": 9.0,
+        "artifactFree": 9.0
+      },
+      "averageScore": 8.75,
+      "verdict": "pass",
+      "notes": "Strong character and style consistency with dynamic explosion effects matching the intended loop."
+    },
+    "contentCheck": {
+      "ok": true,
+      "ran": false,
+      "reason": "Ollama HTTP 404 for model gemma3:12b (run: ollama pull gemma3:12b)",
+      "skipped": true
+    }
+  },
+  "reasons": [],
+  "warnings": [
+    "Noticeable frame-0 tone/crop shift vs source (src_mad=24.83)",
+    "Content check skipped (optional local Ollama unavailable: Ollama HTTP 404 for model gemma3:12b (run: ollama pull gemma3:12b))"
+  ]
+}

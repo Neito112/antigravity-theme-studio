@@ -98,6 +98,11 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
     const secondary = safeCssColor(ctx.secondary || mainTheme.secondary, primary);
     const glow = safeCssColor(ctx.glow || mainTheme.glow, 'rgba(96, 165, 250, 0.35)');
     const secondaryGlow = safeCssColor(ctx.secondaryGlow || mainTheme.secondaryGlow, glow);
+    const rawOv = String(ctx.overlayRgb || mainTheme.overlayRgb || '').trim();
+    const bootOv = /^\d{1,3},\s*\d{1,3},\s*\d{1,3}$/.test(rawOv) ? rawOv : '18, 21, 28';
+    const bootOvParts = bootOv.split(',').map((x) => Math.max(0, Math.min(255, parseInt(x.trim(), 10) || 18)));
+    const bootOvDeep = bootOvParts.map((c) => Math.max(4, Math.round(c * 0.55))).join(', ');
+    const bootBorder = safeCssColor(mainTheme.aiCardBorder || mainTheme.borderColor, 'rgba(255, 255, 255, 0.16)');
 
     const workIdentity = ctx.workIdentity || pack.workIdentity || mainTheme.workIdentity || {};
     const petMeta = (mainTheme.petMeta && typeof mainTheme.petMeta === 'object') ? mainTheme.petMeta : {};
@@ -263,7 +268,7 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
         position: fixed;
         inset: 0;
         z-index: 2147483050;
-        background: #020307;
+        background: rgb(${bootOvDeep});
         --agy-font-vibe: ${fontVibeStack};
         --agy-boot-primary: ${primary};
         --agy-boot-secondary: ${secondary};
@@ -274,10 +279,15 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
         font-family: ui-monospace, 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
         color: #f4f4f5;
         overflow: hidden;
+        pointer-events: none;
         transition: background-color 0.6s ease, opacity 0.65s ease;
         user-select: none;
       }
-      #agy-boot-overlay.hud-mode { background: #04060b; }
+      #agy-boot-overlay .agy-boot-skip,
+      #agy-boot-overlay .agy-hud-btn {
+        pointer-events: auto;
+      }
+      #agy-boot-overlay.hud-mode { background: rgb(${bootOvDeep}); }
       #agy-boot-overlay.done { opacity: 0; pointer-events: none; }
       #agy-boot-overlay.done.instant { display: none; transition: none; }
 
@@ -313,9 +323,9 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
         inset: 0;
         z-index: 0;
         background:
-          radial-gradient(circle at 50% 46%, ${secondaryGlow} 0%, rgba(4, 6, 12, 0.36) 36%, rgba(2, 4, 9, 0.88) 100%),
+          radial-gradient(circle at 50% 46%, ${secondaryGlow} 0%, rgba(${bootOv}, 0.36) 36%, rgba(${bootOvDeep}, 0.88) 100%),
           radial-gradient(ellipse at 18% 14%, ${glow} 0%, transparent 50%),
-          linear-gradient(180deg, rgba(2, 4, 10, 0.62) 0%, rgba(2, 4, 10, 0.24) 45%, rgba(2, 4, 10, 0.78) 100%);
+          linear-gradient(180deg, rgba(${bootOvDeep}, 0.62) 0%, rgba(${bootOvDeep}, 0.24) 45%, rgba(${bootOvDeep}, 0.78) 100%);
         opacity: 0;
         transition: opacity 0.85s ease;
         pointer-events: none;
@@ -368,7 +378,7 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
         z-index: 2147483051;
         pointer-events: none;
         opacity: 0;
-        background: radial-gradient(circle at 82% 85%, rgba(255,255,255,0.92) 0%, ${glow} 48%, rgba(8,12,20,0.65) 100%);
+        background: radial-gradient(circle at 82% 85%, rgba(255,255,255,0.92) 0%, ${glow} 48%, rgba(${bootOv}, 0.68) 100%);
       }
       #agy-flash-curtain.burst { animation: agyFlashBurst 1.15s cubic-bezier(0.22,1,0.36,1) forwards; }
       @keyframes agyFlashBurst { 0% { opacity: 0; } 28% { opacity: 0.9; } 100% { opacity: 0; } }
@@ -387,7 +397,7 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
       #agy-boot-overlay .agy-boot-brand-row { display: flex; align-items: center; gap: 9px; }
       #agy-boot-overlay .agy-boot-emblem {
         display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px;
-        border-radius: 6px; border: 1px solid ${primary}; background: rgba(5, 8, 16, 0.78);
+        border-radius: 6px; border: 1px solid ${primary}; background: rgba(${bootOv}, 0.80);
         color: ${primary}; box-shadow: 0 0 12px ${glow}; flex: none;
       }
       #agy-boot-overlay .agy-boot-emblem svg { width: 18px; height: 18px; display: block; }
@@ -414,7 +424,7 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
       #agy-boot-overlay .agy-boot-rev .sec-rev { color: ${secondary}; }
 
       #agy-boot-overlay .agy-boot-skip {
-        cursor: pointer; background: rgba(6, 10, 18, 0.65); border: 1px solid rgba(255,255,255,0.14);
+        cursor: pointer; background: rgba(${bootOv}, 0.72); border: 1px solid ${bootBorder};
         border-radius: 999px; color: #cbd5e1; padding: 5px 12px; font-family: inherit;
         font-size: 10px; letter-spacing: 0.16em; transition: color 0.15s ease, border-color 0.15s ease;
       }
@@ -446,7 +456,7 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
       #agy-boot-overlay .agy-splash-logo {
         width: 82px; height: 82px; display: inline-flex; align-items: center; justify-content: center;
         padding: 12px; border-radius: 18px;
-        border: 1px solid ${primary}; background: rgba(6, 10, 18, 0.74);
+        border: 1px solid ${primary}; background: rgba(${bootOv}, 0.78);
         filter: drop-shadow(0 0 22px ${glow}) drop-shadow(0 0 10px ${secondaryGlow});
       }
       #agy-boot-overlay .agy-splash-logo.has-brand-logo { padding: 8px; }
@@ -476,7 +486,7 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
       #agy-boot-overlay .agy-hud-subtitle { font-size: 10.5px; letter-spacing: 0.34em; color: ${secondary}; margin-bottom: 24px; }
       #agy-boot-overlay .agy-stage1-pill {
         display: inline-flex; align-items: center; gap: 10px; margin-bottom: 18px; padding: 6px 14px 6px 8px;
-        border-radius: 999px; border: 1px solid rgba(255,255,255,0.14); background: rgba(7, 11, 20, 0.78);
+        border-radius: 999px; border: 1px solid ${bootBorder}; background: rgba(${bootOv}, 0.82);
         box-shadow: 0 0 18px ${glow};
       }
       #agy-boot-overlay .agy-stage1-pill-text {
@@ -490,7 +500,7 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
       }
 
       #agy-boot-overlay .agy-hud-btn {
-        position: relative; overflow: hidden; cursor: pointer; background: rgba(8, 12, 22, 0.72);
+        position: relative; overflow: hidden; cursor: pointer; background: rgba(${bootOv}, 0.78);
         border: 1px solid ${primary}; border-radius: 6px; color: #f1f5f9; padding: 10px 28px;
         box-shadow: 0 0 16px ${glow};
         font-family: inherit; font-size: 11px; letter-spacing: 0.2em; transition: border-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
@@ -511,7 +521,7 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
 
       #agy-boot-overlay .agy-boot-badge {
         flex: none; display: inline-flex; align-items: center; justify-content: center;
-        overflow: hidden; border: 1px solid ${primary}; background: rgba(8, 13, 24, 0.85);
+        overflow: hidden; border: 1px solid ${primary}; background: rgba(${bootOv}, 0.86);
         box-shadow: 0 0 14px ${glow};
       }
       #agy-boot-overlay .agy-boot-badge.is-sm { width: 30px; height: 30px; border-radius: 999px; }
@@ -528,15 +538,15 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
       }
       #agy-boot-overlay .agy-boot-pet-mini {
         width: 34px; height: 37px; flex: none; padding: 2px; border-radius: 8px;
-        border: 1px solid rgba(255,255,255,0.18); background: rgba(7, 11, 20, 0.82);
+        border: 1px solid ${bootBorder}; background: rgba(${bootOv}, 0.84);
         box-shadow: 0 0 10px ${secondaryGlow};
       }
 
       #agy-boot-overlay .agy-id-card {
         position: relative; width: 380px; max-width: calc(100vw - 48px);
         padding: 18px 20px 14px; margin-bottom: 18px; border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        background: rgba(6, 10, 18, 0.78);
+        border: 1px solid ${bootBorder};
+        background: rgba(${bootOv}, 0.84);
         box-shadow: 0 10px 34px rgba(0, 0, 0, 0.52), 0 0 24px ${glow};
       }
       #agy-boot-overlay .agy-card-corner {
@@ -853,9 +863,11 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
 
     let traceTargets = [];
     let longestTraceEl = null;
-    traceTargets = Array.from(iconOutlineSvg.querySelectorAll(
-      '#agy-sigil-stroke-group path, #agy-sigil-stroke-group circle, #agy-sigil-stroke-group ellipse, #agy-sigil-stroke-group rect, #agy-sigil-stroke-group polygon, #agy-sigil-stroke-group polyline, #agy-sigil-stroke-group line'
-    ));
+    if (iconOutlineSvg) {
+      traceTargets = Array.from(iconOutlineSvg.querySelectorAll(
+        '#agy-sigil-stroke-group path, #agy-sigil-stroke-group circle, #agy-sigil-stroke-group ellipse, #agy-sigil-stroke-group rect, #agy-sigil-stroke-group polygon, #agy-sigil-stroke-group polyline, #agy-sigil-stroke-group line'
+      ));
+    }
     let maxLen = -1;
     traceTargets.forEach((el) => {
       let len = 120;
@@ -913,6 +925,7 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
     }
 
     function triggerScanline() {
+      if (!hudScanline) return;
       hudScanline.classList.remove('sweep');
       void hudScanline.offsetWidth;
       hudScanline.classList.add('sweep');
@@ -923,6 +936,7 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
         clearInterval(window.__AGY_BOOT_HEX__);
         window.__AGY_BOOT_HEX__ = null;
       }
+      if (!hexColumn) return;
       hexColumn.classList.toggle('visible', active);
       if (!active) return;
       const gen = () => {
@@ -1114,14 +1128,20 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
     }
 
     window.__AGY_BOOT_CLOCK__ = setInterval(() => {
+      if (!hudClock) return;
       const sec = Math.floor((performance.now() - bootStartMs) / 1000);
       const mm = String(Math.floor(sec / 60)).padStart(2, '0');
       const ss = String(sec % 60).padStart(2, '0');
       hudClock.textContent = `WEB PROFILE 00:${mm}:${ss}`;
     }, 250);
 
+    // No max auto-dismiss timer: the show ends itself via finishBoot() at the
+    // end of the chain, and Skip / Esc exit manually. A fixed cap (was 3500ms,
+    // bug 2026-12-03) killed the show before stage 1 could even be clicked.
+
     showStage(0, false);
     window.__AGY_BOOT_TIMERS__.push(setTimeout(() => {
+      if (!splashSheen) return;
       splashSheen.classList.remove('run');
       void splashSheen.offsetWidth;
       splashSheen.classList.add('run');
@@ -1133,27 +1153,36 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
       triggerScanline();
     }, 2600));
 
-    document.getElementById('agy-btn-grant').addEventListener('click', (e) => {
-      if (currentStage !== 1 || grantTriggered) return;
-      grantTriggered = true;
-      e.currentTarget.classList.add('triggered');
-      playClickSfx(680, 0.06, 0.05);
-      playTawaVoice(1);
-      const st1 = document.getElementById('agy-stage-1');
-      window.__AGY_BOOT_TIMERS__.push(setTimeout(() => st1 && st1.classList.add('wipe-out'), 240));
-      window.__AGY_BOOT_TIMERS__.push(setTimeout(() => {
-        if (!overlay.isConnected || overlay.classList.contains('done')) return;
-        showStage(2, true);
-        stage2AutoTimer = setTimeout(() => triggerIdentityConfirm(false), 1150);
-        window.__AGY_BOOT_TIMERS__.push(stage2AutoTimer);
-      }, 580));
-    });
+    const grantBtnEl = document.getElementById('agy-btn-grant');
+    if (grantBtnEl) {
+      grantBtnEl.addEventListener('click', (e) => {
+        if (currentStage !== 1 || grantTriggered) return;
+        grantTriggered = true;
+        e.currentTarget.classList.add('triggered');
+        playClickSfx(680, 0.06, 0.05);
+        playTawaVoice(1);
+        const st1 = document.getElementById('agy-stage-1');
+        window.__AGY_BOOT_TIMERS__.push(setTimeout(() => st1 && st1.classList.add('wipe-out'), 240));
+        window.__AGY_BOOT_TIMERS__.push(setTimeout(() => {
+          if (!overlay.isConnected || overlay.classList.contains('done')) return;
+          showStage(2, true);
+          stage2AutoTimer = setTimeout(() => triggerIdentityConfirm(false), 1150);
+          window.__AGY_BOOT_TIMERS__.push(stage2AutoTimer);
+        }, 580));
+      });
+    }
 
-    document.getElementById('agy-btn-confirm').addEventListener('click', () => {
-      triggerIdentityConfirm(true);
-    });
+    const confirmBtnEl = document.getElementById('agy-btn-confirm');
+    if (confirmBtnEl) {
+      confirmBtnEl.addEventListener('click', () => {
+        triggerIdentityConfirm(true);
+      });
+    }
 
-    document.getElementById('agy-boot-skip').addEventListener('click', () => finishBoot(true));
+    const skipBtnEl = document.getElementById('agy-boot-skip');
+    if (skipBtnEl) {
+      skipBtnEl.addEventListener('click', () => finishBoot(true));
+    }
 
     window.__AGY_BOOT_KEYDOWN__ = (e) => {
       if (overlay.classList.contains('done')) return;

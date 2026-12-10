@@ -1,6 +1,6 @@
 # Antigravity Custom Theme Studio (`fusion-edition`)
 
-Bộ công cụ tùy biến toàn diện giao diện **Antigravity Desktop** với cơ chế **Unified Smoked Glass (Zero Live Blur)**, **Custom Theme Studio V2**, **AI Theme Designer (tự mở rộng ảnh 16:9 4K + trích bảng màu + vẽ ornament SVG)**, **Inline YouTube Music Player**, **Tự động đổi Icon & Favicon Antigravity theo Theme**, **Pet Neural Voice (`edge-tts`) đồng bộ từng nhân vật**, **Desktop Pet Overlay ngoài màn hình (chìm app vẫn chat được)**, và **Companion Pet `8×11` bám sát từng ảnh gốc**.
+Bộ công cụ tùy biến toàn diện giao diện **Antigravity Desktop** với cơ chế **Clear Optical Crystal Glass & OKLCH Harmony (Zero Live Blur)**, **Custom Theme Studio V2**, **AI Theme Designer (tự mở rộng ảnh 16:9 4K + trích bảng màu + vẽ ornament SVG)**, **Video Hình Nền Động (`cv2.remap` cử động trực tiếp chủ thể, mây/tóc/vành quỹ đạo + hiệu ứng theo bối cảnh)**, **Nút Ẩn/Hiện Khu Vực Trả Lời**, **Inline YouTube Music Player**, **Tự động đổi Icon & Favicon Antigravity theo Theme**, **Pet Neural Voice (`edge-tts`)**, và **Companion Pet `8×11` bám sát từng ảnh gốc**.
 
 <p align="center">
   <img src="docs/preview_showcase.gif" alt="Antigravity Theme Studio V2 Live Showcase" width="100%" />
@@ -24,19 +24,29 @@ Mỗi khi đổi theme, toàn bộ nhận diện gốc của Antigravity tự đ
 - **Icon Cửa sổ & Taskbar Windows (`WM_SETICON`):** Daemon tự tạo `themes/user_media/active_app_icon.ico` (PNG-in-ICO `128×128`) và gửi `SendMessageTimeoutW` (`WM_SETICON` nhỏ & lớn) vào cửa sổ Antigravity đang mở.
 - **Shortcut `.lnk` Desktop / Start Menu / Taskbar:** Tự động cập nhật `IconLocation` sang `active_app_icon.ico,0` và tự động khôi phục về `Antigravity.exe,0` khi chạy `scripts/uninstall.js`.
 
-### 3. Unified Smoked Glass UI & Swarm Sidecar Glass
-- **Zero Live Blur:** Toàn bộ sidebar, header, chat card, khung nhập nổi và Swarm Board sidecar dùng kính tối bán trong suốt có tương phản cao (`clearBackdrop`, `sidebarEnhanceText`), tuyệt đối không dùng `backdrop-filter: blur()` runtime nên cuộn mượt ở 4K.
-- **Swarm Board Sidecar (`plugin://swarm--swarm_board`):** Tự động áp dụng lớp kính trong suốt đồng bộ màu theme và ghim cố định header + thanh search bằng flex column, không bị trôi hay đè chữ.
+### 3. Clear Optical Crystal Glass, Font Theo Chủ Đề & Hiệu Ứng Mé Kính Khớp Chủ Đề
+- **Zero Live Blur:** Toàn bộ sidebar, header, chat card, khung nhập nổi và Swarm Board sidecar dùng kính pha lê trong suốt (`0.09–0.24` alpha + viền sáng Fresnel) không dùng `backdrop-filter: blur()` nên cuộn mượt ở 4K.
+- **Tương phản OKLCH & Typography Tiếng Việt:** Tự động tính chữ đọc rõ trên nền kính theo từng theme và nạp cặp font Google Fonts hỗ trợ đầy đủ tiếng Việt (`Cormorant Garamond`, `Be Vietnam Pro`, `Lora`, `Quicksand`, `Space Grotesk`, `Chakra Petch`, `JetBrains Mono`).
+- **Hiệu ứng khúc xạ/caustic theo chủ đề:** 6 bộ họa tiết mép kính (`water`, `celestial`, `cyber`, `pixel`, `botanical`, `editorial`) chỉ nằm sát mép trên/dưới, không che chữ.
+- **Ẩn/Hiện khu vực trả lời & Swarm Board Sidecar:** Nút mắt (`#agy-toggle-chat-feed-btn`) trên topbar giúp ẩn nhanh luồng hội thoại để xem hình nền, giữ nguyên hộp thoại `Search Conversations (Ctrl+K)` và làm trong suốt cả Swarm Board sidecar (`plugin://swarm--swarm_board`).
 
-### 4. Custom Theme Studio V2 & Tạo / Chau chuốt Theme từ Ảnh Bất Kỳ
-- **Tạo mới từ mọi loại ảnh:** Hỗ trợ ảnh dọc, ảnh vuông, ảnh độ phân giải rất nhỏ, ảnh PNG nền trong suốt hoặc ảnh sáng ban ngày (`normalizeTo4k16x9Webp` + `finalize4k16x9Wallpaper`).
-- **Tạo lại & Yêu cầu AGY chau chuốt bằng Text:** Nhập trực tiếp mô tả mong muốn (màu chủ đạo, style Pet, độ tối kính...) vào ô text ngay trên đầu Studio và bấm **Tạo lại / Chau chuốt** (hoặc nút `↻` trên từng preset card).
+### 4. Pipeline Video Hình Nền Động 7 Giai Đoạn & Custom Theme Studio V2
+- **Pipeline AI Video 7 Giai Đoạn (`4K 60fps`):**
+  1. **Giai đoạn 1–5 (`daemon/gemini_storyboard.py`):** Phân tích ngữ nghĩa 5 bước bằng Gemini Vision (Chủ thể → Ngữ cảnh → Hành động tại Frame 0 → Dự đoán hành động tiếp theo → Suy luận kịch bản vòng lặp).
+  2. **Giai đoạn 6 (`daemon/api_i2v.py`):** Sinh video chuyển động thực bằng **Wan 2.2 14B FLF2V** (First-Last Frame to Video) giữ liền mạch điểm đầu/cuối.
+  3. **Giai đoạn 7a (`daemon/video_qa.py`):** Cổng kiểm định tự động 7 tiêu chí (`streamIntegrity`, `temporalMotion`, `temporalStability`, `loopSeam`, `sourceFidelity`, `visionStoryboard`, `contentCheck` VLM cục bộ) trước khi xuất bản.
+  4. **Giai đoạn 7b (`daemon/video_upscale_4k.py`):** Trích xuất keyframe và nâng độ phân giải lên **4K (`3840×2160`) 60fps** H.264 mượt mà (RealESRGAN trên CUDA hoặc CPU 4K Detail Transfer).
+- **Cấu hình `HF_TOKEN` & Cơ chế Miễn phí Tích hợp (Tab `Cài đặt & HF Key`):**
+  - Nhập, lưu hoặc xóa `HF_TOKEN` trực tiếp trong giao diện Studio (`GET /api/hf-status` & `POST /api/hf-token`, lưu an toàn vào `.env`, chỉ hiển thị dạng che mờ): tài khoản **HF Free** (~5 phút/ngày ZeroGPU) hoặc **HF PRO** (~40 phút/ngày ZeroGPU).
+  - **Không cần key vẫn chạy miễn phí:** Khi chưa cấu hình `HF_TOKEN`, hệ thống dùng **ZeroGPU ẩn danh (~2 phút/ngày)** cho Cloud Wan 2.2 14B, đồng thời hỗ trợ tùy chọn fallback cục bộ (**Local 5B** / **Three.js**) khi người dùng chủ động chọn.
+- **Quản lý Preset & Xóa Hoàn Toàn (`Xóa hoàn toàn`):** Mỗi thẻ preset trong Studio đều có nút xóa vĩnh viễn (`.agy-perm-delete-preset-btn`, xác nhận 2 bước) gọi `POST /api/presets/delete-permanent` để xóa khỏi `themes/themes.json`, dọn asset không còn tham chiếu trong `themes/assets/*`, tự chuyển `activeTheme` nếu cần và build lại `dist/theme_payload.js`.
+- **Tạo & chau chuốt Theme từ ảnh bất kỳ:** Hỗ trợ ảnh dọc, ảnh vuông, ảnh trong suốt hoặc ảnh ban ngày giữ nguyên nội dung gốc (`normalizeTo4k16x9Webp`), kèm nút tạo lại/chau chuốt bằng text ngay trên đầu Studio.
 
 ### 5. Companion Pet `8×11` Bám Sát Ảnh Gốc & Floating Pet Composer
-- Khung nhập liệu tự co kéo chiều cao theo văn bản (không có thanh cuộn thừa), neo mượt dưới chân Pet hoặc đặt cuối màn hình.
+- Khung nhập liệu tự co kéo chiều cao theo văn bản (không có thanh cuộn thừa), neo mượt dưới chân Pet hoặc đặt cuối màn hình với thứ tự xếp lớp (`z-index` / stacking context) được sửa ổn định cho floating pet-docked composer.
 - Từng theme đi kèm bộ sprite sheet `8×11` (`1536×2288`) riêng phản ứng theo trạng thái `Idle / Run / Wave / Jump / Dizzy / Thinking / Ready` và dõi theo con trỏ chuột theo 16 hướng:
-  - **9 bộ Pet tích hợp sẵn:** *WLOP Cosmic (`Seraph`)*, *Furina Live (`Furina`)*, *Gemini-chan Live (`Yuki`)*, *Celestial Eclipse (`Solara`)*, *Luminous Grotto (`Lumia`)*, *Miku Cyber (`Miku`)*, *Midnight Obsidian (`Onyx`)*, *Codex Dark Pro (`Byte`)*, *Claude Warm Charcoal (`Solis`)*.
-  - **Hỗ trợ sinh Pet đồng bộ cho Custom Theme:** Tự động tạo sprite sheet `8×11` bám sát nhân vật/vật thể trong ảnh upload (ví dụ *Kaiju Crimson (`Kaiju`)*, *Pixel Kaiju (`Rexy`)*, *Phantom Voltage (`Volt` Gigantamax Gengar)*).
+  - **6 bộ Pet tích hợp sẵn theo 6 theme chuẩn:** *Gemini-chan Live (`Yuki`)*, *Furina Live (`Furina`)*, *WLOP Cosmic (`Seraph`)*, *Kaiju Crimson (`Kaiju`)*, *Pixel Kaiju (`Rexy`)*, *Phantom Voltage (`Volt` Gigantamax Gengar)*.
+  - **Hỗ trợ sinh Pet đồng bộ cho Custom Theme:** Tự động tạo sprite sheet `8×11` bám sát nhân vật/vật thể trong ảnh upload.
 
 ### 6. Pet Neural Voice (`edge-tts`) & Trình Tạo Voice Trực Tiếp Trong Studio
 Mỗi nhân vật Pet sở hữu bộ thoại neural riêng (`petVoices`), tự phát khi hoàn thành tác vụ, khi đổi theme hoặc khi bấm chuột phải vào Pet → **Nghe `<Pet>` nói**:
@@ -45,27 +55,18 @@ Mỗi nhân vật Pet sở hữu bộ thoại neural riêng (`petVoices`), tự 
 - **Tự động nhận diện ngôn ngữ (`vi` / `ja` / `en`):** Tự chuyển sang neural voice Tiếng Việt, Tiếng Nhật hoặc Tiếng Anh khớp từng dòng thoại bạn nhập; hỗ trợ bật/tắt **Đồng bộ Pet**, nghe thử hoặc xóa từng clip riêng lẻ.
 - **Tự động sinh Voice khi tạo Theme mới từ ảnh:** Cả luồng AI lẫn fallback cục bộ đều tự động tạo kèm 3 clip `.mp3` tại `themes/user_media/voices/` cho nhân vật Pet vừa sinh ra.
 
-### 7. Desktop Companion Pet Overlay Ngoài Màn Hình (`daemon/pet_overlay.py`)
-Khi thu nhỏ hoặc đẩy Antigravity xuống nền, Companion Pet tự động nổi trên Desktop để bạn theo dõi trạng thái & chat tiếp bất cứ lúc nào:
-- **Trong suốt & Always-On-Top (`WA_TranslucentBackground`):** Sử dụng cửa sổ PyQt không viền trong suốt click-through, hiển thị đúng sprite sheet `8×11`, đổi màu viền & nút theo `--primary` / `--secondary` của theme hiện tại và kéo thả tự do qua nhiều màn hình.
-- **3 chế độ thông minh (`desktopOverlayMode`):** *Tự hiện khi Antigravity chìm / thu nhỏ* (`auto` — mặc định), *Luôn hiện trên mọi cửa sổ* (`always`), hoặc *Tắt* (`off`), chỉnh nhanh trong tab `Pet, Voice & Chào` hoặc menu chuột phải của Pet.
-- **Chat thẳng với Antigravity & Voice/Reply Bubble kính 50%:** Bấm vào Pet để mở khung chat kính bán trong suốt 50%, gõ `Enter` để gửi trực tiếp vào Lexical composer của Antigravity qua `/api/overlay/chat`; bong bóng **Trả lời mới** tự bật khi có phản hồi rồi tự ẩn sau 6 giây (bấm lại vào Pet để xem lại), kèm nút **Nghe Pet nói (`🔊`)** và **Mở App (`↗`)**.
-
 ---
 
-## Bộ Preset Tích Hợp Sẵn (`themes/themes.json`)
+## Bộ 6 Preset Live Tinh Tuyển (`themes/themes.json`)
 
-| Theme | Nhân vật / Concept | Companion Pet (`8×11`) | SVG Ornament & Corner |
+| Theme | Nhân vật / Concept | Companion Pet (`8×11`) | Nền Động / Asset |
 | --- | --- | --- | --- |
-| **WLOP Cosmic** | *WLOP // Concerto* — Cosmic Violin & Starlight | `Seraph` (Váy đen, búi tóc trâm vàng, vĩ cầm cyan) | `wlop_corner.svg` / `wlop_ornament.svg` |
-| **Furina Live** | *Fontaine // Furina* — Áo ngủ bạch lam & ahoge | `Furina` (Áo trắng cổ xanh, tóc bạch-lam xoắn ahoge) | `furina_corner.svg` / `furina_ornament.svg` |
-| **Gemini-chan Live** | *Gemini-chan // Live* — Snowy Violet MP4 | `Yuki` (Tóc tím-hồng, tai mèo, kẹp 4 sao, khăn caro) | `gemini_chan_corner.svg` / `gemini_chan_ornament.svg` |
-| **Celestial Eclipse** | *Celestial // Eclipse* — Hắc tinh cầu & quỹ đạo sao | `Solara` (Tinh cầu nhật thực & vành đai quỹ đạo sao) | `celestial_corner.svg` / `celestial_ornament.svg` |
-| **Luminous Grotto** | *Luminous // Grotto* — Hang động phát sáng & Automaton | `Lumia` (Chibi Golem đá xám đội 3 mầm phát sáng ngọc lam) | `luminous_grotto_corner.svg` / `luminous_grotto_ornament.svg` |
-| **Miku Cyber** | *Miku // Stage* — Cyber Acrylic & Video 1080p | `Miku` (Váy trắng đi biển, mũ rộng vành & twin-tail xanh ngọc) | `miku_corner.svg` / `miku_ornament.svg` |
-| **Midnight Obsidian** | *Midnight // Obsidian* — Hắc thạch & Pure CSS siêu nhẹ | `Onyx` (Cáo Obsidian đen tai xanh ánh bạc) | `midnight_obsidian_corner.svg` / `midnight_obsidian_ornament.svg` |
-| **Codex Dark Pro** | *Codex // Dark* — Concentric Telemetry & Deep Carbon | `Byte` (Bot tròn 2 râu ăng-ten ngọc & kính visor cyan) | `codex_corner.svg` / `codex_ornament.svg` |
-| **Claude Warm Charcoal** | *Claude // Charcoal* — Editorial Typography & Warm Carbon | `Solis` (Chú cáo/gấu trúc nhỏ màu cam ấm hổ phách) | `claude_corner.svg` / `claude_ornament.svg` |
+| **Gemini-chan Live** | *Gemini-chan // Live* — Snowy Violet MP4 | `Yuki` (Tóc tím-hồng, tai mèo, kẹp 4 sao, khăn caro) | Video MP4 + `gemini_chan_corner.svg` / `gemini_chan_ornament.svg` |
+| **Furina Live** | *Fontaine // Furina* — Áo ngủ bạch lam & ahoge | `Furina` (Áo trắng cổ xanh, tóc bạch-lam xoắn ahoge) | Video MP4 + `furina_corner.svg` / `furina_ornament.svg` |
+| **WLOP Cosmic** | *WLOP // Concerto* — Cosmic Violin & Starlight | `Seraph` (Váy đen, búi tóc trâm vàng, vĩ cầm cyan) | `wlop_cosmic_live.mp4` + `wlop_corner.svg` / `wlop_ornament.svg` |
+| **Kaiju Crimson** | *Kaiju // Crimson* — Pixel Kaiju & Sunset Skyline | `Kaiju` (Chibi Kaiju pixel vây lửa đỏ cam) | `kaiju_crimson_live.mp4` + Inline SVG pixel crimson ornament |
+| **Pixel Kaiju** | *Pixel // Kaiju* — Pop-Art Kaiju Cityscape | `Rexy` (Chibi Kaiju ngọc lam vây phát sáng) | `pixel_kaiju_live.mp4` + Inline SVG pixel teal ornament |
+| **Phantom Voltage** | *Phantom // Voltage* — Gigantamax Phantom & Lightning | `Volt` (Gigantamax Gengar tím điện quang) | `phantom_voltage_live.mp4` + Inline SVG cyber voltage ornament |
 
 ---
 
@@ -87,23 +88,25 @@ Khi thu nhỏ hoặc đẩy Antigravity xuống nền, Companion Pet tự độn
 
 ### Yêu cầu
 - **Node.js >= 22** (có sẵn `WebSocket` native trong runtime)
-- **Python 3 + `Pillow` + `edge-tts` + `PyQt6`** (`pip install pillow edge-tts pyqt6`) để xử lý ảnh 4K WebP, sprite atlas, tổng hợp giọng nói neural cho Pet và chạy Desktop Pet Overlay ngoài màn hình
-- **Antigravity Desktop** chạy kèm CDP port (`--remote-debugging-port=0` — script cài đặt trên Windows tự cấu hình shortcut khởi động kèm Prelaunch Boot HUD)
+- **Python 3 + `requirements.txt`** (`pillow`, `numpy`, `opencv-python-headless`, `edge-tts`) + **`ffmpeg`** (script `install-win.ps1` tự kiểm tra & cài gói Python khi thiếu)
+- **Antigravity Desktop** chạy kèm CDP port (`--remote-debugging-port=0` — script cài đặt trên Windows tự vá shortcut Desktop/Start Menu/Taskbar giữ nguyên Launch gốc)
 
-### Cài đặt trên Windows (PowerShell)
+### Cài đặt nhanh một lần (Windows)
+- Nhấp đúp **[install.bat](install.bat)** hoặc chạy trong PowerShell:
 ```powershell
-node scripts/build_payload.js
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-win.ps1
 ```
 
-Daemon chạy nền qua `wscript.exe` (`daemon/theme_daemon.js`), mở media server cục bộ tại `http://127.0.0.1:47821`, tự inject `dist/theme_payload.js` và hot-reload mỗi khi build lại.
+Daemon chạy nền qua `wscript.exe` (`daemon/theme_daemon.js`), mở media server cục bộ tại `http://127.0.0.1:47821`, tự inject `dist/theme_payload.js` và hot-reload mỗi khi build lại. Trên Windows, `install-win.ps1` đăng ký **Windows Scheduled Task** (`AntigravityCustomTheme`) kích hoạt khi đăng nhập kèm watchdog kiểm tra mỗi 5 phút để daemon tự động duy trì xuyên suốt các lần khởi động lại; đồng thời **Boot HUD** (`engine/boot.js`) chờ `DOMContentLoaded`, tự retry nạp module nền và bảo vệ trạng thái `#agy-boot-overlay` để khởi động sạch không lỗi JS/DOM.
 
-### Kiểm tra sức khỏe qua CDP
+### Kiểm tra sức khỏe & cài đặt (`doctor.js` + `verify_cdp.js`)
 ```powershell
+node scripts/doctor.js
 node scripts/verify_cdp.js
 ```
 
 ### Gỡ cài đặt hoàn toàn
+- Nhấp đúp **[uninstall.bat](uninstall.bat)** hoặc chạy:
 ```powershell
 node scripts/uninstall.js
 ```
@@ -113,11 +116,12 @@ Lệnh gỡ tắt daemon, dọn entry khởi động cùng Windows, gỡ sạch 
 
 ## Cấu trúc mã nguồn chính
 
-- `engine/core.js`: Engine UI chính (Unified Glass CSS, Custom Theme Studio V2, Companion Pet `8×11`, Compact Composer, Inline YouTube Music Bar, Dynamic App Icon & Favicon).
-- `daemon/theme_daemon.js`: CDP auto-attach, hot-reload, local media server (`:47821`), Win32 `WM_SETICON` + `.lnk` icon sync (`agyUpdateAppIcon`), YouTube Search/Resolve bridge & Swarm Board glass bridge.
+- `engine/core.js`: Engine UI chính (Unified Glass CSS, Custom Theme Studio V2, tab `Cài đặt & HF Key`, xóa preset vĩnh viễn, Companion Pet `8×11`, Compact/Floating Pet Composer, Inline YouTube Music Bar, Dynamic App Icon & Favicon).
+- `engine/boot.js` & `engine/reveal.js`: Boot HUD khởi động (`#agy-boot-overlay`) và hiệu ứng reveal mượt mà sau khi tải theme.
+- `daemon/theme_daemon.js`: CDP auto-attach, hot-reload, local media server (`:47821`), API `/api/presets/delete-permanent`, `/api/hf-status`, `/api/hf-token`, Win32 `WM_SETICON` + `.lnk` icon sync (`agyUpdateAppIcon`), YouTube Search/Resolve bridge & Swarm Board glass bridge.
+- `daemon/gemini_storyboard.py`, `daemon/api_i2v.py`, `daemon/video_qa.py`, `daemon/video_upscale_4k.py`: Pipeline AI video wallpaper 7 giai đoạn (`5-stage Gemini Vision -> Wan 2.2 14B FLF2V -> 7-check QA gate -> 4K 60fps upscale`).
 - `daemon/theme_designer.js`: Thiết kế & chau chuốt theme từ ảnh bất kỳ (gọi AI qua `design_prompt.md` + local fallback `buildLocalTheme` có hỗ trợ ảnh trong suốt & ảnh dọc/nhỏ).
 - `daemon/pet_generator.js`: Sinh & kiểm định sprite atlas `8×11` (`1536×2288`) và brand logo `256×256`.
 - `daemon/voice_generator.js`: Tổng hợp giọng nói nhân vật neural MP3 (`edge-tts`) tự nhận diện ngôn ngữ `vi`/`ja`/`en` theo profile của từng Pet.
-- `daemon/pet_overlay.py`: Ứng dụng Desktop Companion Pet Overlay trong suốt (`PyQt6`/`PyQt5`), tự hiện khi Antigravity chìm/thu nhỏ và cho phép chat thẳng qua HTTP/CDP bridge.
 - `scripts/build_payload.js`: Inline toàn bộ CSS/JS & SVG ornaments từ `themes/assets/` vào `dist/theme_payload.js`.
-- `themes/themes.json`: Cấu hình đầy đủ của 9 theme mặc định kèm `dynamicPack`, `vfxSpec`, `workIdentity`, `petDirective`.
+- `themes/themes.json`: Cấu hình đầy đủ của 6 live preset tinh tuyển kèm `dynamicPack`, `vfxSpec`, `workIdentity`, `petDirective`.

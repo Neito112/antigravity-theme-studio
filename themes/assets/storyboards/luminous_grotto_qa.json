@@ -1,0 +1,87 @@
+{
+  "ok": true,
+  "passed": true,
+  "score": 88.9,
+  "video": "C:\\Users\\HOMIE\\AppData\\Local\\Temp\\agy_7stage_luminous_grotto_gLCqNe\\luminous_grotto_stage6_60fps_try0.mp4",
+  "stream": {
+    "width": 832,
+    "height": 480,
+    "fps": 60.0,
+    "frameCount": 242,
+    "durationSec": 4.033
+  },
+  "checks": {
+    "streamIntegrity": {
+      "ok": true,
+      "width": 832,
+      "height": 480,
+      "fps": 60.0,
+      "frameCount": 242,
+      "durationSec": 4.033
+    },
+    "temporalMotion": {
+      "ok": true,
+      "zero_step_ratio": 0.0,
+      "mean_consec_mad": 0.8359,
+      "mean_step_mad": 6.599,
+      "median_step_mad": 2.062,
+      "max_dev_f0": 56.436,
+      "mean_flow_px": 0.129,
+      "flow_spatial_std_px": 0.182,
+      "frozen_interval_ratio": 0.0,
+      "subjectFlow": {
+        "subjectFlowMean": 0.099,
+        "bgFlowMean": 0.13,
+        "ratio": 0.764,
+        "animatedParts": [
+          "head tilt",
+          "hair shifting in breeze",
+          "subtle breathing torso"
+        ]
+      }
+    },
+    "temporalStability": {
+      "ok": true,
+      "max_step_mad": 24.794,
+      "spike_ratio": 12.024,
+      "flicker_ratio": 0.0
+    },
+    "loopSeam": {
+      "ok": true,
+      "seam_mad": 3.946,
+      "seam_corr": 0.9963,
+      "allow_open_seam": false
+    },
+    "sourceFidelity": {
+      "ok": true,
+      "checked": true,
+      "src_mad": 16.021,
+      "src_corr": 0.8978
+    },
+    "visionStoryboard": {
+      "ok": true,
+      "ran": true,
+      "model": "gemini-3.5-flash-lite",
+      "scores": {
+        "subjectPreservation": 9.0,
+        "motionRealism": 8.0,
+        "storyboardAlignment": 9.0,
+        "artifactFree": 9.0
+      },
+      "averageScore": 8.75,
+      "verdict": "pass",
+      "notes": "The characters and bioluminescent environment maintain high visual fidelity and style consistency across the cycle."
+    },
+    "contentCheck": {
+      "ok": true,
+      "ran": false,
+      "reason": "Ollama HTTP 404 for model gemma3:12b (run: ollama pull gemma3:12b)",
+      "skipped": true
+    }
+  },
+  "reasons": [],
+  "warnings": [
+    "Subject moves less than background (subject_flow=0.099px, bg_flow=0.130px, ratio=0.76) - background drift dominates; subject may look static",
+    "Content check skipped (optional local Ollama unavailable: Ollama HTTP 404 for model gemma3:12b (run: ollama pull gemma3:12b))"
+  ]
+}

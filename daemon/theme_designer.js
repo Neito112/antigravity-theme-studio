@@ -6,16 +6,20 @@
  * antigravity-custom-theme skill does by hand. No API key needed.
  */
 
+const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const { generatePetSprite, generateBrandLogo, buildFallbackResult, buildLogoFallbackResult, FALLBACK_SPRITE_URL } = require('./pet_generator');
 const { generatePetVoiceClips } = require('./voice_generator');
+const { generateWallpaperVideo } = require('./video_wallpaper_generator');
+const { generateHyperframesVideo, exportHyperframesProject } = require('./hyperframes_wallpaper');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const THEMES_JSON = path.join(ROOT_DIR, 'themes', 'themes.json');
 const USER_MEDIA_DIR = path.join(ROOT_DIR, 'themes', 'user_media');
+const HYPERFRAMES_ASSETS_DIR = path.join(ROOT_DIR, 'themes', 'assets', 'hyperframes');
 const DEFAULT_SIGIL_SVG_INNER = '<path d="M12 2.4L15.6 6.2L19.8 7.8L18.2 12L19.8 16.2L15.6 17.8L12 21.6L8.4 17.8L4.2 16.2L5.8 12L4.2 7.8L8.4 6.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none"/><path d="M12 6.2L14.5 9.8L17.8 12L14.5 14.2L12 17.8L9.5 14.2L6.2 12L9.5 9.8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" fill="none"/><path d="M12 2.4V6.2M12 17.8V21.6M4.2 12H6.2M17.8 12H19.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/><polygon points="12,9.4 14.6,12 12,14.6 9.4,12" stroke="currentColor" stroke-width="1.2" fill="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="4.4" r="0.8" fill="currentColor" stroke="none"/>';
 
 const TARGET_W = 3840;
@@ -422,6 +426,7 @@ const BASE_PROPERTIES = {
     dynamicPack: DYNAMIC_PACK_SCHEMA,
     vfxSpec: VFX_SPEC_SCHEMA,
     petDirective: PET_DIRECTIVE_SCHEMA,
+    videoMotionPrompt: STR,
     generatedImagePath: STR
 };
 
@@ -476,136 +481,558 @@ function hexToRgbTuple(hex, fallback = [148, 163, 184]) {
     return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 }
 
-function buildSurfaceTokens(primaryHex, secondaryHex, overlayRgb) {
-    const ov = overlayRgb || '7, 11, 20';
+function srgbToLinear(c) {
+    const x = Math.max(0, Math.min(1, c / 255));
+    return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+}
+
+function linearToSrgb(x) {
+    const v = Math.max(0, Math.min(1, x));
+    const s = v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+    return Math.round(Math.max(0, Math.min(255, s * 255)));
+}
+
+function rgbToOklab(r, g, b) {
+    const lr = srgbToLinear(r), lg = srgbToLinear(g), lb = srgbToLinear(b);
+    const l = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb;
+    const m = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb;
+    const s = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb;
+    const l_ = Math.cbrt(l), m_ = Math.cbrt(m), s_ = Math.cbrt(s);
+    return [
+        0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
+        1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
+        0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
+    ];
+}
+
+function rgbToOklch(r, g, b) {
+    const [L, a, bb] = rgbToOklab(r, g, b);
+    const C = Math.hypot(a, bb);
+    let h = Math.atan2(bb, a) * (180 / Math.PI);
+    if (h < 0) h += 360;
+    return [L, C, h];
+}
+
+function oklabToLinearRgb(L, a, b) {
+    const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+    const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+    const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+    const l = l_ * l_ * l_, m = m_ * m_ * m_, s = s_ * s_ * s_;
+    return [
+        +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+        -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
+    ];
+}
+
+function oklchToRgb(L, C, hDeg) {
+    const Lc = Math.max(0, Math.min(1, L));
+    const rad = (((hDeg % 360) + 360) % 360) * (Math.PI / 180);
+    const cosH = Math.cos(rad), sinH = Math.sin(rad);
+    const inGamut = (c) => {
+        const [lr, lg, lb] = oklabToLinearRgb(Lc, c * cosH, c * sinH);
+        return lr >= -1e-4 && lr <= 1.0001 && lg >= -1e-4 && lg <= 1.0001 && lb >= -1e-4 && lb <= 1.0001;
+    };
+    let useC = Math.max(0, C);
+    if (!inGamut(useC)) {
+        let lo = 0, hi = useC;
+        for (let i = 0; i < 14; i++) {
+            const mid = (lo + hi) * 0.5;
+            if (inGamut(mid)) lo = mid;
+            else hi = mid;
+        }
+        useC = lo;
+    }
+    const [lr, lg, lb] = oklabToLinearRgb(Lc, useC * cosH, useC * sinH);
+    return [linearToSrgb(lr), linearToSrgb(lg), linearToSrgb(lb)];
+}
+
+function hueDistDeg(h1, h2) {
+    const d = Math.abs((((h1 - h2) % 360) + 360) % 360);
+    return Math.min(d, 360 - d);
+}
+
+function rgbToHex(rgb) {
+    return '#' + rgb.map((c) => Math.max(0, Math.min(255, Math.round(c))).toString(16).padStart(2, '0')).join('');
+}
+
+function relLum(rgb) {
+    return 0.2126 * srgbToLinear(rgb[0]) + 0.7152 * srgbToLinear(rgb[1]) + 0.0722 * srgbToLinear(rgb[2]);
+}
+
+function contrastRatio(c1, c2) {
+    const l1 = relLum(c1), l2 = relLum(c2);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+function obsidianChromaCap(hDeg) {
+    const h = ((hDeg % 360) + 360) % 360;
+    // Pure Zero-Chalk Crystal Glass chroma caps: vivid stained glass clarity with zero gray-white chalk
+    if (h >= 82 && h <= 138) return { targetC: 0.090, maxC: 0.125 };
+    if (h >= 15 && h < 82) return { targetC: 0.115, maxC: 0.155 };
+    if (h > 138 && h <= 265) return { targetC: 0.125, maxC: 0.165 };
+    return { targetC: 0.130, maxC: 0.175 };
+}
+
+function tuneAccentHex(hex, isLight = false, minCr = 5.5, opts = {}) {
+    const allowNeutral = Boolean(opts && opts.allowNeutral);
+    const raw = hexToRgbTuple(hex, isLight ? [37, 99, 235] : [125, 211, 252]);
+    let [L, C, h] = rgbToOklch(raw[0], raw[1], raw[2]);
+    const bgRef = isLight ? [246, 248, 252] : [20, 22, 28];
+
+    // Preserve crisp silver / champagne / high-value tinted highlights for secondary (e.g. #e2e8f0, #f1cdd6)
+    if (isLight) {
+        if (C < 0.042) {
+            if (!allowNeutral) return '#2563eb';
+            if (L >= 0.29 && L <= 0.49 && contrastRatio(raw, bgRef) >= minCr) return rgbToHex(raw);
+            return rgbToHex(oklchToRgb(Math.max(0.30, Math.min(0.45, L)), Math.min(0.03, C), h));
+        }
+        if (L >= 0.35 && L <= 0.57 && C >= 0.102 && C <= 0.228 && contrastRatio(raw, bgRef) >= minCr) {
+            return rgbToHex(raw);
+        }
+        L = Math.max(0.38, Math.min(0.55, L));
+        C = Math.max(0.115, Math.min(0.20, C));
+        for (let i = 0; i < 24; i++) {
+            const cand = oklchToRgb(L, C, h);
+            if (contrastRatio(cand, bgRef) >= minCr) return rgbToHex(cand);
+            L = Math.max(0.26, L - 0.02);
+        }
+        return rgbToHex(oklchToRgb(L, C, h));
+    }
+
+    if (allowNeutral && C <= 0.085 && L >= 0.79 && L <= 0.95 && contrastRatio(raw, bgRef) >= minCr) {
+        return rgbToHex(raw);
+    }
+    if (C < 0.018) {
+        if (allowNeutral) {
+            if (L >= 0.82 && L <= 0.95 && contrastRatio(raw, bgRef) >= minCr) return rgbToHex(raw);
+            return rgbToHex(oklchToRgb(Math.max(0.85, Math.min(0.91, L)), Math.min(0.035, C), h));
+        }
+        return '#7dd3fc';
+    }
+    if (allowNeutral && C < 0.042) {
+        return rgbToHex(oklchToRgb(Math.max(0.85, Math.min(0.91, L)), Math.min(0.035, C), h));
+    }
+
+    // Dark mode OKLCH normalization — strictly idempotent with 8-bit sRGB quantization margin
+    const isWarmGold = h >= 68 && h <= 108;
+    const minL = 0.68;
+    const maxL = isWarmGold ? 0.87 : 0.85;
+    const minC = allowNeutral ? 0.05 : 0.105;
+    const maxC = isWarmGold ? 0.195 : 0.215;
+    if (L >= minL - 0.01 && L <= maxL + 0.01 && C >= minC - 0.008 && C <= maxC + 0.008 && contrastRatio(raw, bgRef) >= minCr) {
+        return rgbToHex(raw);
+    }
+
+    L = Math.max(0.72, Math.min(isWarmGold ? 0.84 : 0.80, L));
+    C = Math.max(allowNeutral ? 0.06 : 0.115, Math.min(0.185, C));
+    for (let i = 0; i < 24; i++) {
+        const cand = oklchToRgb(L, C, h);
+        if (contrastRatio(cand, bgRef) >= minCr) return rgbToHex(cand);
+        if (L < 0.90) L = Math.min(0.90, L + 0.02);
+        else C = Math.max(0.06, C - 0.015);
+    }
+    return rgbToHex(oklchToRgb(L, C, h));
+}
+
+function buildSafeObsidianRgb(targetL, targetC, hDeg) {
+    let c = Math.max(0, targetC);
+    let rgb = oklchToRgb(targetL, c, hDeg);
+    for (let i = 0; i < 10; i++) {
+        const minCh = Math.min(rgb[0], rgb[1], rgb[2]);
+        const maxCh = Math.max(rgb[0], rgb[1], rgb[2]);
+        if (minCh <= 22 && maxCh >= 72 && maxCh <= 145) break;
+        c = maxCh > 145 ? Math.max(0.025, c * 0.90) : Math.min(0.18, c * 1.12);
+        rgb = oklchToRgb(targetL, c, hDeg);
+    }
+    return rgb;
+}
+
+function sanitizeOverlayRgb(rawOv, primaryHex, isLight = false) {
+    const [pR, pG, pB] = hexToRgbTuple(primaryHex, [125, 211, 252]);
+    const [, pC, pH] = rgbToOklch(pR, pG, pB);
+    if (isLight) {
+        const rgb = oklchToRgb(0.97, pC < 0.04 ? 0.005 : 0.012, pH);
+        return rgb.map((c) => Math.max(236, Math.min(252, c))).join(', ');
+    }
+    if (typeof rawOv === 'string') {
+        const parts = rawOv.split(',').map((x) => parseInt(x.trim(), 10));
+        if (parts.length === 3 && parts.every((n) => Number.isFinite(n))) {
+            const [bL, bC, bH] = rgbToOklch(parts[0], parts[1], parts[2]);
+            const cap = obsidianChromaCap(bC >= 0.012 ? bH : pH);
+            const maxCh = Math.max(...parts);
+            const minCh = Math.min(...parts);
+            // Strictly idempotent fast path when already inside Pure Zero-Chalk Crystal envelope
+            if (bL >= 0.24 && bL <= 0.44 && minCh >= 4 && minCh <= 26 && maxCh >= 72 && maxCh <= 145) {
+                return parts.join(', ');
+            }
+            const useH = bC >= 0.012 ? bH : (pC >= 0.035 ? pH : 250);
+            const useCap = obsidianChromaCap(useH);
+            const targetL = 0.33;
+            const targetC = bC < 0.012
+                ? 0.020
+                : Math.min(useCap.maxC, Math.max(useCap.targetC, bC));
+            return buildSafeObsidianRgb(targetL, targetC, useH).join(', ');
+        }
+    }
+    if (pC < 0.035) {
+        return buildSafeObsidianRgb(0.36, 0.020, 250).join(', ');
+    }
+    const cap = obsidianChromaCap(pH);
+    return buildSafeObsidianRgb(0.33, cap.targetC, pH).join(', ');
+}
+
+function buildFrameBgGradient(pRgb, sRgb, isLight = false) {
+    const [, pC, pH] = rgbToOklch(pRgb[0], pRgb[1], pRgb[2]);
+    const [, sC, sH] = rgbToOklch(sRgb[0], sRgb[1], sRgb[2]);
+    const dh = hueDistDeg(pH, sH);
+    const pStr = `${pRgb[0]}, ${pRgb[1]}, ${pRgb[2]}`;
+    const sStr = `${sRgb[0]}, ${sRgb[1]}, ${sRgb[2]}`;
+    // Avoid muddy gray/olive sRGB midpoints across >85deg complementary hue gaps
+    if (sC >= 0.055 && dh > 85) {
+        const bridge = oklchToRgb(isLight ? 0.92 : 0.90, Math.min(0.045, pC * 0.28), pH);
+        const bStr = `${bridge[0]}, ${bridge[1]}, ${bridge[2]}`;
+        return `linear-gradient(135deg, rgba(${pStr}, 0.64) 0%, rgba(${bStr}, 0.46) 50%, rgba(${sStr}, 0.54) 100%)`;
+    }
+    return `linear-gradient(135deg, rgba(${pStr}, 0.62) 0%, rgba(${sStr}, 0.44) 50%, rgba(${pStr}, 0.56) 100%)`;
+}
+
+function buildSurfaceTokens(primaryHex, secondaryHex, overlayRgb, isLight = false, opts = {}) {
+    const ov = sanitizeOverlayRgb(overlayRgb, primaryHex, isLight);
     const ovNums = ov.split(',').map((x) => Math.max(0, Math.min(255, parseInt(x.trim(), 10) || 0)));
-    const [oR, oG, oB] = ovNums.length === 3 ? ovNums : [7, 11, 20];
-    const [pR, pG, pB] = hexToRgbTuple(primaryHex, [148, 163, 184]);
-    const [sR, sG, sB] = hexToRgbTuple(secondaryHex, [203, 213, 225]);
-    const ovDeep = `${Math.max(3, Math.round(oR * 0.65))}, ${Math.max(3, Math.round(oG * 0.65))}, ${Math.max(3, Math.round(oB * 0.65))}`;
-    const ovCard = `${Math.min(34, Math.round(oR * 0.92 + pR * 0.06))}, ${Math.min(34, Math.round(oG * 0.92 + pG * 0.06))}, ${Math.min(34, Math.round(oB * 0.92 + pB * 0.06))}`;
-    const ovBtn = `${Math.min(42, Math.round(oR * 0.88 + pR * 0.11))}, ${Math.min(42, Math.round(oG * 0.88 + pG * 0.11))}, ${Math.min(42, Math.round(oB * 0.88 + pB * 0.11))}`;
+    const [oR, oG, oB] = ovNums.length === 3 ? ovNums : (isLight ? [244, 247, 252] : [14, 44, 106]);
+    const pRgb = hexToRgbTuple(primaryHex, isLight ? [37, 99, 235] : [125, 211, 252]);
+    const sRgb = hexToRgbTuple(secondaryHex, isLight ? [99, 102, 241] : [226, 232, 240]);
+    const [pR, pG, pB] = pRgb;
+    const [sR, sG, sB] = sRgb;
+    const frameBg = buildFrameBgGradient(pRgb, sRgb, isLight);
+    const brightBoost = (opts && opts.brightBackdrop) ? 0.06 : 0;
+
+    if (isLight) {
+        const ovSoft = `${Math.max(230, oR - 6)}, ${Math.max(232, oG - 5)}, ${Math.max(238, oB - 3)}`;
+        return {
+            glow: `rgba(${pR}, ${pG}, ${pB}, 0.22)`,
+            secondaryGlow: `rgba(${sR}, ${sG}, ${sB}, 0.16)`,
+            bg: `linear-gradient(145deg, rgba(${ov}, 0.90) 0%, rgba(${ovSoft}, 0.94) 100%)`,
+            frameBg,
+            borderColor: `rgba(${pR}, ${pG}, ${pB}, 0.30)`,
+            innerBorder: `1px solid rgba(${pR}, ${pG}, ${pB}, 0.18)`,
+            overlayRgb: ov,
+            sidebarBg: `rgba(${ov}, 0.74)`,
+            sidebarHoverBg: `rgba(${pR}, ${pG}, ${pB}, 0.12)`,
+            aiCardBg: `rgba(${ov}, 0.88)`,
+            aiCardBorder: `rgba(${pR}, ${pG}, ${pB}, 0.20)`,
+            headerBg: `rgba(${ov}, 0.78)`,
+            headerBorder: `rgba(${pR}, ${pG}, ${pB}, 0.16)`,
+            btnBg: `rgba(${ovSoft}, 0.85)`,
+            inputGlassBg: `rgba(${ov}, 0.88)`,
+            inputCardBg: `linear-gradient(145deg, rgba(${ov}, 0.94) 0%, rgba(${ovSoft}, 0.96) 100%)`,
+            modalBg: `rgba(${ov}, 0.97)`,
+            modalHeaderBg: `rgba(${ovSoft}, 0.92)`,
+            cardBg: `rgba(${ov}, 0.86)`,
+            cardSelectedBg: `rgba(${pR}, ${pG}, ${pB}, 0.16)`,
+        pillBg: `rgba(${ov}, 0.88)`,
+            pillHoverBg: `rgba(${pR}, ${pG}, ${pB}, 0.14)`,
+            pillBorder: `rgba(${pR}, ${pG}, ${pB}, 0.28)`,
+            textColor: '#0f172a',
+            uiTextColor: '#0f172a',
+            uiMutedColor: '#475569',
+            headingColor: '#1e293b',
+            pillTextColor: '#0f172a',
+            textShadowRgb: '255, 255, 255',
+        };
+    }
+
+    // 5-plane OKLCH Pure Crystal Liquid Glass hierarchy with diagonal white specular glare
+    const [oL, oC, oH] = rgbToOklch(oR, oG, oB);
+    const [, , pH] = rgbToOklch(pR, pG, pB);
+    const ovDeep = oklchToRgb(Math.max(0.22, oL - 0.07), oC * 0.95, oH).join(', ');
+    const ovCard = oklchToRgb(Math.min(0.42, oL + 0.045), Math.min(0.17, oC * 1.12), oH).join(', ');
+    const ovHeader = oklchToRgb(Math.min(0.43, oL + 0.055), Math.min(0.17, oC * 1.14), oH).join(', ');
+    const ovElevated = oklchToRgb(Math.min(0.46, oL + 0.080), Math.min(0.18, oC * 1.18), oH).join(', ');
+
+    const bodyInkHex = rgbToHex(oklchToRgb(0.975, 0.014, pH));
+    const mutedInkHex = rgbToHex(oklchToRgb(0.915, 0.030, pH));
+    const headingInkHex = rgbToHex(oklchToRgb(0.89, 0.115, pH));
+    const shadowRgbStr = oklchToRgb(0.11, Math.min(0.04, oC * 0.45), oH).join(', ');
+
+    const aSideHi = Number(Math.min(0.18, 0.09 + brightBoost).toFixed(2));
+    const aSideLo = Number(Math.min(0.24, 0.16 + brightBoost).toFixed(2));
+    const aCardHi = Number(Math.min(0.24, 0.14 + brightBoost).toFixed(2));
+    const aCardLo = Number(Math.min(0.32, 0.22 + brightBoost).toFixed(2));
+
     return {
-        glow: `rgba(${pR}, ${pG}, ${pB}, 0.28)`,
-        secondaryGlow: `rgba(${sR}, ${sG}, ${sB}, 0.20)`,
-        bg: `linear-gradient(145deg, rgba(${ov}, 0.92) 0%, rgba(${ovDeep}, 0.96) 100%)`,
-        frameBg: `linear-gradient(135deg, rgba(${pR}, ${pG}, ${pB}, 0.78) 0%, rgba(${sR}, ${sG}, ${sB}, 0.52) 50%, rgba(${pR}, ${pG}, ${pB}, 0.68) 100%)`,
-        borderColor: `rgba(${pR}, ${pG}, ${pB}, 0.36)`,
-        innerBorder: `1px solid rgba(${pR}, ${pG}, ${pB}, 0.20)`,
+        glow: `rgba(${pR}, ${pG}, ${pB}, 0.22)`,
+        secondaryGlow: `rgba(${sR}, ${sG}, ${sB}, 0.16)`,
+        bg: `linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(${ovElevated}, 0.22) 30%, rgba(${ov}, 0.32) 100%)`,
+        frameBg,
+        borderColor: 'rgba(255, 255, 255, 0.36)',
+        innerBorder: '1px solid rgba(255, 255, 255, 0.30)',
         overlayRgb: ov,
-        sidebarBg: `rgba(${ov}, 0.58)`,
-        sidebarHoverBg: `rgba(${pR}, ${pG}, ${pB}, 0.18)`,
-        aiCardBg: `rgba(${ovDeep}, 0.88)`,
-        aiCardBorder: `rgba(${sR}, ${sG}, ${sB}, 0.20)`,
-        headerBg: `rgba(${ov}, 0.58)`,
-        headerBorder: `rgba(${pR}, ${pG}, ${pB}, 0.16)`,
-        btnBg: `rgba(${ovBtn}, 0.76)`,
-        inputGlassBg: `rgba(${ov}, 0.84)`,
-        inputCardBg: `linear-gradient(145deg, rgba(${ov}, 0.90) 0%, rgba(${ovDeep}, 0.96) 100%)`,
-        modalBg: `rgba(${ovDeep}, 0.97)`,
-        modalHeaderBg: `rgba(${ov}, 0.92)`,
-        cardBg: `rgba(${ovCard}, 0.80)`,
-        cardSelectedBg: `rgba(${pR}, ${pG}, ${pB}, 0.26)`,
-        pillBg: `rgba(${ov}, 0.86)`,
-        pillHoverBg: `rgba(${pR}, ${pG}, ${pB}, 0.22)`,
-        pillBorder: `rgba(${pR}, ${pG}, ${pB}, 0.32)`
+        sidebarBg: `linear-gradient(128deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.04) 14%, rgba(${ovElevated}, ${aSideHi}) 34%, rgba(${ov}, ${aSideLo}) 82%, rgba(${pR}, ${pG}, ${pB}, 0.14) 100%)`,
+        sidebarHoverBg: `rgba(${pR}, ${pG}, ${pB}, 0.22)`,
+        aiCardBg: `linear-gradient(128deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.03) 14%, rgba(${ovCard}, ${aCardHi}) 32%, rgba(${ov}, ${aCardLo}) 84%, rgba(${pR}, ${pG}, ${pB}, 0.14) 100%)`,
+        aiCardBorder: 'rgba(255, 255, 255, 0.30)',
+        headerBg: `linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(${ovElevated}, 0.14) 36%, rgba(${ov}, 0.20) 100%)`,
+        headerBorder: 'rgba(255, 255, 255, 0.28)',
+        btnBg: `rgba(${ovElevated}, 0.26)`,
+        inputGlassBg: `linear-gradient(128deg, rgba(255, 255, 255, 0.20) 0%, rgba(${ovElevated}, 0.14) 35%, rgba(${ov}, 0.22) 100%)`,
+        inputCardBg: `linear-gradient(128deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.04) 14%, rgba(${ovCard}, 0.20) 32%, rgba(${ovDeep}, 0.34) 86%, rgba(${pR}, ${pG}, ${pB}, 0.16) 100%)`,
+        modalBg: `rgba(${ovDeep}, 0.78)`,
+        modalHeaderBg: `rgba(${ovHeader}, 0.68)`,
+        cardBg: `rgba(${ovCard}, 0.22)`,
+        cardSelectedBg: `rgba(${pR}, ${pG}, ${pB}, 0.28)`,
+        pillBg: `rgba(${ovElevated}, 0.32)`,
+        pillHoverBg: `rgba(${pR}, ${pG}, ${pB}, 0.28)`,
+        pillBorder: `rgba(${pR}, ${pG}, ${pB}, 0.44)`,
+        textColor: bodyInkHex,
+        uiTextColor: bodyInkHex,
+        uiMutedColor: mutedInkHex,
+        headingColor: headingInkHex,
+        pillTextColor: bodyInkHex,
+        textShadowRgb: shadowRgbStr,
     };
 }
 
-// Local palette fallback: Pillow-only, no agy / no network. Returns hex
-// primary/secondary + deep tinted obsidian overlay triplet, or null when Pillow is missing.
-// Transparent pixels are composited over dark glass (5,8,15); grayscale
-// images get a saturation-boosted accent instead of flat grey.
+function inferThemeFontVibe(theme) {
+    const s = String(
+        `${theme?.name || ''} ${theme?.concept || ''} ${theme?.dynamicPack?.archetype || ''}`
+    ).toLowerCase();
+    if (/pixel|kaiju|arcade|8-?bit|retro/.test(s)) return 'pixel';
+    if (/cyber|miku|phantom|voltage|neon|synth|mecha|hud/.test(s)) return 'cyber';
+    if (/codex|mono|terminal|code/.test(s)) return 'mono';
+    if (/claude|obsidian|warm|literary|editorial|scroll/.test(s)) return 'literary';
+    if (/gemini|grotto|pastel|anime|chibi|dreamy|cozy/.test(s)) return 'rounded';
+    if (/wlop|furina|celestial|concerto|fontaine|eclipse|arcane|fantasy/.test(s)) return 'serif';
+    return 'sans';
+}
+
+function harmonizeThemeColors(theme, imagePath) {
+    if (!theme || typeof theme !== 'object') return theme;
+    const pal = imagePath ? extractPaletteViaPillow(imagePath) : null;
+    // Default to Dark Smoked Glass (isLight: false) for Antigravity Dark Mode unless explicitly requested
+    const isLight = typeof theme.isLight === 'boolean' ? theme.isLight : false;
+    const brightBackdrop = Boolean(theme.brightBackdrop || (pal && pal.brightBackdrop));
+    const rawPri = isSafeCssColor(theme.primary) && /^#[0-9a-f]{3,6}$/i.test(theme.primary.trim())
+        ? theme.primary.trim()
+        : (pal ? pal.primary : (isLight ? '#2563eb' : '#7dd3fc'));
+    const rawSec = isSafeCssColor(theme.secondary) && /^#[0-9a-f]{3,6}$/i.test(theme.secondary.trim())
+        ? theme.secondary.trim()
+        : (pal ? pal.secondary : (isLight ? '#6366f1' : '#e2e8f0'));
+    const primary = tuneAccentHex(rawPri, isLight, isLight ? 4.5 : 5.5, { allowNeutral: false });
+    const secondary = tuneAccentHex(rawSec, isLight, isLight ? 4.0 : 4.8, { allowNeutral: true });
+    const surfaces = buildSurfaceTokens(primary, secondary, theme.overlayRgb || (pal && pal.overlayRgb), isLight, { brightBackdrop });
+    theme.primary = primary;
+    theme.secondary = secondary;
+    theme.isLight = isLight;
+    if (brightBackdrop) theme.brightBackdrop = true;
+    Object.assign(theme, surfaces);
+    if (!theme.fontVibe) theme.fontVibe = inferThemeFontVibe(theme);
+    theme.clearBackdrop = true;
+    theme.unifiedGlass = true;
+    theme.sidebarEnhanceText = !isLight;
+    return theme;
+}
+
+// Local palette extractor: Pillow + OKLab/OKLCH k-means (k=6) with focal-vs-ambient separation.
+// Transparent pixels are composited over dark obsidian (14,17,24); grayscale images receive a
+// crisp slate-sky primary + silver highlight; bright/pastel images stay Dark Smoked Glass with
+// brightBackdrop=true so Antigravity Dark Mode stays razor-sharp.
 function extractPaletteViaPillow(filePath) {
     const py = findPython();
     if (!py) return null;
     const script = [
-        'import json, sys, colorsys',
+        'import json, math, sys',
         'from PIL import Image, ImageOps',
         'im = ImageOps.exif_transpose(Image.open(sys.argv[1])).convert("RGBA")',
         'im.thumbnail((64, 64))',
-        'px = list(im.getdata())',
-        'n = max(1, len(px))',
-        'ar = ag = ab = 0',
-        'buckets = {}',
-        'for r, g, b, a in px:',
-        '    if a < 128:',
-        '        ar += 5; ag += 8; ab += 15; continue',
-        '    ar += r; ag += g; ab += b',
-        '    h, s, v = colorsys.rgb_to_hsv(r/255, g/255, b/255)',
-        '    if s < 0.28 or v < 0.38: continue',
-        '    k = int(h * 24) % 24',
-        '    w = s * v * v',
-        '    e = buckets.setdefault(k, [0, 0, 0, 0])',
-        '    e[0] += w; e[1] += r*w; e[2] += g*w; e[3] += b*w',
-        'avg = [round(ar/n), round(ag/n), round(ab/n)]',
-        'ranked = sorted(buckets.items(), key=lambda kv: -kv[1][0])',
-        'DARK_BG = (6, 9, 18)',
-        'def rel_lum(rgb):',
-        '    def ch(c):',
-        '        x = max(0.0, min(1.0, c / 255.0))',
-        '        return x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4',
-        '    return 0.2126 * ch(rgb[0]) + 0.7152 * ch(rgb[1]) + 0.0722 * ch(rgb[2])',
+        'w_im, h_im = im.size',
+        'px = list(im.get_flattened_data()) if hasattr(im, "get_flattened_data") else list(im.getdata())',
+        'def s2l(c):',
+        '    x = max(0.0, min(1.0, c / 255.0))',
+        '    return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4',
+        'def l2s(x):',
+        '    v = max(0.0, min(1.0, x))',
+        '    s = v * 12.92 if v <= 0.0031308 else 1.055 * (v ** (1.0 / 2.4)) - 0.055',
+        '    return int(round(max(0.0, min(255.0, s * 255.0))))',
+        'def cbrt(x): return math.copysign(abs(x) ** (1.0 / 3.0), x)',
+        'def rgb_to_oklab(r, g, b):',
+        '    lr, lg, lb = s2l(r), s2l(g), s2l(b)',
+        '    l = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb',
+        '    m = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb',
+        '    s = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb',
+        '    l_, m_, s_ = cbrt(l), cbrt(m), cbrt(s)',
+        '    return (0.2104542553*l_ + 0.7936177850*m_ - 0.0040720468*s_, 1.9779984951*l_ - 2.4285922050*m_ + 0.4505937099*s_, 0.0259040371*l_ + 0.7827717662*m_ - 0.8086757660*s_)',
+        'def oklab_to_lrgb(L, a, b):',
+        '    l_ = L + 0.3963377774 * a + 0.2158037573 * b',
+        '    m_ = L - 0.1055613458 * a - 0.0638541728 * b',
+        '    s_ = L - 0.0894841775 * a - 1.2914855480 * b',
+        '    l, m, s = l_**3, m_**3, s_**3',
+        '    return (+4.0767416621*l - 3.3077115913*m + 0.2309699292*s, -1.2684380046*l + 2.6097574011*m - 0.3413193965*s, -0.0041960863*l - 0.7034186147*m + 1.7076147010*s)',
+        'def oklch_to_rgb(L, C, h_deg):',
+        '    Lc = max(0.0, min(1.0, L))',
+        '    rad = math.radians(h_deg % 360.0)',
+        '    ch, sh = math.cos(rad), math.sin(rad)',
+        '    def ok(c):',
+        '        lr, lg, lb = oklab_to_lrgb(Lc, c * ch, c * sh)',
+        '        return -1e-4 <= lr <= 1.0001 and -1e-4 <= lg <= 1.0001 and -1e-4 <= lb <= 1.0001',
+        '    uc = max(0.0, C)',
+        '    if not ok(uc):',
+        '        lo, hi = 0.0, uc',
+        '        for _ in range(14):',
+        '            mid = 0.5 * (lo + hi)',
+        '            if ok(mid): lo = mid',
+        '            else: hi = mid',
+        '        uc = lo',
+        '    lr, lg, lb = oklab_to_lrgb(Lc, uc * ch, uc * sh)',
+        '    return [l2s(lr), l2s(lg), l2s(lb)]',
+        'def lab_to_lch(lab):',
+        '    L, a, b = lab',
+        '    C = math.hypot(a, b)',
+        '    h = math.degrees(math.atan2(b, a)) % 360.0',
+        '    return (L, C, h)',
+        'def rel_lum(rgb): return 0.2126*s2l(rgb[0]) + 0.7152*s2l(rgb[1]) + 0.0722*s2l(rgb[2])',
         'def contrast_ratio(c1, c2):',
         '    l1, l2 = rel_lum(c1), rel_lum(c2)',
         '    return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)',
-        'def hx(rgb): return "#%02x%02x%02x" % tuple(int(max(0, min(255, round(c)))) for c in rgb)',
-        'def tune_contrast(rgb, smin, smax, vmin, vmax, min_cr):',
-        '    h, s, v = colorsys.rgb_to_hsv(rgb[0]/255, rgb[1]/255, rgb[2]/255)',
-        '    s = min(smax, max(s, smin))',
-        '    v = min(vmax, max(v, vmin))',
-        '    for _ in range(28):',
-        '        r, g, b = colorsys.hsv_to_rgb(h, s, v)',
-        '        cand = [round(r*255), round(g*255), round(b*255)]',
-        '        if contrast_ratio(cand, DARK_BG) >= min_cr: return cand',
-        '        if v < 0.98: v = min(0.98, v + 0.04)',
-        '        elif s > 0.36: s = max(0.36, s - 0.05)',
-        '        else: break',
-        '    r, g, b = colorsys.hsv_to_rgb(h, s, v)',
-        '    return [round(r*255), round(g*255), round(b*255)]',
-        'def hue_deg(rgb): return colorsys.rgb_to_hsv(rgb[0]/255, rgb[1]/255, rgb[2]/255)[0] * 360.0',
         'def hue_dist(h1, h2):',
         '    d = abs(h1 - h2) % 360.0',
         '    return min(d, 360.0 - d)',
-        'if ranked:',
-        '    w, r, g, b = ranked[0][1]',
-        '    prim = tune_contrast([r/w, g/w, b/w], 0.58, 0.92, 0.84, 0.98, 5.2)',
-        '    ph = hue_deg(prim)',
+        'def hx(rgb): return "#%02x%02x%02x" % tuple(int(max(0, min(255, round(c)))) for c in rgb)',
+        'samples = []',
+        'ok_l_sum = 0.0',
+        'bright_cnt = 0',
+        'n_total = max(1, len(px))',
+        'stride = max(1, len(px) // 900)',
+        'for idx, (r, g, b, a) in enumerate(px):',
+        '    if a < 128:',
+        '        ok_l_sum += 0.19',
+        '        continue',
+        '    if a < 255:',
+        '        af = a / 255.0',
+        '        r = int(round(r * af + 14.0 * (1.0 - af)))',
+        '        g = int(round(g * af + 17.0 * (1.0 - af)))',
+        '        b = int(round(b * af + 24.0 * (1.0 - af)))',
+        '    L, la, lb = rgb_to_oklab(r, g, b)',
+        '    ok_l_sum += L',
+        '    if L >= 0.72: bright_cnt += 1',
+        '    if idx % stride == 0:',
+        '        x = idx % max(1, w_im)',
+        '        y = idx // max(1, w_im)',
+        '        nx = abs((x + 0.5) / max(1, w_im) - 0.5) * 2.0',
+        '        ny = abs((y + 0.5) / max(1, h_im) - 0.5) * 2.0',
+        '        in_center = 1.25 if (nx <= 0.62 and ny <= 0.62) else 0.85',
+        '        samples.append((L, la, lb, in_center))',
+        'avg_ok_l = ok_l_sum / n_total',
+        'bright_backdrop = (avg_ok_l >= 0.60) or ((bright_cnt / n_total) >= 0.45)',
+        'DARK_REF = (20, 22, 28)',
+        'def tune_lch(L, C, h, min_cr=5.5, allow_neutral=False):',
+        '    if C < 0.018:',
+        '        if allow_neutral:',
+        '            return oklch_to_rgb(max(0.85, min(0.91, L)), min(0.035, C), h)',
+        '        return [125, 211, 252]',
+        '    is_gold = 68.0 <= h <= 108.0',
+        '    L = max(0.72, min(0.84 if is_gold else 0.80, L))',
+        '    C = max(0.06 if allow_neutral else 0.115, min(0.185, C if C >= 0.06 else 0.12))',
+        '    for _ in range(24):',
+        '        cand = oklch_to_rgb(L, C, h)',
+        '        if contrast_ratio(cand, DARK_REF) >= min_cr: return cand',
+        '        if L < 0.90: L = min(0.90, L + 0.02)',
+        '        else: C = max(0.06, C - 0.015)',
+        '    return oklch_to_rgb(L, C, h)',
+        'def obsidian_cap(h):',
+        '    h = h % 360.0',
+        '    if 82.0 <= h <= 138.0: return (0.090, 0.125)',
+        '    if 15.0 <= h < 82.0: return (0.115, 0.155)',
+        '    if 138.0 < h <= 265.0: return (0.125, 0.165)',
+        '    return (0.130, 0.175)',
+        'def safe_obsidian(target_l, target_c, h):',
+        '    c = max(0.0, target_c)',
+        '    rgb = oklch_to_rgb(target_l, c, h)',
+        '    for _ in range(10):',
+        '        mn, mx = min(rgb), max(rgb)',
+        '        if mn <= 22 and 72 <= mx <= 145: break',
+        '        c = max(0.025, c * 0.90) if mx > 145 else min(0.18, c * 1.12)',
+        '        rgb = oklch_to_rgb(target_l, c, h)',
+        '    return rgb',
+        'clusters = []',
+        'if samples:',
+        '    K = min(6, len(samples))',
+        '    # Seed cluster 0 on highest-chroma focal sample so crisp accents are never swallowed by background',
+        '    first_i = max(range(len(samples)), key=lambda i: math.hypot(samples[i][1], samples[i][2]) * (1.0 if 0.16 <= samples[i][0] <= 0.985 else 0.3))',
+        '    centers = [samples[first_i][:3]]',
+        '    for _ in range(1, K):',
+        '        best_i = 0; best_d = -1.0',
+        '        for i, s in enumerate(samples):',
+        '            md = min((s[0]-c[0])**2 + (s[1]-c[1])**2 + (s[2]-c[2])**2 for c in centers)',
+        '            if md > best_d: best_d = md; best_i = i',
+        '        centers.append(samples[best_i][:3])',
+        '    assign = [0] * len(samples)',
+        '    for _ in range(12):',
+        '        changed = False',
+        '        for i, s in enumerate(samples):',
+        '            bi = 0; bd = 1e9',
+        '            for k, c in enumerate(centers):',
+        '                d = (s[0]-c[0])**2 + (s[1]-c[1])**2 + (s[2]-c[2])**2',
+        '                if d < bd: bd = d; bi = k',
+        '            if assign[i] != bi: assign[i] = bi; changed = True',
+        '        acc = [[0.0, 0.0, 0.0, 0] for _ in range(K)]',
+        '        for i, s in enumerate(samples):',
+        '            a_k = acc[assign[i]]',
+        '            a_k[0] += s[0]; a_k[1] += s[1]; a_k[2] += s[2]; a_k[3] += 1',
+        '        for k in range(K):',
+        '            if acc[k][3] > 0:',
+        '                cnt = acc[k][3]',
+        '                centers[k] = (acc[k][0]/cnt, acc[k][1]/cnt, acc[k][2]/cnt)',
+        '        if not changed: break',
+        '    c_stats = [[0.0, 0.0, 0.0, 0, 0.0] for _ in range(K)]',
+        '    for i, s in enumerate(samples):',
+        '        st = c_stats[assign[i]]',
+        '        st[0] += s[0]; st[1] += s[1]; st[2] += s[2]; st[3] += 1; st[4] += s[3]',
+        '    tot_s = max(1, len(samples))',
+        '    for st in c_stats:',
+        '        if st[3] == 0: continue',
+        '        L, a, b = st[0]/st[3], st[1]/st[3], st[2]/st[3]',
+        '        L_, C_, H_ = lab_to_lch((L, a, b))',
+        '        frac = st[3] / tot_s',
+        '        cw = st[4] / st[3]',
+        '        clusters.append({"L": L_, "C": C_, "H": H_, "frac": frac, "cw": cw})',
+        'chrom = [c for c in clusters if c["C"] >= 0.018 and 0.16 <= c["L"] <= 0.985]',
+        'def focal_score(c):',
+        '    mud_pen = 0.45 if (45.0 <= c["H"] <= 92.0 and c["C"] < 0.085 and c["L"] < 0.56) else 1.0',
+        '    l_pref = max(0.45, 1.0 - abs(c["L"] - 0.66) * 0.55)',
+        '    return (c["frac"] ** 0.40) * (min(0.24, c["C"]) / 0.14) * l_pref * mud_pen * c["cw"]',
+        'chrom.sort(key=focal_score, reverse=True)',
+        'if chrom:',
+        '    p_cl = chrom[0]',
+        '    prim = tune_lch(p_cl["L"], p_cl["C"], p_cl["H"], 5.5, False)',
+        '    pL, pC, pH = lab_to_lch(rgb_to_oklab(prim[0], prim[1], prim[2]))',
         '    sec = None',
-        '    best_dist = 999.0',
-        '    for k, (w2, r2, g2, b2) in ranked[1:]:',
-        '        raw_c = [r2/w2, g2/w2, b2/w2]',
-        '        hd = hue_dist(ph, hue_deg(raw_c))',
-        '        if hd < best_dist: best_dist = hd',
-        '        if 20.0 <= hd <= 75.0:',
-        '            cand = tune_contrast(raw_c, 0.55, 0.88, 0.84, 0.98, 4.4)',
-        '            if contrast_ratio(cand, DARK_BG) >= 4.4:',
-        '                sec = cand; break',
+        '    for c in chrom[1:]:',
+        '        hd = hue_dist(pH, c["H"])',
+        '        if 22.0 <= hd <= 74.0 and c["frac"] >= 0.015:',
+        '            sec = tune_lch(c["L"], c["C"], c["H"], 4.8, False); break',
         '    if sec is None:',
-        '        h, s, v = colorsys.rgb_to_hsv(prim[0]/255, prim[1]/255, prim[2]/255)',
-        '        if best_dist > 85.0 or len(ranked) <= 1:',
-        '            r, g, b = colorsys.hsv_to_rgb((h + 34.0/360.0) % 1.0, min(0.88, max(0.55, s * 0.9)), max(0.84, v))',
-        '            sec = tune_contrast([r*255, g*255, b*255], 0.55, 0.88, 0.84, 0.98, 4.4)',
+        '        has_light_neutral = any(c["L"] >= 0.72 and c["C"] <= 0.055 and c["frac"] >= 0.08 for c in clusters)',
+        '        if has_light_neutral:',
+        '            sec = oklch_to_rgb(0.88, 0.042, (pH + 18.0) % 360.0)',
         '        else:',
-        '            sec = [226, 232, 240]',
+        '            shift = 34.0 if not (82.0 <= (pH + 34.0) % 360.0 <= 122.0) else -34.0',
+        '            sec = tune_lch(max(0.78, pL + 0.04), min(0.15, pC * 0.85), (pH + shift) % 360.0, 4.8, False)',
+        '    # Ambient surface hue: prefer largest ambient/background cluster with real hue, else primary hue',
+        '    amb_cands = sorted(clusters, key=lambda c: c["frac"] * (1.35 - c["cw"] * 0.4) * (1.15 if c["L"] < 0.65 else 0.75), reverse=True)',
+        '    amb_h = pH',
+        '    for ac in amb_cands:',
+        '        if ac["C"] >= 0.018:',
+        '            amb_h = ac["H"]; break',
+        '    t_c, _ = obsidian_cap(amb_h)',
+        '    ov = safe_obsidian(0.33, t_c, amb_h)',
         'else:',
-        '    h, s, v = colorsys.rgb_to_hsv(avg[0]/255, avg[1]/255, avg[2]/255)',
-        '    if s < 0.08:',
-        '        prim = [125, 211, 252]',
-        '        sec = [226, 232, 240]',
-        '    else:',
-        '        r, g, b = colorsys.hsv_to_rgb(h, 0.68, 0.90)',
-        '        prim = tune_contrast([r*255, g*255, b*255], 0.58, 0.92, 0.84, 0.98, 5.2)',
-        '        r2, g2, b2 = colorsys.hsv_to_rgb((h + 34.0/360.0) % 1.0, 0.62, 0.88)',
-        '        sec = tune_contrast([r2*255, g2*255, b2*255], 0.55, 0.88, 0.84, 0.98, 4.4)',
-        'oh, os, _ = colorsys.rgb_to_hsv(prim[0]/255, prim[1]/255, prim[2]/255)',
-        'or_, og_, ob_ = colorsys.hsv_to_rgb(oh, min(0.56, max(0.28, os * 0.62)), 0.095)',
-        'ov = [max(5, min(24, round(c * 255))) for c in (or_, og_, ob_)]',
-        'spread = max(ov) - min(ov)',
-        'if spread > 15:',
-        '    mean = sum(ov) / 3.0',
-        '    ov = [max(5, min(24, round(mean + (c - mean) * (15.0 / spread)))) for c in ov]',
-        'print(json.dumps({"primary": hx(prim), "secondary": hx(sec), "overlayRgb": ", ".join(str(c) for c in ov)}))'
+        '    # Grayscale or pure transparent image: crisp slate-sky + silver highlight + cool crystal graphite',
+        '    prim = [125, 211, 252]',
+        '    sec = [226, 232, 240]',
+        '    ov = safe_obsidian(0.36, 0.020, 250.0)',
+        'print(json.dumps({"primary": hx(prim), "secondary": hx(sec), "overlayRgb": ", ".join(str(c) for c in ov), "isLight": False, "brightBackdrop": bright_backdrop}))'
     ].join('\n');
     const res = spawnSync(py, ['-c', script, filePath], { windowsHide: true, encoding: 'utf8' });
     if (res.status !== 0) return null;
@@ -617,26 +1044,28 @@ function extractPaletteViaPillow(filePath) {
 }
 
 function buildLocalTheme(pal) {
-    const p = pal || { primary: '#7dd3fc', secondary: '#e2e8f0', overlayRgb: '6, 10, 16' };
-    const ov = p.overlayRgb || '6, 10, 16';
-    const surfaces = buildSurfaceTokens(p.primary, p.secondary, ov);
+    const p = pal || { primary: '#7dd3fc', secondary: '#e2e8f0', overlayRgb: '14, 44, 106', isLight: false, brightBackdrop: false };
+    const isLight = Boolean(p.isLight);
+    const brightBackdrop = Boolean(p.brightBackdrop);
+    const primary = tuneAccentHex(p.primary, isLight, isLight ? 4.5 : 5.5, { allowNeutral: false });
+    const secondary = tuneAccentHex(p.secondary, isLight, isLight ? 4.0 : 4.8, { allowNeutral: true });
+    const ov = p.overlayRgb || '14, 44, 106';
+    const surfaces = buildSurfaceTokens(primary, secondary, ov, isLight, { brightBackdrop });
     const theme = {
         name: 'Auto Palette',
-        concept: 'Auto Palette • Local fallback, no AI',
-        primary: p.primary,
-        secondary: p.secondary,
+        concept: 'Auto Palette • OKLCH Local Fallback',
+        primary,
+        secondary,
         ...surfaces,
-        textColor: '#f8fafc',
         clearBackdrop: true,
         bgPosition: 'center center',
         sidebarBlur: '3px',
-        sidebarEnhanceText: true,
+        sidebarEnhanceText: !isLight,
         headerBlur: '3px',
         unifiedGlass: true,
-        uiTextColor: '#f8fafc',
-        uiMutedColor: '#cbd5e1',
-        pillTextColor: '#f8fafc',
-        isLight: false
+        isLight,
+        brightBackdrop,
+        isLocalFallback: true
     };
     theme.dynamicPack = normalizeDynamicPack(theme);
     theme.vfxSpec = normalizeVfxSpec(theme);
@@ -710,16 +1139,17 @@ function buildPrompt(absImagePath, { srcW, srcH, needsAiPaint, userPrompt, exist
     }
     const paintInstructions = needsAiPaint ? [
         `1. First, inspect the reference wallpaper image at "${absImagePath}" (${sizeText}) using your file-reading tool (\`read_file\`).`,
-        `2. MANDATORY 16:9 WIDESCREEN GENERATIVE PAINTING ("vẽ mới / vẽ bù"): You MUST call \`invoke_subagent\` with \`TypeName: "image-generator"\` and \`Role: "4K 16:9 Wallpaper Artist"\` to paint a brand-new, seamless, ultra-sharp 16:9 widescreen (4K / 3840x2160) desktop wallpaper faithful to the subject, theme, lighting, and art style of "${absImagePath}".`,
-        `   In your prompt to \`image-generator\`, include the exact reference image path "${absImagePath}" AND a vivid, detailed description of the subject, characters, pose, clothing/features, composition, color palette, lighting, and artistic style of the original image, and explicitly require:`,
-        '   - DO NOT simply crop or zoom into the original image! Recompose/paint a complete 16:9 widescreen scene so the full subject/character and a newly painted, richly detailed thematic environment fill the entire 16:9 frame naturally.',
-        '   - Keep the exact original subject, characters, theme, lighting, color identity, and artistic style completely intact without distorting anatomy/proportions.',
-        '   - STRICTLY FORBIDDEN: NO blurred sidebars or blurred background padding, NO solid or gradient bars, NO letterbox/pillarbox borders, NO picture frames, NO split screens, NO UI elements, NO text or watermarks.',
-        '   - Request 16:9 widescreen aspect ratio and crisp 4K detail.',
-        '3. Wait for `image-generator` to finish, inspect the saved image path it returns to design a harmonious palette, and set `generatedImagePath` in your final JSON output to that exact absolute file path on disk.'
+        `2. STRICT OUTPAINTING FIDELITY LOCK ("mở rộng khung 16:9 — KHÔNG vẽ sai lệch nội dung gốc"): The reference image is not widescreen 16:9 (${sizeText}). You MUST call \`invoke_subagent\` with \`TypeName: "image-generator"\` and \`Role: "4K 16:9 Outpainting Artist"\` performing **seamless image-to-image outpainting ONLY** on "${absImagePath}" to reach 16:9 (3840x2160).`,
+        `   In your prompt to \`image-generator\`, pass "${absImagePath}" as the exact primary reference and enforce EVERY rule below:`,
+        '   - STRICTLY PRESERVE THE ORIGINAL IMAGE PIXEL-FAITHFULLY: Keep the exact same subject, face, eyes, expression, hair, pose, outfit, objects, proportions, composition, color palette, lighting, and art medium as the untouched centerpiece.',
+        '   - ONLY seamlessly outpaint/extend the missing left/right (or top/bottom) canvas edges to fill 16:9 widescreen so the extension blends imperceptibly into the original scene.',
+        '   - STRICTLY FORBIDDEN: DO NOT redraw, re-imagine, stylize, or replace the main subject; DO NOT invent new characters/objects that alter the original meaning; DO NOT change the art style (e.g. anime stays anime, pixel art stays pixel art, photo stays photo).',
+        '   - STRICTLY FORBIDDEN: NO blurred sidebars or blurred background padding, NO solid/gradient bars, NO letterbox/pillarbox borders, NO picture frames, NO UI elements, NO text or watermarks.',
+        '   - Request crisp 16:9 widescreen 4K output.',
+        '3. Wait for `image-generator` to finish, visually compare the output against the original image to verify ZERO content drift, and set `generatedImagePath` in your final JSON output to that exact saved file path.'
     ] : [
         `1. Inspect the reference wallpaper image at "${absImagePath}" (${sizeText}) using your file-reading tool (\`read_file\`).`,
-        '2. Set `generatedImagePath` to "".'
+        '2. The source image is already widescreen; keep the original image 100% intact with zero redraw. Set `generatedImagePath` to "".'
     ];
 
     return [
@@ -729,14 +1159,12 @@ function buildPrompt(absImagePath, { srcW, srcH, needsAiPaint, userPrompt, exist
         'Do not run shell commands (`run_command`), do not edit or create workspace source files. Your ONLY final output is the JSON object matching the provided JSON schema.',
         '',
         'Design one complete, cohesive theme preset for this artwork, with the same quality and care as the hand-made reference preset below:',
-        '- ALWAYS USE DARK SMOKED GLASS (`"isLight": false`) for ALL wallpapers (even bright, daytime, pastel, or colorful images — just like "Luminous Grotto") because Antigravity runs in Dark Mode with dark-mode code tokens and dark-mode UI.',
-        '- Extract clean, high-contrast, hue-harmonious dominant and accent colors from THIS image for `primary` and `secondary`, plus deep tinted obsidian glass surfaces:',
-        '  * `overlayRgb`: deep tinted obsidian harmonized from the image — each R, G, B channel MUST be within `3..18`, max channel spread `max(R,G,B) - min(R,G,B) <= 9`, and relative luminance `<= 0.04` (e.g. `"6, 10, 16"`). NEVER output flat neutral gray (`22, 22, 22`) or muddy brown/olive (`20, 12, 6`).',
-        '  * `primary` & `secondary`: luminous, clean accents with WCAG contrast `>= 5.0:1` against dark glass `#060912`. Pick `secondary` within `20°..75°` analogous hue of `primary` (or crisp `#e2e8f0` highlight) — NEVER pair far-apart hues (`> 85°`) that create muddy gray gradient midpoints, and NEVER use muddy brown, olive, or low-contrast dark red.',
-        '  * `frameBg`: 3-stop translucent rim gradient (`0.45–0.76` alpha) from `primary` and `secondary`, e.g. `"linear-gradient(135deg, rgba(pR, pG, pB, 0.74) 0%, rgba(sR, sG, sB, 0.50) 50%, rgba(pR, pG, pB, 0.66) 100%)"` — NEVER 100% opaque.',
-        '  * `glow`, `secondaryGlow`, `borderColor`, `innerBorder`, `aiCardBorder`, `headerBorder`: derive cleanly from `primary`/`secondary` with subtle translucent alphas (`glow` ~`0.26`, `secondaryGlow` ~`0.18`, `borderColor` ~`0.34`, `innerBorder`/`aiCardBorder` ~`0.18`, `headerBorder` ~`0.12`).',
-        '  * Surface tokens strictly from `overlayRgb`: `sidebarBg` & `headerBg` = `rgba(ov, 0.66)`, `btnBg` = `rgba(ov, 0.78)`, `inputGlassBg` & `cardBg` = `rgba(ov, 0.84)`, `pillBg` = `rgba(ov, 0.86)`, `aiCardBg` = `rgba(ov, 0.90)`, `modalHeaderBg` = `rgba(ov, 0.92)`, `modalBg` = `rgba(ov, 0.97)`, `bg` & `inputCardBg` = `linear-gradient(145deg, rgba(ov, 0.92) 0%, rgba(5, 8, 15, 0.96) 100%)`.',
-        '  * `uiTextColor`: `"#f8fafc"`, `uiMutedColor`: `"#cbd5e1"`, `textColor`: `"#f8fafc"`, `pillTextColor`: `"#f8fafc"`, `sidebarEnhanceText`: `true`.',
+        '- ALWAYS USE CLEAR OPTICAL CRYSTAL GLASS (`"isLight": false`) for ALL wallpapers (even bright, daytime, pastel, or colorful images) so Antigravity remains sharp, airy, and readable.',
+        '- Design a pure zero-chalk OKLCH 60-30-10 color architecture derived from THIS image for `primary`, `secondary`, and crystal glass surfaces:',
+        '  * `overlayRgb`: pure zero-chalk stained-crystal tint (`minCh <= 22`, `maxCh = 72..145`, `L ≈ 0.28–0.40`, NEVER murky gray-black `10,12,14` and NEVER milky chalk `minCh > 26`). Match the artwork hue axis (e.g. `"10, 28, 86"` for cosmic sapphire, `"82, 34, 18"` for warm espresso/amber, `"8, 76, 86"` for jade teal).',
+        '  * `primary` & `secondary`: luminous, clean OKLCH accents (`primary` `L ≈ 0.72–0.81, C ≈ 0.11–0.19`; `secondary` analogous `22°..74°` or crisp silver/champagne highlight).',
+        '  * `frameBg`: 3-stop translucent rim gradient (`0.44–0.68` alpha) with a champagne/pearl midpoint bridge whenever `primary` and `secondary` are `> 85°` apart.',
+        '  * `uiTextColor`, `uiMutedColor`, `headingColor`, `textShadowRgb`: harmonize with `primary`/`overlayRgb` for crisp legibility on clear transparent glass, and pick matching `fontVibe` (`"serif"`, `"literary"`, `"rounded"`, `"cyber"`, `"pixel"`, `"mono"`, or `"sans"`).',
         '- The final wallpaper is 4K 16:9 (3840x2160) fitted cleanly to the workspace window; set bgPosition to "center center".',
         '- Design TWO bespoke SVG ornaments themed on what is actually in the image (subject, motifs, mood), using the palette colors: cornerSvgMarkup (viewBox 0 0 44 44, a corner flourish in the top-left, 1-3 elements) and stickerSvgMarkup (viewBox 0 0 128 38, a small decorative strip that sits above the chat composer). Raw inline SVG markup only: <svg xmlns="http://www.w3.org/2000/svg" ...>. No <script>, no event handlers, no external references, no <image>, no <foreignObject>. Use unique gradient ids.',
         '- stickerW 96, stickerH 30, stickerTop -15, stickerRight 14 unless the design needs otherwise.',
@@ -791,6 +1219,9 @@ function buildPrompt(absImagePath, { srcW, srcH, needsAiPaint, userPrompt, exist
         '  * If the input image depicts a character or creature: set `hasCharacter: true`, `sourceObject: ""`, and write `spritePrompt` describing that character adapted into a crisp 8x11 pixel/chibi mascot atlas (silhouette, hair/ears/horns, outfit colors, signature prop).',
         '  * If the input image has NO character (scenery, cafe, mecha, architecture, abstract): set `hasCharacter: false`, identify 1 iconic main object (`sourceObject`, e.g. "steaming ceramic espresso cup"), personify it (`personifiedConcept`, e.g. "Tiny Cozy Latte Spirit with a whipped-cream beret and warm amber eyes"), and write `spritePrompt` describing that mascot in a crisp 8x11 pixel/chibi atlas.',
         '  * Include `petName` (1-2 words), `style` ("pixel"|"plush"|"sticker"|"vector"), `palette` (3-4 hex colors), `idleMood`, `prop` (consistent across all 11 rows), `signatureAction`, and `animationMood`.',
+        '- Analyze the exact subject(s), pose, clothing/hair, objects, and background environment in THIS image to write `videoMotionPrompt` (2 clear sentences for Image-to-Video AI generation):',
+        '  * Describe authentic character/subject motion (e.g., violinist bowing strings smoothly with hair and ribbon fluttering; giant Kaiju exhaling glow & slight breathing heave; Gengar grinning with surging energy mist) plus authentic environment motion (drifting clouds, twinkling city/star lights, crackling arcs, sunlit ripples).',
+        '  * Require strict fidelity: locked stable camera, same art style & pixel/brush texture, no face/outfit morphing, seamless loop returning cleanly to the opening frame.',
         '',
         'Theme schema reference:',
         schemaDoc,
@@ -1275,19 +1706,25 @@ function applyUserHintsToLocalTheme(theme, userPrompt) {
     if (!raw) return theme;
     const p = raw.toLowerCase();
     const colorMap = [
-        [/\b(tím|purple|violet|lavender|neon\s*tím|cyberpunk)\b/i, '#a855f7', '#22d3ee', '10, 7, 16'],
-        [/\b(hồng|pink|magenta|rose|sakura)\b/i, '#f472b6', '#a855f7', '15, 7, 14'],
-        [/\b(xanh dương|blue|sapphire|ocean|thủy)\b/i, '#38bdf8', '#818cf8', '6, 10, 15'],
-        [/\b(ngọc|cyan|teal|aqua|miku|băng)\b/i, '#2dd4bf', '#38bdf8', '6, 13, 15'],
-        [/\b(vàng|gold|amber|nắng|warm|ấm)\b/i, '#fbbf24', '#fb923c', '14, 11, 6'],
-        [/\b(đỏ|red|crimson|kaiju|lửa)\b/i, '#fb7185', '#f97316', '15, 7, 9'],
-        [/\b(xanh lá|emerald|green|forest|grotto)\b/i, '#34d399', '#2dd4bf', '6, 14, 11'],
+        [/(?<![\p{L}\p{N}])(tím|purple|violet|lavender|neon\s*tím|cyberpunk)(?![\p{L}\p{N}])/iu, '#c084fc', '#f472b6', '23, 18, 32'],
+        [/(?<![\p{L}\p{N}])(hồng|pink|magenta|rose|sakura)(?![\p{L}\p{N}])/iu, '#f472b6', '#c084fc', '28, 18, 26'],
+        [/(?<![\p{L}\p{N}])(xanh dương|blue|sapphire|ocean|thủy)(?![\p{L}\p{N}])/iu, '#38bdf8', '#818cf8', '14, 22, 32'],
+        [/(?<![\p{L}\p{N}])(ngọc|cyan|teal|aqua|miku|băng)(?![\p{L}\p{N}])/iu, '#2dd4bf', '#38bdf8', '13, 25, 27'],
+        [/(?<![\p{L}\p{N}])(vàng|gold|amber|nắng|warm|ấm)(?![\p{L}\p{N}])/iu, '#fbbf24', '#f5e6c8', '25, 21, 16'],
+        [/(?<![\p{L}\p{N}])(đỏ|red|crimson|kaiju|lửa)(?![\p{L}\p{N}])/iu, '#fb7185', '#fb923c', '28, 17, 19'],
+        [/(?<![\p{L}\p{N}])(xanh lá|emerald|green|forest|grotto)(?![\p{L}\p{N}])/iu, '#34d399', '#2dd4bf', '14, 25, 20'],
     ];
     for (const [re, pri, sec, rgb] of colorMap) {
         if (re.test(p)) {
             theme.primary = pri;
             theme.secondary = sec;
-            Object.assign(theme, buildSurfaceTokens(pri, sec, rgb));
+            Object.assign(theme, buildSurfaceTokens(pri, sec, rgb, Boolean(theme.isLight), { brightBackdrop: Boolean(theme.brightBackdrop) }));
+            if (theme.workIdentity && typeof theme.workIdentity === 'object') {
+                theme.workIdentity.secondary = theme.secondary;
+            }
+            if (theme.petDirective && typeof theme.petDirective === 'object') {
+                theme.petDirective.palette = [theme.primary, theme.secondary, '#0f172a', '#f8fafc'];
+            }
             break;
         }
     }
@@ -1332,7 +1769,12 @@ function designTheme(dataUrl, opts = {}) {
         const probed = probeImageDimensions(absImagePath);
         const srcW = (probed && probed.width) || Number(opts.width) || 0;
         const srcH = (probed && probed.height) || Number(opts.height) || 0;
-        const needsAiPaint = true;
+        const ar = (srcW > 0 && srcH > 0) ? (srcW / srcH) : 0;
+        const isAlreadyWidescreen = ar >= 1.45 && ar <= 2.15 && srcW >= 1200 && srcH >= 675;
+        const userAskedRedraw = Boolean(
+            userPrompt && /\b(vẽ\s*lại|redraw|repaint|reimagine|biến\s*đổi|đổi\s*phong\s*cách|style\s*transfer)\b/i.test(userPrompt)
+        );
+        const needsAiPaint = !isAlreadyWidescreen || userAskedRedraw;
 
         fs.writeFileSync(schemaFile, JSON.stringify(buildSchema(needsAiPaint)));
 
@@ -1378,18 +1820,78 @@ function designTheme(dataUrl, opts = {}) {
                         theme.petVoices = vRes.clips;
                         theme.petVoiceStyle = vRes.style || 'auto';
                     }
-                } catch (_) {}
+                } catch (hfErr) {
+                    log(`HyperFrames auto-export skipped: ${hfErr && hfErr.message ? hfErr.message : hfErr}`);
+                }
                 log(`AI design unavailable (${reason}) — local palette fallback applied`);
                 // normalizeTo4k16x9Webp writes a real 3840x2160 WebP when
                 // Pillow is present; without Pillow it returns the original
                 // image, so report the source size in that case.
                 const is4k = fs.existsSync(outWebpPath);
                 const wallpaperUrl = is4k ? persistWallpaperToUserMedia(outWebpPath, existingThemeName || theme.name || 'local-palette') : '';
+                if (wallpaperUrl) theme.wallpaperUrl = wallpaperUrl;
+                try {
+                    const srcForVideo = is4k ? outWebpPath : absImagePath;
+                    const baseSlug = String(existingThemeName || theme.name || 'local_live').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 24) || 'live';
+                    const hash = crypto.createHash('sha1').update(fs.readFileSync(srcForVideo)).digest('hex').slice(0, 8);
+                    const hfSlug = `${baseSlug}_${hash}`;
+                    const hfDir = path.join(HYPERFRAMES_ASSETS_DIR, hfSlug);
+                    const videoOpts = {
+                        name: theme.name || (theme.workIdentity && theme.workIdentity.franchise),
+                        concept: theme.concept,
+                        archetype: theme.dynamicPack && theme.dynamicPack.archetype,
+                        particleStyle: theme.dynamicPack && theme.dynamicPack.particleStyle,
+                        fontVibe: theme.fontVibe,
+                        videoMotionPrompt: theme.videoMotionPrompt || '',
+                        primary: theme.primary,
+                        secondary: theme.secondary,
+                        overlayRgb: theme.overlayRgb || '10, 16, 28',
+                        motion: (theme.dynamicPack && theme.dynamicPack.particleMotion) || 'float',
+                        slug: hfSlug,
+                        autoDecompose: true,
+                        width: TARGET_W,
+                        height: TARGET_H,
+                        runCheck: true,
+                        log
+                    };
+                    const hfExport = exportHyperframesProject(srcForVideo, hfDir, videoOpts);
+                    if (hfExport && hfExport.ok && fs.existsSync(hfExport.indexPath)) {
+                        theme.mediaType = 'hyperframe';
+                        theme.hyperframeUrl = `assets/hyperframes/${hfSlug}/index.html`;
+                        theme.hyperframeScene = hfExport.scene || hfSlug;
+                        if (wallpaperUrl) theme.posterUrl = wallpaperUrl;
+                    } else {
+                        const mp4Name = `wp_live_${hfSlug}.mp4`;
+                        const mp4Path = path.join(USER_MEDIA_DIR, mp4Name);
+                        if (!fs.existsSync(mp4Path)) {
+                            const hfRes = generateHyperframesVideo(srcForVideo, mp4Path, videoOpts);
+                            if (!hfRes || !hfRes.ok) {
+                                generateWallpaperVideo(srcForVideo, mp4Path, videoOpts);
+                            }
+                        }
+                        if (fs.existsSync(mp4Path) && fs.statSync(mp4Path).size > 8192) {
+                            theme.wallpaperVideo = `user_media/${mp4Name}`;
+                            theme.videoUrl = theme.wallpaperVideo;
+                            theme.mediaType = 'video';
+                            if (wallpaperUrl) theme.posterUrl = wallpaperUrl;
+                        }
+                    }
+                } catch (hfErr) {
+                    log(`HyperFrames auto-export skipped: ${hfErr && hfErr.message ? hfErr.message : hfErr}`);
+                }
+                theme.isLocalFallback = true;
                 resolve({
                     theme,
                     wallpaperDataUrl,
                     wallpaperUrl,
-                    wpMeta: { width: is4k ? TARGET_W : (srcW || TARGET_W), height: is4k ? TARGET_H : (srcH || TARGET_H), aiOutpainted: false, wallpaperUrl },
+                    wpMeta: {
+                        width: is4k ? TARGET_W : (srcW || TARGET_W),
+                        height: is4k ? TARGET_H : (srcH || TARGET_H),
+                        aiOutpainted: false,
+                        isLocalFallback: true,
+                        fallbackReason: String(reason || '').slice(0, 140),
+                        wallpaperUrl
+                    },
                     petSpriteUrl: (existingTheme && existingTheme.petSpriteUrl) || theme.petSpriteUrl || FALLBACK_SPRITE_URL,
                     petId: petIdEff,
                     petMeta: (existingTheme && existingTheme.petMeta) || theme.petMeta || null,
@@ -1420,21 +1922,22 @@ function designTheme(dataUrl, opts = {}) {
             try {
                 let env;
                 try { env = JSON.parse(out.trim().split(/\r?\n/).filter(Boolean).pop()); } catch (_) {}
-                if (!env) { localFallback(`agy gave no result (exit ${code})`); return; }
-                if (env.status !== 'SUCCESS') { localFallback(env.error || `agy status ${env.status}`); return; }
+                if (!env) { await localFallback(`agy gave no result (exit ${code})`); return; }
+                if (env.status !== 'SUCCESS') { await localFallback(env.error || `agy status ${env.status}`); return; }
                 let theme = env.structured_output;
                 if (!theme) { try { theme = JSON.parse(env.response); } catch (_) {} }
-                if (!theme || typeof theme !== 'object') { localFallback('agy returned no structured theme'); return; }
+                if (!theme || typeof theme !== 'object') { await localFallback('agy returned no structured theme'); return; }
 
                 let chosenImagePath = resolveGeneratedImagePath(theme, env.response, jobDir, imageFile);
                 if (needsAiPaint && !chosenImagePath) {
-                    localFallback('AI image-generator did not produce a 16:9 image'); return;
+                    await localFallback('AI image-generator did not produce a 16:9 image'); return;
                 }
                 if (!chosenImagePath) chosenImagePath = absImagePath;
 
                 const outWebpPath = path.join(jobDir, 'wallpaper_4k.webp');
                 const wallpaperDataUrl = normalizeTo4k16x9Webp(chosenImagePath, outWebpPath, needsAiPaint);
                 delete theme.generatedImagePath;
+                harmonizeThemeColors(theme, chosenImagePath);
                 theme.dynamicPack = normalizeDynamicPack(theme);
                 theme.vfxSpec = normalizeVfxSpec(theme);
                 theme.petDirective = normalizePetDirective(theme);
@@ -1443,6 +1946,56 @@ function designTheme(dataUrl, opts = {}) {
                 }
                 theme.workIdentity = normalizeWorkIdentity(theme);
                 const wallpaperUrl = persistWallpaperToUserMedia(outWebpPath, theme.name || theme.workIdentity.franchise);
+                if (wallpaperUrl) theme.wallpaperUrl = wallpaperUrl;
+                try {
+                    const srcForVideo = fs.existsSync(outWebpPath) ? outWebpPath : chosenImagePath;
+                    const baseSlug = String(theme.name || theme.workIdentity.franchise || 'ai_live').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 24) || 'live';
+                    const hash = crypto.createHash('sha1').update(fs.readFileSync(srcForVideo)).digest('hex').slice(0, 8);
+                    const hfSlug = `${baseSlug}_${hash}`;
+                    const hfDir = path.join(HYPERFRAMES_ASSETS_DIR, hfSlug);
+                    const videoOpts = {
+                        name: theme.name || (theme.workIdentity && theme.workIdentity.franchise),
+                        concept: theme.concept,
+                        archetype: theme.dynamicPack && theme.dynamicPack.archetype,
+                        particleStyle: theme.dynamicPack && theme.dynamicPack.particleStyle,
+                        fontVibe: theme.fontVibe,
+                        videoMotionPrompt: theme.videoMotionPrompt || '',
+                        primary: theme.primary,
+                        secondary: theme.secondary,
+                        overlayRgb: theme.overlayRgb || '10, 16, 28',
+                        motion: (theme.dynamicPack && theme.dynamicPack.particleMotion) || 'float',
+                        slug: hfSlug,
+                        autoDecompose: true,
+                        width: TARGET_W,
+                        height: TARGET_H,
+                        runCheck: true,
+                        log
+                    };
+                    const hfExport = exportHyperframesProject(srcForVideo, hfDir, videoOpts);
+                    if (hfExport && hfExport.ok && fs.existsSync(hfExport.indexPath)) {
+                        theme.mediaType = 'hyperframe';
+                        theme.hyperframeUrl = `assets/hyperframes/${hfSlug}/index.html`;
+                        theme.hyperframeScene = hfExport.scene || hfSlug;
+                        if (wallpaperUrl) theme.posterUrl = wallpaperUrl;
+                    } else {
+                        const mp4Name = `wp_live_${hfSlug}.mp4`;
+                        const mp4Path = path.join(USER_MEDIA_DIR, mp4Name);
+                        if (!fs.existsSync(mp4Path)) {
+                            const hfRes = generateHyperframesVideo(srcForVideo, mp4Path, videoOpts);
+                            if (!hfRes || !hfRes.ok) {
+                                generateWallpaperVideo(srcForVideo, mp4Path, videoOpts);
+                            }
+                        }
+                        if (fs.existsSync(mp4Path) && fs.statSync(mp4Path).size > 8192) {
+                            theme.wallpaperVideo = `user_media/${mp4Name}`;
+                            theme.videoUrl = theme.wallpaperVideo;
+                            theme.mediaType = 'video';
+                            if (wallpaperUrl) theme.posterUrl = wallpaperUrl;
+                        }
+                    }
+                } catch (hfErr) {
+                    log(`HyperFrames auto-export skipped: ${hfErr && hfErr.message ? hfErr.message : hfErr}`);
+                }
 
                 const [petRes, logoRes, voiceRes] = await Promise.all([
                     generatePetSprite(theme.petDirective, {
@@ -1478,18 +2031,19 @@ function designTheme(dataUrl, opts = {}) {
 
                 log(`Theme designed in ${env.duration_seconds}s (4K 16:9, aiOutpainted=${needsAiPaint}, wp=${wallpaperUrl || 'inline'}, pet=${theme.petSpriteUrl}, logo=${theme.brandLogoUrl || 'sigil-fallback'})`);
                 settled = true;
+                theme.isLocalFallback = false;
                 resolve({
                     theme,
                     wallpaperDataUrl,
                     wallpaperUrl,
-                    wpMeta: { width: TARGET_W, height: TARGET_H, aiOutpainted: needsAiPaint, wallpaperUrl },
+                    wpMeta: { width: TARGET_W, height: TARGET_H, aiOutpainted: needsAiPaint, isLocalFallback: false, wallpaperUrl },
                     petSpriteUrl: theme.petSpriteUrl,
                     petId: theme.petId,
                     petMeta: theme.petMeta,
                     brandLogoUrl: theme.brandLogoUrl
                 });
             } catch (procErr) {
-                localFallback(procErr.message || String(procErr));
+                await localFallback(procErr.message || String(procErr));
             } finally {
                 cleanup();
             }
@@ -1510,7 +2064,17 @@ module.exports = {
     ARCHETYPE_DEFAULTS,
     USER_MEDIA_DIR,
     buildLocalTheme,
-    extractPaletteViaPillow
+    extractPaletteViaPillow,
+    harmonizeThemeColors,
+    buildSurfaceTokens,
+    buildFrameBgGradient,
+    tuneAccentHex,
+    sanitizeOverlayRgb,
+    applyUserHintsToLocalTheme,
+    rgbToOklch,
+    oklchToRgb,
+    contrastRatio,
+    relLum
 };
 
 if (require.main === module) {

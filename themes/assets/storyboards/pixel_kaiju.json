@@ -1,0 +1,1758 @@
+{
+  "ok": true,
+  "pipelineVersion": "7-stage-v1",
+  "model": "gemini-3.5-flash-lite",
+  "mood": "crimson_action",
+  "hotspots": [
+    {
+      "x": 0.42,
+      "y": 0.72,
+      "r": 0.15,
+      "role": "core"
+    },
+    {
+      "x": 0.62,
+      "y": 0.42,
+      "r": 0.1,
+      "role": "eyes"
+    }
+  ],
+  "isPixelArt": true,
+  "motionBudget": "dynamic",
+  "negativePrompt": "blurry, photorealistic, cinematic live-action, 3D render, smooth gradients, low resolution, artifacts, out of palette",
+  "palette": {
+    "primary": "#2a323d",
+    "secondary": "#22b5ab"
+  },
+  "hyperframes": {
+    "composition": "16:9",
+    "durationSeconds": 5.0,
+    "fps": 60,
+    "isPixelArt": true,
+    "vfxEffects": {
+      "snow": false,
+      "stars": false,
+      "embers": true,
+      "water": false,
+      "sunbeams": false,
+      "lightning": false,
+      "smoke": true,
+      "wind": true,
+      "bokeh": false
+    },
+    "layers": [
+      {
+        "id": "background",
+        "role": "world_backdrop",
+        "parallaxDepth": 0.45,
+        "source": "bg"
+      },
+      {
+        "id": "midground_atmosphere",
+        "role": "depth_atmosphere",
+        "parallaxDepth": 0.75,
+        "elements": [
+          "pixel clouds",
+          "orange explosion debris",
+          "flying fighter jets",
+          "ruined power lines"
+        ]
+      },
+      {
+        "id": "foreground_subject",
+        "role": "hero_subject",
+        "parallaxDepth": 1.15,
+        "bbox": {
+          "x": 0.18,
+          "y": 0.28,
+          "w": 0.52,
+          "h": 0.54
+        },
+        "anchor": {
+          "x": 0.44,
+          "y": 0.55
+        },
+        "animatedParts": [
+          "jaw",
+          "tail",
+          "dorsal spines",
+          "limbs",
+          "mouth interior (red)"
+        ]
+      },
+      {
+        "id": "foreground_vfx",
+        "role": "particles_and_energy",
+        "parallaxDepth": 1.35,
+        "hotspots": [
+          {
+            "x": 0.42,
+            "y": 0.72,
+            "r": 0.15,
+            "role": "core"
+          },
+          {
+            "x": 0.62,
+            "y": 0.42,
+            "r": 0.1,
+            "role": "eyes"
+          }
+        ],
+        "activeEffects": [
+          "embers",
+          "smoke",
+          "wind"
+        ]
+      },
+      {
+        "id": "lighting_grade",
+        "role": "color_and_bloom",
+        "parallaxDepth": 1.0,
+        "palette": {
+          "primary": "#2a323d",
+          "secondary": "#22b5ab"
+        }
+      }
+    ],
+    "parallax": {
+      "bgScaleMax": 1.035,
+      "fgScaleMax": 1.025,
+      "subjectBbox": {
+        "x": 0.18,
+        "y": 0.28,
+        "w": 0.52,
+        "h": 0.54
+      },
+      "subjectAnchor": {
+        "x": 0.44,
+        "y": 0.55
+      }
+    },
+    "loopBoundary": {
+      "strategy": "cyclic_return",
+      "resetWindowNorm": 0.1,
+      "seamless": true
+    },
+    "hyperframesPlan": {
+      "depthLayers": [
+        {
+          "id": "sky_backdrop",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": -0.8,
+          "motionType": "drift"
+        },
+        {
+          "id": "midground",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.25,
+            "w": 1.0,
+            "h": 0.75
+          },
+          "zDepth": -0.25,
+          "motionType": "pulse"
+        },
+        {
+          "id": "hero_subject",
+          "bbox": {
+            "x": 0.18,
+            "y": 0.28,
+            "w": 0.52,
+            "h": 0.54
+          },
+          "zDepth": 0.4,
+          "motionType": "sway"
+        },
+        {
+          "id": "foreground_frame",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": 0.85,
+          "motionType": "drift"
+        }
+      ],
+      "focalMotionZones": [
+        {
+          "id": "zone_1",
+          "label": "jaw",
+          "bbox": {
+            "x": 0.27,
+            "y": 0.57,
+            "w": 0.3,
+            "h": 0.3
+          },
+          "motion": "beam_charge",
+          "intensity": 0.85,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_2",
+          "label": "tail",
+          "bbox": {
+            "x": 0.52,
+            "y": 0.32,
+            "w": 0.2,
+            "h": 0.2
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_3",
+          "label": "dorsal spines",
+          "bbox": {
+            "x": 0.18,
+            "y": 0.28,
+            "w": 0.52,
+            "h": 0.54
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_4",
+          "label": "limbs",
+          "bbox": {
+            "x": 0.18,
+            "y": 0.28,
+            "w": 0.52,
+            "h": 0.54
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        }
+      ],
+      "cameraTrajectory": {
+        "type": "pendulum_drift",
+        "zoomRange": [
+          1.0,
+          1.035
+        ],
+        "panX": 0.003,
+        "panY": 0.002,
+        "tiltDeg": 0.4
+      },
+      "lightingCues": {
+        "keyLightOrigin": {
+          "x": 0.42,
+          "y": 0.72
+        },
+        "rimColor": "#22b5ab",
+        "sweepType": "flicker",
+        "intensity": 0.85
+      },
+      "registryPresets": [
+        "light-sweep-pass",
+        "lens-flare"
+      ]
+    }
+  },
+  "hyperframesPlan": {
+    "depthLayers": [
+      {
+        "id": "sky_backdrop",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.0,
+          "w": 1.0,
+          "h": 1.0
+        },
+        "zDepth": -0.8,
+        "motionType": "drift"
+      },
+      {
+        "id": "midground",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.25,
+          "w": 1.0,
+          "h": 0.75
+        },
+        "zDepth": -0.25,
+        "motionType": "pulse"
+      },
+      {
+        "id": "hero_subject",
+        "bbox": {
+          "x": 0.18,
+          "y": 0.28,
+          "w": 0.52,
+          "h": 0.54
+        },
+        "zDepth": 0.4,
+        "motionType": "sway"
+      },
+      {
+        "id": "foreground_frame",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.0,
+          "w": 1.0,
+          "h": 1.0
+        },
+        "zDepth": 0.85,
+        "motionType": "drift"
+      }
+    ],
+    "focalMotionZones": [
+      {
+        "id": "zone_1",
+        "label": "jaw",
+        "bbox": {
+          "x": 0.27,
+          "y": 0.57,
+          "w": 0.3,
+          "h": 0.3
+        },
+        "motion": "beam_charge",
+        "intensity": 0.85,
+        "directionDeg": 0
+      },
+      {
+        "id": "zone_2",
+        "label": "tail",
+        "bbox": {
+          "x": 0.52,
+          "y": 0.32,
+          "w": 0.2,
+          "h": 0.2
+        },
+        "motion": "glow_pulse",
+        "intensity": 0.65,
+        "directionDeg": 0
+      },
+      {
+        "id": "zone_3",
+        "label": "dorsal spines",
+        "bbox": {
+          "x": 0.18,
+          "y": 0.28,
+          "w": 0.52,
+          "h": 0.54
+        },
+        "motion": "glow_pulse",
+        "intensity": 0.65,
+        "directionDeg": 0
+      },
+      {
+        "id": "zone_4",
+        "label": "limbs",
+        "bbox": {
+          "x": 0.18,
+          "y": 0.28,
+          "w": 0.52,
+          "h": 0.54
+        },
+        "motion": "glow_pulse",
+        "intensity": 0.65,
+        "directionDeg": 0
+      }
+    ],
+    "cameraTrajectory": {
+      "type": "pendulum_drift",
+      "zoomRange": [
+        1.0,
+        1.035
+      ],
+      "panX": 0.003,
+      "panY": 0.002,
+      "tiltDeg": 0.4
+    },
+    "lightingCues": {
+      "keyLightOrigin": {
+        "x": 0.42,
+        "y": 0.72
+      },
+      "rimColor": "#22b5ab",
+      "sweepType": "flicker",
+      "intensity": 0.85
+    },
+    "registryPresets": [
+      "light-sweep-pass",
+      "lens-flare"
+    ]
+  },
+  "stages": {
+    "stage1_subjectAnalysis": {
+      "subjects": [
+        {
+          "identity": "Pixel Kaiju",
+          "role": "protagonist",
+          "appearance": "Dark charcoal-gray scaly body with jagged black dorsal spines, wide white eyes with tiny pupils, and a bright red interior inside its roaring maw.",
+          "anatomyAndAttire": "Dark charcoal-gray scaly body with jagged black dorsal spines, wide white eyes with tiny pupils, and a bright red interior inside its roaring maw.",
+          "pose": "Leaning forward mid-stride with its massive tail whipping around, kicking up a bright orange and yellow explosion from the ground.",
+          "expression": "Fierce, wide-eyed aggressive roar",
+          "movableParts": [
+            "jaw",
+            "tail",
+            "dorsal spines",
+            "limbs",
+            "mouth interior (red)"
+          ],
+          "props": [],
+          "bbox": {
+            "x": 0.18,
+            "y": 0.28,
+            "w": 0.52,
+            "h": 0.54
+          },
+          "anchor": {
+            "x": 0.44,
+            "y": 0.55
+          }
+        },
+        {
+          "identity": "Ruined City Buildings",
+          "role": "focal_object",
+          "appearance": "Stylized pixelated skyscrapers and ruined concrete walls in cyan and teal tones framing the left and right sides.",
+          "anatomyAndAttire": "Stylized pixelated skyscrapers and ruined concrete walls in cyan and teal tones framing the left and right sides.",
+          "pose": "Static structural ruins",
+          "expression": "destroyed",
+          "movableParts": [],
+          "props": [],
+          "bbox": {
+            "x": 0.0,
+            "y": 0.2,
+            "w": 0.2,
+            "h": 0.7
+          },
+          "anchor": {
+            "x": 0.1,
+            "y": 0.55
+          }
+        }
+      ],
+      "primarySubjectSummary": "A large, cartoonish pixel-art kaiju stomps through a ruined city, roaring with a gaping maw while explosive debris scatters from its tail."
+    },
+    "stage2_contextAnalysis": {
+      "location": "Destructed metropolitan city seafront under a stylized teal sky",
+      "timeOfDay": "day",
+      "weather": "clear",
+      "lighting": "Bright daylight with high contrast cel-shading, vibrant teal and lime-green atmospheric palette",
+      "atmosphere": "Energetic, explosive destruction with floating pixel debris and volumetric clouds",
+      "depthLayers": [
+        "foreground cyan ground plane and concrete rubble",
+        "midground kaiju, exploding tail base, and ruined skyscrapers",
+        "background lime-green clouds, teal sky, and flying jets"
+      ],
+      "genre": "kaiju sci-fi pixel action",
+      "artStyle": {
+        "medium": "pixel art",
+        "renderingTechnique": "Clean vector-like pixel grid with bold color blocking and flat cel-shaded tones",
+        "isPixelArt": true,
+        "palette": {
+          "primary": "#2a323d",
+          "secondary": "#22b5ab"
+        }
+      },
+      "environmentalElements": [
+        "pixel clouds",
+        "orange explosion debris",
+        "flying fighter jets",
+        "ruined power lines"
+      ]
+    },
+    "stage3_currentActionAnalysis": {
+      "frame0Situation": "The kaiju has just slammed its tail onto the ground, triggering an intense orange and yellow explosion while letting out a powerful roar.",
+      "momentum": "Kaiju leaning forward with dynamic forward-right weight shift; tail sweeping upward; explosion debris bursting outward.",
+      "tension": "High kinetic tension as the explosion expands and the kaiju's jaws snap wider.",
+      "activeForces": [
+        "explosive force pushing outward from the tail impact",
+        "gravitational pull on debris shards",
+        "forward momentum of the kaiju's charge"
+      ],
+      "frozenMotionCues": [
+        "jagged orange and yellow blast particles frozen mid-air",
+        "tilted power lines",
+        "flying fighter jets frozen in flight"
+      ],
+      "energyState": "peak",
+      "cameraFraming": "Low-angle wide shot looking up at the towering kaiju from street level, emphasizing its immense scale."
+    },
+    "stage4_actionPrediction": {
+      "logicalNextActions": [
+        "The explosion shockwave expands outward, scattering more pixel debris across the ground plane.",
+        "The kaiju snaps its jaws shut slightly and stomps its front foot down onto the pavement.",
+        "The background fighter jets bank away, and the orange explosion fades into drifting gray-orange smoke particles as the scene cycles back."
+      ],
+      "physicalCauseAndEffect": [
+        "Tail impact -> orange debris particles scatter radially -> particles fade and settle back toward origin."
+      ],
+      "predictedTrajectory": "The explosion expands to a maximum crest, debris showers across the cyan ground, and the kaiju settles slightly before returning to its starting roaring stance.",
+      "secondaryMotion": [
+        "orange debris fading and expanding outward",
+        "background clouds shifting slowly",
+        "fighter jets advancing slightly across the sky"
+      ],
+      "avoidedIrreversibleEvents": [
+        "The kaiju must not leave the frame bounds.",
+        "The core color palette of teal, lime green, and charcoal must remain unaltered."
+      ]
+    },
+    "stage5_loopScriptInference": {
+      "narrativeSummary": "A dynamic pixel-art kaiju roars fiercely as an explosive tail strike bursts against the pavement, cycling smoothly back to the initial frame pose.",
+      "durationSeconds": 5.0,
+      "motionMode": "progressive",
+      "loopStrategy": "cyclic_return",
+      "loopClosurePlan": "Explosion particles dissipate outward and re-converge subtly while the kaiju's jaw and tail smoothly transition back to the exact frame-0 posture and scale.",
+      "beats": [
+        {
+          "beatIndex": 1,
+          "phase": "anticipation",
+          "tStart": 0.0,
+          "tEnd": 0.35,
+          "ease": "sine.inOut",
+          "energy": 0.6,
+          "zoomDelta": 0.015,
+          "subjectAction": "Kaiju's jaw opens wider and body coils slightly backward before the forward surge.",
+          "environmentReaction": "Explosion core pulses brighter with expanding orange shards.",
+          "cameraMove": "Subtle push-in toward the roaring head.",
+          "vfxCues": [
+            "explosion expansion"
+          ],
+          "camera": {
+            "zoom": 1.015,
+            "panX": 0.002,
+            "panY": -0.001,
+            "shake": 0.05
+          },
+          "fgMotion": {
+            "scale": 1.01,
+            "shiftX": 0.003,
+            "shiftY": -0.002,
+            "swayDeg": 0.3
+          },
+          "vfx": {
+            "charge": 0.8,
+            "climax": 0.4,
+            "bloom": 0.5,
+            "beamLen": 0.1,
+            "ringExpand": 0.4
+          }
+        },
+        {
+          "beatIndex": 2,
+          "phase": "climax",
+          "tStart": 0.35,
+          "tEnd": 0.72,
+          "ease": "power2.out",
+          "energy": 1.0,
+          "zoomDelta": 0.035,
+          "subjectAction": "Kaiju violently thrusts forward, tail whipping and shockwave expanding to peak intensity.",
+          "environmentReaction": "Debris flies outward across the foreground street plane while fighter jets cross the sky.",
+          "cameraMove": "Slight dynamic pan and camera vibration from the blast.",
+          "vfxCues": [
+            "peak explosion bloom",
+            "debris scatter"
+          ],
+          "camera": {
+            "zoom": 1.035,
+            "panX": -0.003,
+            "panY": 0.002,
+            "shake": 0.18
+          },
+          "fgMotion": {
+            "scale": 1.025,
+            "shiftX": -0.004,
+            "shiftY": -0.004,
+            "swayDeg": 0.8
+          },
+          "vfx": {
+            "charge": 0.9,
+            "climax": 1.0,
+            "bloom": 0.85,
+            "beamLen": 0.3,
+            "ringExpand": 0.9
+          }
+        },
+        {
+          "beatIndex": 3,
+          "phase": "recovery",
+          "tStart": 0.72,
+          "tEnd": 1.0,
+          "ease": "power2.inOut",
+          "energy": 0.1,
+          "zoomDelta": 0.0,
+          "subjectAction": "Kaiju smoothly returns to exact frame-0 opening pose and roaring expression.",
+          "environmentReaction": "Explosion particles fade out as the scene settles back to base lighting and position.",
+          "cameraMove": "Returns smoothly to opening framing.",
+          "vfxCues": [
+            "particle settling",
+            "return"
+          ],
+          "camera": {
+            "zoom": 1.0,
+            "panX": 0.0,
+            "panY": 0.0,
+            "shake": 0.0
+          },
+          "fgMotion": {
+            "scale": 1.0,
+            "shiftX": 0.0,
+            "shiftY": 0.0,
+            "swayDeg": 0.0
+          },
+          "vfx": {
+            "charge": 0.1,
+            "climax": 0.0,
+            "bloom": 0.2,
+            "beamLen": 0.0,
+            "ringExpand": 0.1
+          }
+        }
+      ],
+      "hyperframes": {
+        "composition": "16:9",
+        "durationSeconds": 5.0,
+        "fps": 60,
+        "isPixelArt": true,
+        "vfxEffects": {
+          "snow": false,
+          "stars": false,
+          "embers": true,
+          "water": false,
+          "sunbeams": false,
+          "lightning": false,
+          "smoke": true,
+          "wind": true,
+          "bokeh": false
+        },
+        "layers": [
+          {
+            "id": "background",
+            "role": "world_backdrop",
+            "parallaxDepth": 0.45,
+            "source": "bg"
+          },
+          {
+            "id": "midground_atmosphere",
+            "role": "depth_atmosphere",
+            "parallaxDepth": 0.75,
+            "elements": [
+              "pixel clouds",
+              "orange explosion debris",
+              "flying fighter jets",
+              "ruined power lines"
+            ]
+          },
+          {
+            "id": "foreground_subject",
+            "role": "hero_subject",
+            "parallaxDepth": 1.15,
+            "bbox": {
+              "x": 0.18,
+              "y": 0.28,
+              "w": 0.52,
+              "h": 0.54
+            },
+            "anchor": {
+              "x": 0.44,
+              "y": 0.55
+            },
+            "animatedParts": [
+              "jaw",
+              "tail",
+              "dorsal spines",
+              "limbs",
+              "mouth interior (red)"
+            ]
+          },
+          {
+            "id": "foreground_vfx",
+            "role": "particles_and_energy",
+            "parallaxDepth": 1.35,
+            "hotspots": [
+              {
+                "x": 0.42,
+                "y": 0.72,
+                "r": 0.15,
+                "role": "core"
+              },
+              {
+                "x": 0.62,
+                "y": 0.42,
+                "r": 0.1,
+                "role": "eyes"
+              }
+            ],
+            "activeEffects": [
+              "embers",
+              "smoke",
+              "wind"
+            ]
+          },
+          {
+            "id": "lighting_grade",
+            "role": "color_and_bloom",
+            "parallaxDepth": 1.0,
+            "palette": {
+              "primary": "#2a323d",
+              "secondary": "#22b5ab"
+            }
+          }
+        ],
+        "parallax": {
+          "bgScaleMax": 1.035,
+          "fgScaleMax": 1.025,
+          "subjectBbox": {
+            "x": 0.18,
+            "y": 0.28,
+            "w": 0.52,
+            "h": 0.54
+          },
+          "subjectAnchor": {
+            "x": 0.44,
+            "y": 0.55
+          }
+        },
+        "loopBoundary": {
+          "strategy": "cyclic_return",
+          "resetWindowNorm": 0.1,
+          "seamless": true
+        },
+        "hyperframesPlan": {
+          "depthLayers": [
+            {
+              "id": "sky_backdrop",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 1.0,
+                "h": 1.0
+              },
+              "zDepth": -0.8,
+              "motionType": "drift"
+            },
+            {
+              "id": "midground",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.25,
+                "w": 1.0,
+                "h": 0.75
+              },
+              "zDepth": -0.25,
+              "motionType": "pulse"
+            },
+            {
+              "id": "hero_subject",
+              "bbox": {
+                "x": 0.18,
+                "y": 0.28,
+                "w": 0.52,
+                "h": 0.54
+              },
+              "zDepth": 0.4,
+              "motionType": "sway"
+            },
+            {
+              "id": "foreground_frame",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 1.0,
+                "h": 1.0
+              },
+              "zDepth": 0.85,
+              "motionType": "drift"
+            }
+          ],
+          "focalMotionZones": [
+            {
+              "id": "zone_1",
+              "label": "jaw",
+              "bbox": {
+                "x": 0.27,
+                "y": 0.57,
+                "w": 0.3,
+                "h": 0.3
+              },
+              "motion": "beam_charge",
+              "intensity": 0.85,
+              "directionDeg": 0
+            },
+            {
+              "id": "zone_2",
+              "label": "tail",
+              "bbox": {
+                "x": 0.52,
+                "y": 0.32,
+                "w": 0.2,
+                "h": 0.2
+              },
+              "motion": "glow_pulse",
+              "intensity": 0.65,
+              "directionDeg": 0
+            },
+            {
+              "id": "zone_3",
+              "label": "dorsal spines",
+              "bbox": {
+                "x": 0.18,
+                "y": 0.28,
+                "w": 0.52,
+                "h": 0.54
+              },
+              "motion": "glow_pulse",
+              "intensity": 0.65,
+              "directionDeg": 0
+            },
+            {
+              "id": "zone_4",
+              "label": "limbs",
+              "bbox": {
+                "x": 0.18,
+                "y": 0.28,
+                "w": 0.52,
+                "h": 0.54
+              },
+              "motion": "glow_pulse",
+              "intensity": 0.65,
+              "directionDeg": 0
+            }
+          ],
+          "cameraTrajectory": {
+            "type": "pendulum_drift",
+            "zoomRange": [
+              1.0,
+              1.035
+            ],
+            "panX": 0.003,
+            "panY": 0.002,
+            "tiltDeg": 0.4
+          },
+          "lightingCues": {
+            "keyLightOrigin": {
+              "x": 0.42,
+              "y": 0.72
+            },
+            "rimColor": "#22b5ab",
+            "sweepType": "flicker",
+            "intensity": 0.85
+          },
+          "registryPresets": [
+            "light-sweep-pass",
+            "lens-flare"
+          ]
+        }
+      },
+      "hyperframesPlan": {
+        "depthLayers": [
+          {
+            "id": "sky_backdrop",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": -0.8,
+            "motionType": "drift"
+          },
+          {
+            "id": "midground",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.25,
+              "w": 1.0,
+              "h": 0.75
+            },
+            "zDepth": -0.25,
+            "motionType": "pulse"
+          },
+          {
+            "id": "hero_subject",
+            "bbox": {
+              "x": 0.18,
+              "y": 0.28,
+              "w": 0.52,
+              "h": 0.54
+            },
+            "zDepth": 0.4,
+            "motionType": "sway"
+          },
+          {
+            "id": "foreground_frame",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": 0.85,
+            "motionType": "drift"
+          }
+        ],
+        "focalMotionZones": [
+          {
+            "id": "zone_1",
+            "label": "jaw",
+            "bbox": {
+              "x": 0.27,
+              "y": 0.57,
+              "w": 0.3,
+              "h": 0.3
+            },
+            "motion": "beam_charge",
+            "intensity": 0.85,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_2",
+            "label": "tail",
+            "bbox": {
+              "x": 0.52,
+              "y": 0.32,
+              "w": 0.2,
+              "h": 0.2
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_3",
+            "label": "dorsal spines",
+            "bbox": {
+              "x": 0.18,
+              "y": 0.28,
+              "w": 0.52,
+              "h": 0.54
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_4",
+            "label": "limbs",
+            "bbox": {
+              "x": 0.18,
+              "y": 0.28,
+              "w": 0.52,
+              "h": 0.54
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          }
+        ],
+        "cameraTrajectory": {
+          "type": "pendulum_drift",
+          "zoomRange": [
+            1.0,
+            1.035
+          ],
+          "panX": 0.003,
+          "panY": 0.002,
+          "tiltDeg": 0.4
+        },
+        "lightingCues": {
+          "keyLightOrigin": {
+            "x": 0.42,
+            "y": 0.72
+          },
+          "rimColor": "#22b5ab",
+          "sweepType": "flicker",
+          "intensity": 0.85
+        },
+        "registryPresets": [
+          "light-sweep-pass",
+          "lens-flare"
+        ]
+      },
+      "negativePrompt": "blurry, photorealistic, cinematic live-action, 3D render, smooth gradients, low resolution, artifacts, out of palette",
+      "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A large, cartoonish pixel-art kaiju stomps through a ruined city, roaring with a gaping maw while explosive debris scatters from its tail; The kaiju has just slammed its tail onto the ground, triggering an intense orange and yellow explosion while letting out a powerful roar). Predicted physical motion: The explosion expands to a maximum crest, debris showers across the cyan ground, and the kaiju settles slightly before returning to its starting roaring stance. Beat 1 (anticipation): Kaiju's jaw opens wider and body coils slightly backward before the forward surge, Explosion core pulses brighter with expanding orange shards, Subtle push-in toward the roaring head. Beat 2 (climax): Kaiju violently thrusts forward, tail whipping and shockwave expanding to peak intensity, Debris flies outward across the foreground street plane while fighter jets cross the sky, Slight dynamic pan and camera vibration from the blast. Beat 3 (recovery): Kaiju smoothly returns to exact frame-0 opening pose and roaring expression, Explosion particles fade out as the scene settles back to base lighting and position, Returns smoothly to opening framing. Secondary physics: orange debris fading and expanding outward, background clouds shifting slowly, fighter jets advancing slightly across the sky. Seamless loop closure: Explosion particles dissipate outward and re-converge subtly while the kaiju's jaw and tail smoothly transition back to the exact frame-0 posture and scale. Strict fidelity: preserve razor-sharp pixel art grid, exact sprite proportions, character identity, and color palette without blurring, smoothing, or morphing."
+    }
+  },
+  "subjectAnalysis": {
+    "subjects": [
+      {
+        "identity": "Pixel Kaiju",
+        "role": "protagonist",
+        "appearance": "Dark charcoal-gray scaly body with jagged black dorsal spines, wide white eyes with tiny pupils, and a bright red interior inside its roaring maw.",
+        "anatomyAndAttire": "Dark charcoal-gray scaly body with jagged black dorsal spines, wide white eyes with tiny pupils, and a bright red interior inside its roaring maw.",
+        "pose": "Leaning forward mid-stride with its massive tail whipping around, kicking up a bright orange and yellow explosion from the ground.",
+        "expression": "Fierce, wide-eyed aggressive roar",
+        "movableParts": [
+          "jaw",
+          "tail",
+          "dorsal spines",
+          "limbs",
+          "mouth interior (red)"
+        ],
+        "props": [],
+        "bbox": {
+          "x": 0.18,
+          "y": 0.28,
+          "w": 0.52,
+          "h": 0.54
+        },
+        "anchor": {
+          "x": 0.44,
+          "y": 0.55
+        }
+      },
+      {
+        "identity": "Ruined City Buildings",
+        "role": "focal_object",
+        "appearance": "Stylized pixelated skyscrapers and ruined concrete walls in cyan and teal tones framing the left and right sides.",
+        "anatomyAndAttire": "Stylized pixelated skyscrapers and ruined concrete walls in cyan and teal tones framing the left and right sides.",
+        "pose": "Static structural ruins",
+        "expression": "destroyed",
+        "movableParts": [],
+        "props": [],
+        "bbox": {
+          "x": 0.0,
+          "y": 0.2,
+          "w": 0.2,
+          "h": 0.7
+        },
+        "anchor": {
+          "x": 0.1,
+          "y": 0.55
+        }
+      }
+    ],
+    "primarySubjectSummary": "A large, cartoonish pixel-art kaiju stomps through a ruined city, roaring with a gaping maw while explosive debris scatters from its tail."
+  },
+  "contextAnalysis": {
+    "location": "Destructed metropolitan city seafront under a stylized teal sky",
+    "timeOfDay": "day",
+    "weather": "clear",
+    "lighting": "Bright daylight with high contrast cel-shading, vibrant teal and lime-green atmospheric palette",
+    "atmosphere": "Energetic, explosive destruction with floating pixel debris and volumetric clouds",
+    "depthLayers": [
+      "foreground cyan ground plane and concrete rubble",
+      "midground kaiju, exploding tail base, and ruined skyscrapers",
+      "background lime-green clouds, teal sky, and flying jets"
+    ],
+    "genre": "kaiju sci-fi pixel action",
+    "artStyle": {
+      "medium": "pixel art",
+      "renderingTechnique": "Clean vector-like pixel grid with bold color blocking and flat cel-shaded tones",
+      "isPixelArt": true,
+      "palette": {
+        "primary": "#2a323d",
+        "secondary": "#22b5ab"
+      }
+    },
+    "environmentalElements": [
+      "pixel clouds",
+      "orange explosion debris",
+      "flying fighter jets",
+      "ruined power lines"
+    ]
+  },
+  "actionAnalysis": {
+    "frame0Situation": "The kaiju has just slammed its tail onto the ground, triggering an intense orange and yellow explosion while letting out a powerful roar.",
+    "momentum": "Kaiju leaning forward with dynamic forward-right weight shift; tail sweeping upward; explosion debris bursting outward.",
+    "tension": "High kinetic tension as the explosion expands and the kaiju's jaws snap wider.",
+    "activeForces": [
+      "explosive force pushing outward from the tail impact",
+      "gravitational pull on debris shards",
+      "forward momentum of the kaiju's charge"
+    ],
+    "frozenMotionCues": [
+      "jagged orange and yellow blast particles frozen mid-air",
+      "tilted power lines",
+      "flying fighter jets frozen in flight"
+    ],
+    "energyState": "peak",
+    "cameraFraming": "Low-angle wide shot looking up at the towering kaiju from street level, emphasizing its immense scale."
+  },
+  "actionPrediction": {
+    "logicalNextActions": [
+      "The explosion shockwave expands outward, scattering more pixel debris across the ground plane.",
+      "The kaiju snaps its jaws shut slightly and stomps its front foot down onto the pavement.",
+      "The background fighter jets bank away, and the orange explosion fades into drifting gray-orange smoke particles as the scene cycles back."
+    ],
+    "physicalCauseAndEffect": [
+      "Tail impact -> orange debris particles scatter radially -> particles fade and settle back toward origin."
+    ],
+    "predictedTrajectory": "The explosion expands to a maximum crest, debris showers across the cyan ground, and the kaiju settles slightly before returning to its starting roaring stance.",
+    "secondaryMotion": [
+      "orange debris fading and expanding outward",
+      "background clouds shifting slowly",
+      "fighter jets advancing slightly across the sky"
+    ],
+    "avoidedIrreversibleEvents": [
+      "The kaiju must not leave the frame bounds.",
+      "The core color palette of teal, lime green, and charcoal must remain unaltered."
+    ]
+  },
+  "loopScript": {
+    "narrativeSummary": "A dynamic pixel-art kaiju roars fiercely as an explosive tail strike bursts against the pavement, cycling smoothly back to the initial frame pose.",
+    "durationSeconds": 5.0,
+    "motionMode": "progressive",
+    "loopStrategy": "cyclic_return",
+    "loopClosurePlan": "Explosion particles dissipate outward and re-converge subtly while the kaiju's jaw and tail smoothly transition back to the exact frame-0 posture and scale.",
+    "beats": [
+      {
+        "beatIndex": 1,
+        "phase": "anticipation",
+        "tStart": 0.0,
+        "tEnd": 0.35,
+        "ease": "sine.inOut",
+        "energy": 0.6,
+        "zoomDelta": 0.015,
+        "subjectAction": "Kaiju's jaw opens wider and body coils slightly backward before the forward surge.",
+        "environmentReaction": "Explosion core pulses brighter with expanding orange shards.",
+        "cameraMove": "Subtle push-in toward the roaring head.",
+        "vfxCues": [
+          "explosion expansion"
+        ],
+        "camera": {
+          "zoom": 1.015,
+          "panX": 0.002,
+          "panY": -0.001,
+          "shake": 0.05
+        },
+        "fgMotion": {
+          "scale": 1.01,
+          "shiftX": 0.003,
+          "shiftY": -0.002,
+          "swayDeg": 0.3
+        },
+        "vfx": {
+          "charge": 0.8,
+          "climax": 0.4,
+          "bloom": 0.5,
+          "beamLen": 0.1,
+          "ringExpand": 0.4
+        }
+      },
+      {
+        "beatIndex": 2,
+        "phase": "climax",
+        "tStart": 0.35,
+        "tEnd": 0.72,
+        "ease": "power2.out",
+        "energy": 1.0,
+        "zoomDelta": 0.035,
+        "subjectAction": "Kaiju violently thrusts forward, tail whipping and shockwave expanding to peak intensity.",
+        "environmentReaction": "Debris flies outward across the foreground street plane while fighter jets cross the sky.",
+        "cameraMove": "Slight dynamic pan and camera vibration from the blast.",
+        "vfxCues": [
+          "peak explosion bloom",
+          "debris scatter"
+        ],
+        "camera": {
+          "zoom": 1.035,
+          "panX": -0.003,
+          "panY": 0.002,
+          "shake": 0.18
+        },
+        "fgMotion": {
+          "scale": 1.025,
+          "shiftX": -0.004,
+          "shiftY": -0.004,
+          "swayDeg": 0.8
+        },
+        "vfx": {
+          "charge": 0.9,
+          "climax": 1.0,
+          "bloom": 0.85,
+          "beamLen": 0.3,
+          "ringExpand": 0.9
+        }
+      },
+      {
+        "beatIndex": 3,
+        "phase": "recovery",
+        "tStart": 0.72,
+        "tEnd": 1.0,
+        "ease": "power2.inOut",
+        "energy": 0.1,
+        "zoomDelta": 0.0,
+        "subjectAction": "Kaiju smoothly returns to exact frame-0 opening pose and roaring expression.",
+        "environmentReaction": "Explosion particles fade out as the scene settles back to base lighting and position.",
+        "cameraMove": "Returns smoothly to opening framing.",
+        "vfxCues": [
+          "particle settling",
+          "return"
+        ],
+        "camera": {
+          "zoom": 1.0,
+          "panX": 0.0,
+          "panY": 0.0,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.0,
+          "shiftX": 0.0,
+          "shiftY": 0.0,
+          "swayDeg": 0.0
+        },
+        "vfx": {
+          "charge": 0.1,
+          "climax": 0.0,
+          "bloom": 0.2,
+          "beamLen": 0.0,
+          "ringExpand": 0.1
+        }
+      }
+    ],
+    "hyperframes": {
+      "composition": "16:9",
+      "durationSeconds": 5.0,
+      "fps": 60,
+      "isPixelArt": true,
+      "vfxEffects": {
+        "snow": false,
+        "stars": false,
+        "embers": true,
+        "water": false,
+        "sunbeams": false,
+        "lightning": false,
+        "smoke": true,
+        "wind": true,
+        "bokeh": false
+      },
+      "layers": [
+        {
+          "id": "background",
+          "role": "world_backdrop",
+          "parallaxDepth": 0.45,
+          "source": "bg"
+        },
+        {
+          "id": "midground_atmosphere",
+          "role": "depth_atmosphere",
+          "parallaxDepth": 0.75,
+          "elements": [
+            "pixel clouds",
+            "orange explosion debris",
+            "flying fighter jets",
+            "ruined power lines"
+          ]
+        },
+        {
+          "id": "foreground_subject",
+          "role": "hero_subject",
+          "parallaxDepth": 1.15,
+          "bbox": {
+            "x": 0.18,
+            "y": 0.28,
+            "w": 0.52,
+            "h": 0.54
+          },
+          "anchor": {
+            "x": 0.44,
+            "y": 0.55
+          },
+          "animatedParts": [
+            "jaw",
+            "tail",
+            "dorsal spines",
+            "limbs",
+            "mouth interior (red)"
+          ]
+        },
+        {
+          "id": "foreground_vfx",
+          "role": "particles_and_energy",
+          "parallaxDepth": 1.35,
+          "hotspots": [
+            {
+              "x": 0.42,
+              "y": 0.72,
+              "r": 0.15,
+              "role": "core"
+            },
+            {
+              "x": 0.62,
+              "y": 0.42,
+              "r": 0.1,
+              "role": "eyes"
+            }
+          ],
+          "activeEffects": [
+            "embers",
+            "smoke",
+            "wind"
+          ]
+        },
+        {
+          "id": "lighting_grade",
+          "role": "color_and_bloom",
+          "parallaxDepth": 1.0,
+          "palette": {
+            "primary": "#2a323d",
+            "secondary": "#22b5ab"
+          }
+        }
+      ],
+      "parallax": {
+        "bgScaleMax": 1.035,
+        "fgScaleMax": 1.025,
+        "subjectBbox": {
+          "x": 0.18,
+          "y": 0.28,
+          "w": 0.52,
+          "h": 0.54
+        },
+        "subjectAnchor": {
+          "x": 0.44,
+          "y": 0.55
+        }
+      },
+      "loopBoundary": {
+        "strategy": "cyclic_return",
+        "resetWindowNorm": 0.1,
+        "seamless": true
+      },
+      "hyperframesPlan": {
+        "depthLayers": [
+          {
+            "id": "sky_backdrop",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": -0.8,
+            "motionType": "drift"
+          },
+          {
+            "id": "midground",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.25,
+              "w": 1.0,
+              "h": 0.75
+            },
+            "zDepth": -0.25,
+            "motionType": "pulse"
+          },
+          {
+            "id": "hero_subject",
+            "bbox": {
+              "x": 0.18,
+              "y": 0.28,
+              "w": 0.52,
+              "h": 0.54
+            },
+            "zDepth": 0.4,
+            "motionType": "sway"
+          },
+          {
+            "id": "foreground_frame",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": 0.85,
+            "motionType": "drift"
+          }
+        ],
+        "focalMotionZones": [
+          {
+            "id": "zone_1",
+            "label": "jaw",
+            "bbox": {
+              "x": 0.27,
+              "y": 0.57,
+              "w": 0.3,
+              "h": 0.3
+            },
+            "motion": "beam_charge",
+            "intensity": 0.85,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_2",
+            "label": "tail",
+            "bbox": {
+              "x": 0.52,
+              "y": 0.32,
+              "w": 0.2,
+              "h": 0.2
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_3",
+            "label": "dorsal spines",
+            "bbox": {
+              "x": 0.18,
+              "y": 0.28,
+              "w": 0.52,
+              "h": 0.54
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_4",
+            "label": "limbs",
+            "bbox": {
+              "x": 0.18,
+              "y": 0.28,
+              "w": 0.52,
+              "h": 0.54
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          }
+        ],
+        "cameraTrajectory": {
+          "type": "pendulum_drift",
+          "zoomRange": [
+            1.0,
+            1.035
+          ],
+          "panX": 0.003,
+          "panY": 0.002,
+          "tiltDeg": 0.4
+        },
+        "lightingCues": {
+          "keyLightOrigin": {
+            "x": 0.42,
+            "y": 0.72
+          },
+          "rimColor": "#22b5ab",
+          "sweepType": "flicker",
+          "intensity": 0.85
+        },
+        "registryPresets": [
+          "light-sweep-pass",
+          "lens-flare"
+        ]
+      }
+    },
+    "hyperframesPlan": {
+      "depthLayers": [
+        {
+          "id": "sky_backdrop",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": -0.8,
+          "motionType": "drift"
+        },
+        {
+          "id": "midground",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.25,
+            "w": 1.0,
+            "h": 0.75
+          },
+          "zDepth": -0.25,
+          "motionType": "pulse"
+        },
+        {
+          "id": "hero_subject",
+          "bbox": {
+            "x": 0.18,
+            "y": 0.28,
+            "w": 0.52,
+            "h": 0.54
+          },
+          "zDepth": 0.4,
+          "motionType": "sway"
+        },
+        {
+          "id": "foreground_frame",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": 0.85,
+          "motionType": "drift"
+        }
+      ],
+      "focalMotionZones": [
+        {
+          "id": "zone_1",
+          "label": "jaw",
+          "bbox": {
+            "x": 0.27,
+            "y": 0.57,
+            "w": 0.3,
+            "h": 0.3
+          },
+          "motion": "beam_charge",
+          "intensity": 0.85,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_2",
+          "label": "tail",
+          "bbox": {
+            "x": 0.52,
+            "y": 0.32,
+            "w": 0.2,
+            "h": 0.2
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_3",
+          "label": "dorsal spines",
+          "bbox": {
+            "x": 0.18,
+            "y": 0.28,
+            "w": 0.52,
+            "h": 0.54
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_4",
+          "label": "limbs",
+          "bbox": {
+            "x": 0.18,
+            "y": 0.28,
+            "w": 0.52,
+            "h": 0.54
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        }
+      ],
+      "cameraTrajectory": {
+        "type": "pendulum_drift",
+        "zoomRange": [
+          1.0,
+          1.035
+        ],
+        "panX": 0.003,
+        "panY": 0.002,
+        "tiltDeg": 0.4
+      },
+      "lightingCues": {
+        "keyLightOrigin": {
+          "x": 0.42,
+          "y": 0.72
+        },
+        "rimColor": "#22b5ab",
+        "sweepType": "flicker",
+        "intensity": 0.85
+      },
+      "registryPresets": [
+        "light-sweep-pass",
+        "lens-flare"
+      ]
+    },
+    "negativePrompt": "blurry, photorealistic, cinematic live-action, 3D render, smooth gradients, low resolution, artifacts, out of palette",
+    "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A large, cartoonish pixel-art kaiju stomps through a ruined city, roaring with a gaping maw while explosive debris scatters from its tail; The kaiju has just slammed its tail onto the ground, triggering an intense orange and yellow explosion while letting out a powerful roar). Predicted physical motion: The explosion expands to a maximum crest, debris showers across the cyan ground, and the kaiju settles slightly before returning to its starting roaring stance. Beat 1 (anticipation): Kaiju's jaw opens wider and body coils slightly backward before the forward surge, Explosion core pulses brighter with expanding orange shards, Subtle push-in toward the roaring head. Beat 2 (climax): Kaiju violently thrusts forward, tail whipping and shockwave expanding to peak intensity, Debris flies outward across the foreground street plane while fighter jets cross the sky, Slight dynamic pan and camera vibration from the blast. Beat 3 (recovery): Kaiju smoothly returns to exact frame-0 opening pose and roaring expression, Explosion particles fade out as the scene settles back to base lighting and position, Returns smoothly to opening framing. Secondary physics: orange debris fading and expanding outward, background clouds shifting slowly, fighter jets advancing slightly across the sky. Seamless loop closure: Explosion particles dissipate outward and re-converge subtly while the kaiju's jaw and tail smoothly transition back to the exact frame-0 posture and scale. Strict fidelity: preserve razor-sharp pixel art grid, exact sprite proportions, character identity, and color palette without blurring, smoothing, or morphing."
+  },
+  "characters": [
+    {
+      "identity": "Pixel Kaiju",
+      "role": "protagonist",
+      "appearance": "Dark charcoal-gray scaly body with jagged black dorsal spines, wide white eyes with tiny pupils, and a bright red interior inside its roaring maw.",
+      "anatomyAndAttire": "Dark charcoal-gray scaly body with jagged black dorsal spines, wide white eyes with tiny pupils, and a bright red interior inside its roaring maw.",
+      "pose": "Leaning forward mid-stride with its massive tail whipping around, kicking up a bright orange and yellow explosion from the ground.",
+      "expression": "Fierce, wide-eyed aggressive roar",
+      "movableParts": [
+        "jaw",
+        "tail",
+        "dorsal spines",
+        "limbs",
+        "mouth interior (red)"
+      ],
+      "props": [],
+      "bbox": {
+        "x": 0.18,
+        "y": 0.28,
+        "w": 0.52,
+        "h": 0.54
+      },
+      "anchor": {
+        "x": 0.44,
+        "y": 0.55
+      }
+    },
+    {
+      "identity": "Ruined City Buildings",
+      "role": "focal_object",
+      "appearance": "Stylized pixelated skyscrapers and ruined concrete walls in cyan and teal tones framing the left and right sides.",
+      "anatomyAndAttire": "Stylized pixelated skyscrapers and ruined concrete walls in cyan and teal tones framing the left and right sides.",
+      "pose": "Static structural ruins",
+      "expression": "destroyed",
+      "movableParts": [],
+      "props": [],
+      "bbox": {
+        "x": 0.0,
+        "y": 0.2,
+        "w": 0.2,
+        "h": 0.7
+      },
+      "anchor": {
+        "x": 0.1,
+        "y": 0.55
+      }
+    }
+  ],
+  "setting": {
+    "location": "Destructed metropolitan city seafront under a stylized teal sky",
+    "timeOfDay": "day",
+    "weather": "clear",
+    "lighting": "Bright daylight with high contrast cel-shading, vibrant teal and lime-green atmospheric palette",
+    "atmosphere": "Energetic, explosive destruction with floating pixel debris and volumetric clouds",
+    "depthLayers": [
+      "foreground cyan ground plane and concrete rubble",
+      "midground kaiju, exploding tail base, and ruined skyscrapers",
+      "background lime-green clouds, teal sky, and flying jets"
+    ]
+  },
+  "genre": "kaiju sci-fi pixel action",
+  "artStyle": {
+    "medium": "pixel art",
+    "renderingTechnique": "Clean vector-like pixel grid with bold color blocking and flat cel-shaded tones",
+    "isPixelArt": true,
+    "palette": {
+      "primary": "#2a323d",
+      "secondary": "#22b5ab"
+    }
+  },
+  "currentSituation": "The kaiju has just slammed its tail onto the ground, triggering an intense orange and yellow explosion while letting out a powerful roar.",
+  "continuationScript": {
+    "narrativeSummary": "A dynamic pixel-art kaiju roars fiercely as an explosive tail strike bursts against the pavement, cycling smoothly back to the initial frame pose.",
+    "durationSeconds": 5.0,
+    "motionMode": "progressive",
+    "loopStrategy": "cyclic_return",
+    "loopClosurePlan": "Explosion particles dissipate outward and re-converge subtly while the kaiju's jaw and tail smoothly transition back to the exact frame-0 posture and scale.",
+    "beats": [
+      {
+        "beatIndex": 1,
+        "phase": "anticipation",
+        "tStart": 0.0,
+        "tEnd": 0.35,
+        "ease": "sine.inOut",
+        "energy": 0.6,
+        "zoomDelta": 0.015,
+        "subjectAction": "Kaiju's jaw opens wider and body coils slightly backward before the forward surge.",
+        "environmentReaction": "Explosion core pulses brighter with expanding orange shards.",
+        "cameraMove": "Subtle push-in toward the roaring head.",
+        "vfxCues": [
+          "explosion expansion"
+        ],
+        "camera": {
+          "zoom": 1.015,
+          "panX": 0.002,
+          "panY": -0.001,
+          "shake": 0.05
+        },
+        "fgMotion": {
+          "scale": 1.01,
+          "shiftX": 0.003,
+          "shiftY": -0.002,
+          "swayDeg": 0.3
+        },
+        "vfx": {
+          "charge": 0.8,
+          "climax": 0.4,
+          "bloom": 0.5,
+          "beamLen": 0.1,
+          "ringExpand": 0.4
+        }
+      },
+      {
+        "beatIndex": 2,
+        "phase": "climax",
+        "tStart": 0.35,
+        "tEnd": 0.72,
+        "ease": "power2.out",
+        "energy": 1.0,
+        "zoomDelta": 0.035,
+        "subjectAction": "Kaiju violently thrusts forward, tail whipping and shockwave expanding to peak intensity.",
+        "environmentReaction": "Debris flies outward across the foreground street plane while fighter jets cross the sky.",
+        "cameraMove": "Slight dynamic pan and camera vibration from the blast.",
+        "vfxCues": [
+          "peak explosion bloom",
+          "debris scatter"
+        ],
+        "camera": {
+          "zoom": 1.035,
+          "panX": -0.003,
+          "panY": 0.002,
+          "shake": 0.18
+        },
+        "fgMotion": {
+          "scale": 1.025,
+          "shiftX": -0.004,
+          "shiftY": -0.004,
+          "swayDeg": 0.8
+        },
+        "vfx": {
+          "charge": 0.9,
+          "climax": 1.0,
+          "bloom": 0.85,
+          "beamLen": 0.3,
+          "ringExpand": 0.9
+        }
+      },
+      {
+        "beatIndex": 3,
+        "phase": "recovery",
+        "tStart": 0.72,
+        "tEnd": 1.0,
+        "ease": "power2.inOut",
+        "energy": 0.1,
+        "zoomDelta": 0.0,
+        "subjectAction": "Kaiju smoothly returns to exact frame-0 opening pose and roaring expression.",
+        "environmentReaction": "Explosion particles fade out as the scene settles back to base lighting and position.",
+        "cameraMove": "Returns smoothly to opening framing.",
+        "vfxCues": [
+          "particle settling",
+          "return"
+        ],
+        "camera": {
+          "zoom": 1.0,
+          "panX": 0.0,
+          "panY": 0.0,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.0,
+          "shiftX": 0.0,
+          "shiftY": 0.0,
+          "swayDeg": 0.0
+        },
+        "vfx": {
+          "charge": 0.1,
+          "climax": 0.0,
+          "bloom": 0.2,
+          "beamLen": 0.0,
+          "ringExpand": 0.1
+        }
+      }
+    ]
+  },
+  "motionMode": "progressive",
+  "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A large, cartoonish pixel-art kaiju stomps through a ruined city, roaring with a gaping maw while explosive debris scatters from its tail; The kaiju has just slammed its tail onto the ground, triggering an intense orange and yellow explosion while letting out a powerful roar). Predicted physical motion: The explosion expands to a maximum crest, debris showers across the cyan ground, and the kaiju settles slightly before returning to its starting roaring stance. Beat 1 (anticipation): Kaiju's jaw opens wider and body coils slightly backward before the forward surge, Explosion core pulses brighter with expanding orange shards, Subtle push-in toward the roaring head. Beat 2 (climax): Kaiju violently thrusts forward, tail whipping and shockwave expanding to peak intensity, Debris flies outward across the foreground street plane while fighter jets cross the sky, Slight dynamic pan and camera vibration from the blast. Beat 3 (recovery): Kaiju smoothly returns to exact frame-0 opening pose and roaring expression, Explosion particles fade out as the scene settles back to base lighting and position, Returns smoothly to opening framing. Secondary physics: orange debris fading and expanding outward, background clouds shifting slowly, fighter jets advancing slightly across the sky. Seamless loop closure: Explosion particles dissipate outward and re-converge subtly while the kaiju's jaw and tail smoothly transition back to the exact frame-0 posture and scale. Strict fidelity: preserve razor-sharp pixel art grid, exact sprite proportions, character identity, and color palette without blurring, smoothing, or morphing.",
+  "stagesValid": true
+}

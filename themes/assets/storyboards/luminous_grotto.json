@@ -1,0 +1,1692 @@
+{
+  "ok": true,
+  "pipelineVersion": "7-stage-v1",
+  "model": "gemini-3.5-flash-lite",
+  "mood": "bioluminescent",
+  "hotspots": [
+    {
+      "x": 0.18,
+      "y": 0.78,
+      "r": 0.08,
+      "role": "core"
+    },
+    {
+      "x": 0.76,
+      "y": 0.25,
+      "r": 0.1,
+      "role": "eyes"
+    }
+  ],
+  "isPixelArt": false,
+  "motionBudget": "subtle",
+  "negativePrompt": "sudden camera cuts, distortion, low quality, jitter, extra characters",
+  "palette": {
+    "primary": "#1b3a6b",
+    "secondary": "#4ee1dc"
+  },
+  "hyperframes": {
+    "composition": "16:9",
+    "durationSeconds": 5.0,
+    "fps": 60,
+    "isPixelArt": false,
+    "vfxEffects": {
+      "snow": false,
+      "stars": false,
+      "embers": false,
+      "water": true,
+      "sunbeams": true,
+      "lightning": false,
+      "smoke": false,
+      "wind": true,
+      "bokeh": true
+    },
+    "layers": [
+      {
+        "id": "background",
+        "role": "world_backdrop",
+        "parallaxDepth": 0.45,
+        "source": "bg"
+      },
+      {
+        "id": "midground_atmosphere",
+        "role": "depth_atmosphere",
+        "parallaxDepth": 0.75,
+        "elements": [
+          "sunbeams",
+          "water ripples",
+          "glowing spores",
+          "mist"
+        ]
+      },
+      {
+        "id": "foreground_subject",
+        "role": "hero_subject",
+        "parallaxDepth": 1.15,
+        "bbox": {
+          "x": 0.16,
+          "y": 0.74,
+          "w": 0.08,
+          "h": 0.16
+        },
+        "anchor": {
+          "x": 0.2,
+          "y": 0.82
+        },
+        "animatedParts": [
+          "head tilt",
+          "hair shifting in breeze",
+          "subtle breathing torso"
+        ]
+      },
+      {
+        "id": "foreground_vfx",
+        "role": "particles_and_energy",
+        "parallaxDepth": 1.35,
+        "hotspots": [
+          {
+            "x": 0.18,
+            "y": 0.78,
+            "r": 0.08,
+            "role": "core"
+          },
+          {
+            "x": 0.76,
+            "y": 0.25,
+            "r": 0.1,
+            "role": "eyes"
+          }
+        ],
+        "activeEffects": [
+          "water",
+          "sunbeams",
+          "wind",
+          "bokeh"
+        ]
+      },
+      {
+        "id": "lighting_grade",
+        "role": "color_and_bloom",
+        "parallaxDepth": 1.0,
+        "palette": {
+          "primary": "#1b3a6b",
+          "secondary": "#4ee1dc"
+        }
+      }
+    ],
+    "parallax": {
+      "bgScaleMax": 1.03,
+      "fgScaleMax": 1.02,
+      "subjectBbox": {
+        "x": 0.16,
+        "y": 0.74,
+        "w": 0.08,
+        "h": 0.16
+      },
+      "subjectAnchor": {
+        "x": 0.2,
+        "y": 0.82
+      }
+    },
+    "loopBoundary": {
+      "strategy": "cyclic_return",
+      "resetWindowNorm": 0.1,
+      "seamless": true
+    },
+    "hyperframesPlan": {
+      "depthLayers": [
+        {
+          "id": "sky_backdrop",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": -0.8,
+          "motionType": "drift"
+        },
+        {
+          "id": "midground",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.25,
+            "w": 1.0,
+            "h": 0.75
+          },
+          "zDepth": -0.25,
+          "motionType": "drift"
+        },
+        {
+          "id": "hero_subject",
+          "bbox": {
+            "x": 0.16,
+            "y": 0.74,
+            "w": 0.08,
+            "h": 0.16
+          },
+          "zDepth": 0.4,
+          "motionType": "sway"
+        },
+        {
+          "id": "foreground_frame",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": 0.85,
+          "motionType": "drift"
+        }
+      ],
+      "focalMotionZones": [
+        {
+          "id": "zone_1",
+          "label": "head tilt",
+          "bbox": {
+            "x": 0.1,
+            "y": 0.7,
+            "w": 0.16,
+            "h": 0.16
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.85,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_2",
+          "label": "hair shifting in breeze",
+          "bbox": {
+            "x": 0.66,
+            "y": 0.15,
+            "w": 0.2,
+            "h": 0.2
+          },
+          "motion": "hair_flow",
+          "intensity": 0.65,
+          "directionDeg": -15
+        },
+        {
+          "id": "zone_3",
+          "label": "subtle breathing torso",
+          "bbox": {
+            "x": 0.16,
+            "y": 0.74,
+            "w": 0.08,
+            "h": 0.16
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        }
+      ],
+      "cameraTrajectory": {
+        "type": "pendulum_drift",
+        "zoomRange": [
+          1.0,
+          1.03
+        ],
+        "panX": 0.003,
+        "panY": 0.002,
+        "tiltDeg": 0.3
+      },
+      "lightingCues": {
+        "keyLightOrigin": {
+          "x": 0.18,
+          "y": 0.78
+        },
+        "rimColor": "#4ee1dc",
+        "sweepType": "radial_bloom",
+        "intensity": 0.65
+      },
+      "registryPresets": [
+        "aurora-drift",
+        "light-sweep-pass",
+        "organic-light-leak-overlay",
+        "grain-overlay"
+      ]
+    }
+  },
+  "hyperframesPlan": {
+    "depthLayers": [
+      {
+        "id": "sky_backdrop",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.0,
+          "w": 1.0,
+          "h": 1.0
+        },
+        "zDepth": -0.8,
+        "motionType": "drift"
+      },
+      {
+        "id": "midground",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.25,
+          "w": 1.0,
+          "h": 0.75
+        },
+        "zDepth": -0.25,
+        "motionType": "drift"
+      },
+      {
+        "id": "hero_subject",
+        "bbox": {
+          "x": 0.16,
+          "y": 0.74,
+          "w": 0.08,
+          "h": 0.16
+        },
+        "zDepth": 0.4,
+        "motionType": "sway"
+      },
+      {
+        "id": "foreground_frame",
+        "bbox": {
+          "x": 0.0,
+          "y": 0.0,
+          "w": 1.0,
+          "h": 1.0
+        },
+        "zDepth": 0.85,
+        "motionType": "drift"
+      }
+    ],
+    "focalMotionZones": [
+      {
+        "id": "zone_1",
+        "label": "head tilt",
+        "bbox": {
+          "x": 0.1,
+          "y": 0.7,
+          "w": 0.16,
+          "h": 0.16
+        },
+        "motion": "glow_pulse",
+        "intensity": 0.85,
+        "directionDeg": 0
+      },
+      {
+        "id": "zone_2",
+        "label": "hair shifting in breeze",
+        "bbox": {
+          "x": 0.66,
+          "y": 0.15,
+          "w": 0.2,
+          "h": 0.2
+        },
+        "motion": "hair_flow",
+        "intensity": 0.65,
+        "directionDeg": -15
+      },
+      {
+        "id": "zone_3",
+        "label": "subtle breathing torso",
+        "bbox": {
+          "x": 0.16,
+          "y": 0.74,
+          "w": 0.08,
+          "h": 0.16
+        },
+        "motion": "glow_pulse",
+        "intensity": 0.65,
+        "directionDeg": 0
+      }
+    ],
+    "cameraTrajectory": {
+      "type": "pendulum_drift",
+      "zoomRange": [
+        1.0,
+        1.03
+      ],
+      "panX": 0.003,
+      "panY": 0.002,
+      "tiltDeg": 0.3
+    },
+    "lightingCues": {
+      "keyLightOrigin": {
+        "x": 0.18,
+        "y": 0.78
+      },
+      "rimColor": "#4ee1dc",
+      "sweepType": "radial_bloom",
+      "intensity": 0.65
+    },
+    "registryPresets": [
+      "aurora-drift",
+      "light-sweep-pass",
+      "organic-light-leak-overlay",
+      "grain-overlay"
+    ]
+  },
+  "stages": {
+    "stage1_subjectAnalysis": {
+      "subjects": [
+        {
+          "identity": "Child",
+          "role": "protagonist",
+          "appearance": "Dark hair, light clothing, seated near glowing flora on the ground",
+          "anatomyAndAttire": "Dark hair, light clothing, seated near glowing flora on the ground",
+          "pose": "Seated on the luminous ground with legs tucked, looking upward towards the robot",
+          "expression": "Curious and calm",
+          "movableParts": [
+            "head tilt",
+            "hair shifting in breeze",
+            "subtle breathing torso"
+          ],
+          "props": [],
+          "bbox": {
+            "x": 0.16,
+            "y": 0.74,
+            "w": 0.08,
+            "h": 0.16
+          },
+          "anchor": {
+            "x": 0.2,
+            "y": 0.82
+          }
+        },
+        {
+          "identity": "Robotic Sentinel",
+          "role": "companion",
+          "appearance": "Tall humanoid robot in segmented segmented white and grey armor plating",
+          "anatomyAndAttire": "Tall humanoid robot in segmented segmented white and grey armor plating",
+          "pose": "Standing upright on a rock formation in the midground, profile view looking down",
+          "expression": "Stoic and observant",
+          "movableParts": [
+            "slight head rotation",
+            "joint plate shifts",
+            "ambient energy pulse along armor seams"
+          ],
+          "props": [],
+          "bbox": {
+            "x": 0.74,
+            "y": 0.1,
+            "w": 0.08,
+            "h": 0.44
+          },
+          "anchor": {
+            "x": 0.78,
+            "y": 0.32
+          }
+        }
+      ],
+      "primarySubjectSummary": "A young child sits quietly in the bioluminescent grotto while a robotic sentinel figure stands on a rocky outcrop observing."
+    },
+    "stage2_contextAnalysis": {
+      "location": "Underground bioluminescent crystal cavern with massive natural arches and glowing flora",
+      "timeOfDay": "timeless",
+      "weather": "mist",
+      "lighting": "Volumetric sunlight rays piercing down through upper cavern crevices combined with bright blue and purple bioluminescent glow from plants and mushrooms",
+      "atmosphere": "Serene, mystical, and ethereal with floating light motes",
+      "depthLayers": [
+        "foreground luminous flora and rocks",
+        "midground stream, child, and rocky ledge with robot sentinel",
+        "background cavern walls, arches, and glowing pillar mushrooms"
+      ],
+      "genre": "bioluminescent fantasy sci-fi",
+      "artStyle": {
+        "medium": "painterly digital anime",
+        "renderingTechnique": "Smooth gradients with vibrant glowing highlights and expressive digital brushwork",
+        "isPixelArt": false,
+        "palette": {
+          "primary": "#1b3a6b",
+          "secondary": "#4ee1dc"
+        }
+      },
+      "environmentalElements": [
+        "sunbeams",
+        "water ripples",
+        "glowing spores",
+        "mist"
+      ]
+    },
+    "stage3_currentActionAnalysis": {
+      "frame0Situation": "The child looks up from the glowing grotto floor at the sentinel standing vigilantly on the rock above, bathed in dramatic volumetric shafts of light.",
+      "momentum": "Subtle downward drifting of light motes and slow gentle ripples in the shallow stream",
+      "tension": "Quiet anticipation and unspoken connection between the child and the guardian robot",
+      "activeForces": [
+        "gentle subterranean air currents",
+        "water flow",
+        "luminescent particle drift"
+      ],
+      "frozenMotionCues": [
+        "light rays cutting through dust motes",
+        "flowing water highlights"
+      ],
+      "energyState": "calm",
+      "cameraFraming": "Wide cinematic angle emphasizing the grand scale of the cavern and the distance between the two figures"
+    },
+    "stage4_actionPrediction": {
+      "logicalNextActions": [
+        "Child shifts posture slightly and raises head higher",
+        "Robot slowly turns its head to look deeper into the cavern",
+        "Light motes drift organically through the sunbeams"
+      ],
+      "physicalCauseAndEffect": [
+        "Subterranean breeze causes glowing flower petals to sway gently",
+        "Water ripples expand across the shallow stream surface"
+      ],
+      "predictedTrajectory": "A gentle 5-second ambient cycle where the lighting intensifies slightly, dust motes drift across sunbeams, and characters make subtle breathing and posture adjustments before returning to rest.",
+      "secondaryMotion": [
+        "hair fluttering in light draft",
+        "spores floating upward",
+        "stream water glistening and rippling"
+      ],
+      "avoidedIrreversibleEvents": [
+        "characters leaving their positions",
+        "sudden camera cuts or jarring transformations"
+      ]
+    },
+    "stage5_loopScriptInference": {
+      "narrativeSummary": "Sunlight rays shift through the cavern mist as the glowing flora pulse with soft bioluminescent energy, capturing a tranquil moment between the child and sentinel.",
+      "durationSeconds": 5.0,
+      "motionMode": "ambient",
+      "loopStrategy": "cyclic_return",
+      "loopClosurePlan": "All characters, particles, and lighting parameters smoothly interpolate back to their exact frame-0 values during the final beat.",
+      "beats": [
+        {
+          "beatIndex": 1,
+          "phase": "anticipation",
+          "tStart": 0.0,
+          "tEnd": 0.35,
+          "ease": "sine.inOut",
+          "energy": 0.225,
+          "zoomDelta": 0.015,
+          "subjectAction": "Child slightly tilts head upward; robot shifts stance minutely.",
+          "environmentReaction": "Sunbeams brighten slightly as floating dust motes drift upward.",
+          "cameraMove": "Gentle push-in towards the central grotto stream.",
+          "vfxCues": [
+            "light bloom intensifies on crystal flowers"
+          ],
+          "camera": {
+            "zoom": 1.015,
+            "panX": 0.002,
+            "panY": -0.001,
+            "shake": 0.0
+          },
+          "fgMotion": {
+            "scale": 1.01,
+            "shiftX": 0.003,
+            "shiftY": -0.002,
+            "swayDeg": 0.3
+          },
+          "vfx": {
+            "charge": 0.3,
+            "climax": 0.2,
+            "bloom": 0.4,
+            "beamLen": 0.3,
+            "ringExpand": 0.1
+          }
+        },
+        {
+          "beatIndex": 2,
+          "phase": "climax",
+          "tStart": 0.35,
+          "tEnd": 0.72,
+          "ease": "power2.out",
+          "energy": 0.8,
+          "zoomDelta": 0.03,
+          "subjectAction": "Bioluminescent flora pulse brightly in unison with a soft wave of light.",
+          "environmentReaction": "Water ripples catch the intensified blue and turquoise reflections.",
+          "cameraMove": "Subtle panning movement across the sunbeam shafts.",
+          "vfxCues": [
+            "spores expand outward in glowing clusters"
+          ],
+          "camera": {
+            "zoom": 1.03,
+            "panX": -0.003,
+            "panY": 0.002,
+            "shake": 0.0
+          },
+          "fgMotion": {
+            "scale": 1.02,
+            "shiftX": -0.004,
+            "shiftY": -0.004,
+            "swayDeg": 0.6
+          },
+          "vfx": {
+            "charge": 0.6,
+            "climax": 0.8,
+            "bloom": 0.75,
+            "beamLen": 0.5,
+            "ringExpand": 0.3
+          }
+        },
+        {
+          "beatIndex": 3,
+          "phase": "recovery",
+          "tStart": 0.72,
+          "tEnd": 1.0,
+          "ease": "power2.inOut",
+          "energy": 0.1,
+          "zoomDelta": 0.0,
+          "subjectAction": "Child and robot return smoothly to opening poses.",
+          "environmentReaction": "Lighting and particle density settle back to original levels.",
+          "cameraMove": "Camera returns smoothly to original frame-0 framing.",
+          "vfxCues": [
+            "glow fades gently to baseline state",
+            "return"
+          ],
+          "camera": {
+            "zoom": 1.0,
+            "panX": 0.0,
+            "panY": 0.0,
+            "shake": 0.0
+          },
+          "fgMotion": {
+            "scale": 1.0,
+            "shiftX": 0.0,
+            "shiftY": 0.0,
+            "swayDeg": 0.0
+          },
+          "vfx": {
+            "charge": 0.1,
+            "climax": 0.1,
+            "bloom": 0.2,
+            "beamLen": 0.1,
+            "ringExpand": 0.0
+          }
+        }
+      ],
+      "hyperframes": {
+        "composition": "16:9",
+        "durationSeconds": 5.0,
+        "fps": 60,
+        "isPixelArt": false,
+        "vfxEffects": {
+          "snow": false,
+          "stars": false,
+          "embers": false,
+          "water": true,
+          "sunbeams": true,
+          "lightning": false,
+          "smoke": false,
+          "wind": true,
+          "bokeh": true
+        },
+        "layers": [
+          {
+            "id": "background",
+            "role": "world_backdrop",
+            "parallaxDepth": 0.45,
+            "source": "bg"
+          },
+          {
+            "id": "midground_atmosphere",
+            "role": "depth_atmosphere",
+            "parallaxDepth": 0.75,
+            "elements": [
+              "sunbeams",
+              "water ripples",
+              "glowing spores",
+              "mist"
+            ]
+          },
+          {
+            "id": "foreground_subject",
+            "role": "hero_subject",
+            "parallaxDepth": 1.15,
+            "bbox": {
+              "x": 0.16,
+              "y": 0.74,
+              "w": 0.08,
+              "h": 0.16
+            },
+            "anchor": {
+              "x": 0.2,
+              "y": 0.82
+            },
+            "animatedParts": [
+              "head tilt",
+              "hair shifting in breeze",
+              "subtle breathing torso"
+            ]
+          },
+          {
+            "id": "foreground_vfx",
+            "role": "particles_and_energy",
+            "parallaxDepth": 1.35,
+            "hotspots": [
+              {
+                "x": 0.18,
+                "y": 0.78,
+                "r": 0.08,
+                "role": "core"
+              },
+              {
+                "x": 0.76,
+                "y": 0.25,
+                "r": 0.1,
+                "role": "eyes"
+              }
+            ],
+            "activeEffects": [
+              "water",
+              "sunbeams",
+              "wind",
+              "bokeh"
+            ]
+          },
+          {
+            "id": "lighting_grade",
+            "role": "color_and_bloom",
+            "parallaxDepth": 1.0,
+            "palette": {
+              "primary": "#1b3a6b",
+              "secondary": "#4ee1dc"
+            }
+          }
+        ],
+        "parallax": {
+          "bgScaleMax": 1.03,
+          "fgScaleMax": 1.02,
+          "subjectBbox": {
+            "x": 0.16,
+            "y": 0.74,
+            "w": 0.08,
+            "h": 0.16
+          },
+          "subjectAnchor": {
+            "x": 0.2,
+            "y": 0.82
+          }
+        },
+        "loopBoundary": {
+          "strategy": "cyclic_return",
+          "resetWindowNorm": 0.1,
+          "seamless": true
+        },
+        "hyperframesPlan": {
+          "depthLayers": [
+            {
+              "id": "sky_backdrop",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 1.0,
+                "h": 1.0
+              },
+              "zDepth": -0.8,
+              "motionType": "drift"
+            },
+            {
+              "id": "midground",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.25,
+                "w": 1.0,
+                "h": 0.75
+              },
+              "zDepth": -0.25,
+              "motionType": "drift"
+            },
+            {
+              "id": "hero_subject",
+              "bbox": {
+                "x": 0.16,
+                "y": 0.74,
+                "w": 0.08,
+                "h": 0.16
+              },
+              "zDepth": 0.4,
+              "motionType": "sway"
+            },
+            {
+              "id": "foreground_frame",
+              "bbox": {
+                "x": 0.0,
+                "y": 0.0,
+                "w": 1.0,
+                "h": 1.0
+              },
+              "zDepth": 0.85,
+              "motionType": "drift"
+            }
+          ],
+          "focalMotionZones": [
+            {
+              "id": "zone_1",
+              "label": "head tilt",
+              "bbox": {
+                "x": 0.1,
+                "y": 0.7,
+                "w": 0.16,
+                "h": 0.16
+              },
+              "motion": "glow_pulse",
+              "intensity": 0.85,
+              "directionDeg": 0
+            },
+            {
+              "id": "zone_2",
+              "label": "hair shifting in breeze",
+              "bbox": {
+                "x": 0.66,
+                "y": 0.15,
+                "w": 0.2,
+                "h": 0.2
+              },
+              "motion": "hair_flow",
+              "intensity": 0.65,
+              "directionDeg": -15
+            },
+            {
+              "id": "zone_3",
+              "label": "subtle breathing torso",
+              "bbox": {
+                "x": 0.16,
+                "y": 0.74,
+                "w": 0.08,
+                "h": 0.16
+              },
+              "motion": "glow_pulse",
+              "intensity": 0.65,
+              "directionDeg": 0
+            }
+          ],
+          "cameraTrajectory": {
+            "type": "pendulum_drift",
+            "zoomRange": [
+              1.0,
+              1.03
+            ],
+            "panX": 0.003,
+            "panY": 0.002,
+            "tiltDeg": 0.3
+          },
+          "lightingCues": {
+            "keyLightOrigin": {
+              "x": 0.18,
+              "y": 0.78
+            },
+            "rimColor": "#4ee1dc",
+            "sweepType": "radial_bloom",
+            "intensity": 0.65
+          },
+          "registryPresets": [
+            "aurora-drift",
+            "light-sweep-pass",
+            "organic-light-leak-overlay",
+            "grain-overlay"
+          ]
+        }
+      },
+      "hyperframesPlan": {
+        "depthLayers": [
+          {
+            "id": "sky_backdrop",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": -0.8,
+            "motionType": "drift"
+          },
+          {
+            "id": "midground",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.25,
+              "w": 1.0,
+              "h": 0.75
+            },
+            "zDepth": -0.25,
+            "motionType": "drift"
+          },
+          {
+            "id": "hero_subject",
+            "bbox": {
+              "x": 0.16,
+              "y": 0.74,
+              "w": 0.08,
+              "h": 0.16
+            },
+            "zDepth": 0.4,
+            "motionType": "sway"
+          },
+          {
+            "id": "foreground_frame",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": 0.85,
+            "motionType": "drift"
+          }
+        ],
+        "focalMotionZones": [
+          {
+            "id": "zone_1",
+            "label": "head tilt",
+            "bbox": {
+              "x": 0.1,
+              "y": 0.7,
+              "w": 0.16,
+              "h": 0.16
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.85,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_2",
+            "label": "hair shifting in breeze",
+            "bbox": {
+              "x": 0.66,
+              "y": 0.15,
+              "w": 0.2,
+              "h": 0.2
+            },
+            "motion": "hair_flow",
+            "intensity": 0.65,
+            "directionDeg": -15
+          },
+          {
+            "id": "zone_3",
+            "label": "subtle breathing torso",
+            "bbox": {
+              "x": 0.16,
+              "y": 0.74,
+              "w": 0.08,
+              "h": 0.16
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          }
+        ],
+        "cameraTrajectory": {
+          "type": "pendulum_drift",
+          "zoomRange": [
+            1.0,
+            1.03
+          ],
+          "panX": 0.003,
+          "panY": 0.002,
+          "tiltDeg": 0.3
+        },
+        "lightingCues": {
+          "keyLightOrigin": {
+            "x": 0.18,
+            "y": 0.78
+          },
+          "rimColor": "#4ee1dc",
+          "sweepType": "radial_bloom",
+          "intensity": 0.65
+        },
+        "registryPresets": [
+          "aurora-drift",
+          "light-sweep-pass",
+          "organic-light-leak-overlay",
+          "grain-overlay"
+        ]
+      },
+      "negativePrompt": "sudden camera cuts, distortion, low quality, jitter, extra characters",
+      "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A young child sits quietly in the bioluminescent grotto while a robotic sentinel figure stands on a rocky outcrop observing; The child looks up from the glowing grotto floor at the sentinel standing vigilantly on the rock above, bathed in dramatic volumetric shafts of light). Predicted physical motion: A gentle 5-second ambient cycle where the lighting intensifies slightly, dust motes drift across sunbeams, and characters make subtle breathing and posture adjustments before returning to rest. Beat 1 (anticipation): Child slightly tilts head upward; robot shifts stance minutely, Sunbeams brighten slightly as floating dust motes drift upward, Gentle push-in towards the central grotto stream. Beat 2 (climax): Bioluminescent flora pulse brightly in unison with a soft wave of light, Water ripples catch the intensified blue and turquoise reflections, Subtle panning movement across the sunbeam shafts. Beat 3 (recovery): Child and robot return smoothly to opening poses, Lighting and particle density settle back to original levels, Camera returns smoothly to original frame-0 framing. Secondary physics: hair fluttering in light draft, spores floating upward, stream water glistening and rippling. Seamless loop closure: All characters, particles, and lighting parameters smoothly interpolate back to their exact frame-0 values during the final beat. Strict fidelity: preserve exact character face, identity, painterly digital anime (Smooth gradients with vibrant glowing highlights and expressive digital brushwork) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering."
+    }
+  },
+  "subjectAnalysis": {
+    "subjects": [
+      {
+        "identity": "Child",
+        "role": "protagonist",
+        "appearance": "Dark hair, light clothing, seated near glowing flora on the ground",
+        "anatomyAndAttire": "Dark hair, light clothing, seated near glowing flora on the ground",
+        "pose": "Seated on the luminous ground with legs tucked, looking upward towards the robot",
+        "expression": "Curious and calm",
+        "movableParts": [
+          "head tilt",
+          "hair shifting in breeze",
+          "subtle breathing torso"
+        ],
+        "props": [],
+        "bbox": {
+          "x": 0.16,
+          "y": 0.74,
+          "w": 0.08,
+          "h": 0.16
+        },
+        "anchor": {
+          "x": 0.2,
+          "y": 0.82
+        }
+      },
+      {
+        "identity": "Robotic Sentinel",
+        "role": "companion",
+        "appearance": "Tall humanoid robot in segmented segmented white and grey armor plating",
+        "anatomyAndAttire": "Tall humanoid robot in segmented segmented white and grey armor plating",
+        "pose": "Standing upright on a rock formation in the midground, profile view looking down",
+        "expression": "Stoic and observant",
+        "movableParts": [
+          "slight head rotation",
+          "joint plate shifts",
+          "ambient energy pulse along armor seams"
+        ],
+        "props": [],
+        "bbox": {
+          "x": 0.74,
+          "y": 0.1,
+          "w": 0.08,
+          "h": 0.44
+        },
+        "anchor": {
+          "x": 0.78,
+          "y": 0.32
+        }
+      }
+    ],
+    "primarySubjectSummary": "A young child sits quietly in the bioluminescent grotto while a robotic sentinel figure stands on a rocky outcrop observing."
+  },
+  "contextAnalysis": {
+    "location": "Underground bioluminescent crystal cavern with massive natural arches and glowing flora",
+    "timeOfDay": "timeless",
+    "weather": "mist",
+    "lighting": "Volumetric sunlight rays piercing down through upper cavern crevices combined with bright blue and purple bioluminescent glow from plants and mushrooms",
+    "atmosphere": "Serene, mystical, and ethereal with floating light motes",
+    "depthLayers": [
+      "foreground luminous flora and rocks",
+      "midground stream, child, and rocky ledge with robot sentinel",
+      "background cavern walls, arches, and glowing pillar mushrooms"
+    ],
+    "genre": "bioluminescent fantasy sci-fi",
+    "artStyle": {
+      "medium": "painterly digital anime",
+      "renderingTechnique": "Smooth gradients with vibrant glowing highlights and expressive digital brushwork",
+      "isPixelArt": false,
+      "palette": {
+        "primary": "#1b3a6b",
+        "secondary": "#4ee1dc"
+      }
+    },
+    "environmentalElements": [
+      "sunbeams",
+      "water ripples",
+      "glowing spores",
+      "mist"
+    ]
+  },
+  "actionAnalysis": {
+    "frame0Situation": "The child looks up from the glowing grotto floor at the sentinel standing vigilantly on the rock above, bathed in dramatic volumetric shafts of light.",
+    "momentum": "Subtle downward drifting of light motes and slow gentle ripples in the shallow stream",
+    "tension": "Quiet anticipation and unspoken connection between the child and the guardian robot",
+    "activeForces": [
+      "gentle subterranean air currents",
+      "water flow",
+      "luminescent particle drift"
+    ],
+    "frozenMotionCues": [
+      "light rays cutting through dust motes",
+      "flowing water highlights"
+    ],
+    "energyState": "calm",
+    "cameraFraming": "Wide cinematic angle emphasizing the grand scale of the cavern and the distance between the two figures"
+  },
+  "actionPrediction": {
+    "logicalNextActions": [
+      "Child shifts posture slightly and raises head higher",
+      "Robot slowly turns its head to look deeper into the cavern",
+      "Light motes drift organically through the sunbeams"
+    ],
+    "physicalCauseAndEffect": [
+      "Subterranean breeze causes glowing flower petals to sway gently",
+      "Water ripples expand across the shallow stream surface"
+    ],
+    "predictedTrajectory": "A gentle 5-second ambient cycle where the lighting intensifies slightly, dust motes drift across sunbeams, and characters make subtle breathing and posture adjustments before returning to rest.",
+    "secondaryMotion": [
+      "hair fluttering in light draft",
+      "spores floating upward",
+      "stream water glistening and rippling"
+    ],
+    "avoidedIrreversibleEvents": [
+      "characters leaving their positions",
+      "sudden camera cuts or jarring transformations"
+    ]
+  },
+  "loopScript": {
+    "narrativeSummary": "Sunlight rays shift through the cavern mist as the glowing flora pulse with soft bioluminescent energy, capturing a tranquil moment between the child and sentinel.",
+    "durationSeconds": 5.0,
+    "motionMode": "ambient",
+    "loopStrategy": "cyclic_return",
+    "loopClosurePlan": "All characters, particles, and lighting parameters smoothly interpolate back to their exact frame-0 values during the final beat.",
+    "beats": [
+      {
+        "beatIndex": 1,
+        "phase": "anticipation",
+        "tStart": 0.0,
+        "tEnd": 0.35,
+        "ease": "sine.inOut",
+        "energy": 0.225,
+        "zoomDelta": 0.015,
+        "subjectAction": "Child slightly tilts head upward; robot shifts stance minutely.",
+        "environmentReaction": "Sunbeams brighten slightly as floating dust motes drift upward.",
+        "cameraMove": "Gentle push-in towards the central grotto stream.",
+        "vfxCues": [
+          "light bloom intensifies on crystal flowers"
+        ],
+        "camera": {
+          "zoom": 1.015,
+          "panX": 0.002,
+          "panY": -0.001,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.01,
+          "shiftX": 0.003,
+          "shiftY": -0.002,
+          "swayDeg": 0.3
+        },
+        "vfx": {
+          "charge": 0.3,
+          "climax": 0.2,
+          "bloom": 0.4,
+          "beamLen": 0.3,
+          "ringExpand": 0.1
+        }
+      },
+      {
+        "beatIndex": 2,
+        "phase": "climax",
+        "tStart": 0.35,
+        "tEnd": 0.72,
+        "ease": "power2.out",
+        "energy": 0.8,
+        "zoomDelta": 0.03,
+        "subjectAction": "Bioluminescent flora pulse brightly in unison with a soft wave of light.",
+        "environmentReaction": "Water ripples catch the intensified blue and turquoise reflections.",
+        "cameraMove": "Subtle panning movement across the sunbeam shafts.",
+        "vfxCues": [
+          "spores expand outward in glowing clusters"
+        ],
+        "camera": {
+          "zoom": 1.03,
+          "panX": -0.003,
+          "panY": 0.002,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.02,
+          "shiftX": -0.004,
+          "shiftY": -0.004,
+          "swayDeg": 0.6
+        },
+        "vfx": {
+          "charge": 0.6,
+          "climax": 0.8,
+          "bloom": 0.75,
+          "beamLen": 0.5,
+          "ringExpand": 0.3
+        }
+      },
+      {
+        "beatIndex": 3,
+        "phase": "recovery",
+        "tStart": 0.72,
+        "tEnd": 1.0,
+        "ease": "power2.inOut",
+        "energy": 0.1,
+        "zoomDelta": 0.0,
+        "subjectAction": "Child and robot return smoothly to opening poses.",
+        "environmentReaction": "Lighting and particle density settle back to original levels.",
+        "cameraMove": "Camera returns smoothly to original frame-0 framing.",
+        "vfxCues": [
+          "glow fades gently to baseline state",
+          "return"
+        ],
+        "camera": {
+          "zoom": 1.0,
+          "panX": 0.0,
+          "panY": 0.0,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.0,
+          "shiftX": 0.0,
+          "shiftY": 0.0,
+          "swayDeg": 0.0
+        },
+        "vfx": {
+          "charge": 0.1,
+          "climax": 0.1,
+          "bloom": 0.2,
+          "beamLen": 0.1,
+          "ringExpand": 0.0
+        }
+      }
+    ],
+    "hyperframes": {
+      "composition": "16:9",
+      "durationSeconds": 5.0,
+      "fps": 60,
+      "isPixelArt": false,
+      "vfxEffects": {
+        "snow": false,
+        "stars": false,
+        "embers": false,
+        "water": true,
+        "sunbeams": true,
+        "lightning": false,
+        "smoke": false,
+        "wind": true,
+        "bokeh": true
+      },
+      "layers": [
+        {
+          "id": "background",
+          "role": "world_backdrop",
+          "parallaxDepth": 0.45,
+          "source": "bg"
+        },
+        {
+          "id": "midground_atmosphere",
+          "role": "depth_atmosphere",
+          "parallaxDepth": 0.75,
+          "elements": [
+            "sunbeams",
+            "water ripples",
+            "glowing spores",
+            "mist"
+          ]
+        },
+        {
+          "id": "foreground_subject",
+          "role": "hero_subject",
+          "parallaxDepth": 1.15,
+          "bbox": {
+            "x": 0.16,
+            "y": 0.74,
+            "w": 0.08,
+            "h": 0.16
+          },
+          "anchor": {
+            "x": 0.2,
+            "y": 0.82
+          },
+          "animatedParts": [
+            "head tilt",
+            "hair shifting in breeze",
+            "subtle breathing torso"
+          ]
+        },
+        {
+          "id": "foreground_vfx",
+          "role": "particles_and_energy",
+          "parallaxDepth": 1.35,
+          "hotspots": [
+            {
+              "x": 0.18,
+              "y": 0.78,
+              "r": 0.08,
+              "role": "core"
+            },
+            {
+              "x": 0.76,
+              "y": 0.25,
+              "r": 0.1,
+              "role": "eyes"
+            }
+          ],
+          "activeEffects": [
+            "water",
+            "sunbeams",
+            "wind",
+            "bokeh"
+          ]
+        },
+        {
+          "id": "lighting_grade",
+          "role": "color_and_bloom",
+          "parallaxDepth": 1.0,
+          "palette": {
+            "primary": "#1b3a6b",
+            "secondary": "#4ee1dc"
+          }
+        }
+      ],
+      "parallax": {
+        "bgScaleMax": 1.03,
+        "fgScaleMax": 1.02,
+        "subjectBbox": {
+          "x": 0.16,
+          "y": 0.74,
+          "w": 0.08,
+          "h": 0.16
+        },
+        "subjectAnchor": {
+          "x": 0.2,
+          "y": 0.82
+        }
+      },
+      "loopBoundary": {
+        "strategy": "cyclic_return",
+        "resetWindowNorm": 0.1,
+        "seamless": true
+      },
+      "hyperframesPlan": {
+        "depthLayers": [
+          {
+            "id": "sky_backdrop",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": -0.8,
+            "motionType": "drift"
+          },
+          {
+            "id": "midground",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.25,
+              "w": 1.0,
+              "h": 0.75
+            },
+            "zDepth": -0.25,
+            "motionType": "drift"
+          },
+          {
+            "id": "hero_subject",
+            "bbox": {
+              "x": 0.16,
+              "y": 0.74,
+              "w": 0.08,
+              "h": 0.16
+            },
+            "zDepth": 0.4,
+            "motionType": "sway"
+          },
+          {
+            "id": "foreground_frame",
+            "bbox": {
+              "x": 0.0,
+              "y": 0.0,
+              "w": 1.0,
+              "h": 1.0
+            },
+            "zDepth": 0.85,
+            "motionType": "drift"
+          }
+        ],
+        "focalMotionZones": [
+          {
+            "id": "zone_1",
+            "label": "head tilt",
+            "bbox": {
+              "x": 0.1,
+              "y": 0.7,
+              "w": 0.16,
+              "h": 0.16
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.85,
+            "directionDeg": 0
+          },
+          {
+            "id": "zone_2",
+            "label": "hair shifting in breeze",
+            "bbox": {
+              "x": 0.66,
+              "y": 0.15,
+              "w": 0.2,
+              "h": 0.2
+            },
+            "motion": "hair_flow",
+            "intensity": 0.65,
+            "directionDeg": -15
+          },
+          {
+            "id": "zone_3",
+            "label": "subtle breathing torso",
+            "bbox": {
+              "x": 0.16,
+              "y": 0.74,
+              "w": 0.08,
+              "h": 0.16
+            },
+            "motion": "glow_pulse",
+            "intensity": 0.65,
+            "directionDeg": 0
+          }
+        ],
+        "cameraTrajectory": {
+          "type": "pendulum_drift",
+          "zoomRange": [
+            1.0,
+            1.03
+          ],
+          "panX": 0.003,
+          "panY": 0.002,
+          "tiltDeg": 0.3
+        },
+        "lightingCues": {
+          "keyLightOrigin": {
+            "x": 0.18,
+            "y": 0.78
+          },
+          "rimColor": "#4ee1dc",
+          "sweepType": "radial_bloom",
+          "intensity": 0.65
+        },
+        "registryPresets": [
+          "aurora-drift",
+          "light-sweep-pass",
+          "organic-light-leak-overlay",
+          "grain-overlay"
+        ]
+      }
+    },
+    "hyperframesPlan": {
+      "depthLayers": [
+        {
+          "id": "sky_backdrop",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": -0.8,
+          "motionType": "drift"
+        },
+        {
+          "id": "midground",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.25,
+            "w": 1.0,
+            "h": 0.75
+          },
+          "zDepth": -0.25,
+          "motionType": "drift"
+        },
+        {
+          "id": "hero_subject",
+          "bbox": {
+            "x": 0.16,
+            "y": 0.74,
+            "w": 0.08,
+            "h": 0.16
+          },
+          "zDepth": 0.4,
+          "motionType": "sway"
+        },
+        {
+          "id": "foreground_frame",
+          "bbox": {
+            "x": 0.0,
+            "y": 0.0,
+            "w": 1.0,
+            "h": 1.0
+          },
+          "zDepth": 0.85,
+          "motionType": "drift"
+        }
+      ],
+      "focalMotionZones": [
+        {
+          "id": "zone_1",
+          "label": "head tilt",
+          "bbox": {
+            "x": 0.1,
+            "y": 0.7,
+            "w": 0.16,
+            "h": 0.16
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.85,
+          "directionDeg": 0
+        },
+        {
+          "id": "zone_2",
+          "label": "hair shifting in breeze",
+          "bbox": {
+            "x": 0.66,
+            "y": 0.15,
+            "w": 0.2,
+            "h": 0.2
+          },
+          "motion": "hair_flow",
+          "intensity": 0.65,
+          "directionDeg": -15
+        },
+        {
+          "id": "zone_3",
+          "label": "subtle breathing torso",
+          "bbox": {
+            "x": 0.16,
+            "y": 0.74,
+            "w": 0.08,
+            "h": 0.16
+          },
+          "motion": "glow_pulse",
+          "intensity": 0.65,
+          "directionDeg": 0
+        }
+      ],
+      "cameraTrajectory": {
+        "type": "pendulum_drift",
+        "zoomRange": [
+          1.0,
+          1.03
+        ],
+        "panX": 0.003,
+        "panY": 0.002,
+        "tiltDeg": 0.3
+      },
+      "lightingCues": {
+        "keyLightOrigin": {
+          "x": 0.18,
+          "y": 0.78
+        },
+        "rimColor": "#4ee1dc",
+        "sweepType": "radial_bloom",
+        "intensity": 0.65
+      },
+      "registryPresets": [
+        "aurora-drift",
+        "light-sweep-pass",
+        "organic-light-leak-overlay",
+        "grain-overlay"
+      ]
+    },
+    "negativePrompt": "sudden camera cuts, distortion, low quality, jitter, extra characters",
+    "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A young child sits quietly in the bioluminescent grotto while a robotic sentinel figure stands on a rocky outcrop observing; The child looks up from the glowing grotto floor at the sentinel standing vigilantly on the rock above, bathed in dramatic volumetric shafts of light). Predicted physical motion: A gentle 5-second ambient cycle where the lighting intensifies slightly, dust motes drift across sunbeams, and characters make subtle breathing and posture adjustments before returning to rest. Beat 1 (anticipation): Child slightly tilts head upward; robot shifts stance minutely, Sunbeams brighten slightly as floating dust motes drift upward, Gentle push-in towards the central grotto stream. Beat 2 (climax): Bioluminescent flora pulse brightly in unison with a soft wave of light, Water ripples catch the intensified blue and turquoise reflections, Subtle panning movement across the sunbeam shafts. Beat 3 (recovery): Child and robot return smoothly to opening poses, Lighting and particle density settle back to original levels, Camera returns smoothly to original frame-0 framing. Secondary physics: hair fluttering in light draft, spores floating upward, stream water glistening and rippling. Seamless loop closure: All characters, particles, and lighting parameters smoothly interpolate back to their exact frame-0 values during the final beat. Strict fidelity: preserve exact character face, identity, painterly digital anime (Smooth gradients with vibrant glowing highlights and expressive digital brushwork) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering."
+  },
+  "characters": [
+    {
+      "identity": "Child",
+      "role": "protagonist",
+      "appearance": "Dark hair, light clothing, seated near glowing flora on the ground",
+      "anatomyAndAttire": "Dark hair, light clothing, seated near glowing flora on the ground",
+      "pose": "Seated on the luminous ground with legs tucked, looking upward towards the robot",
+      "expression": "Curious and calm",
+      "movableParts": [
+        "head tilt",
+        "hair shifting in breeze",
+        "subtle breathing torso"
+      ],
+      "props": [],
+      "bbox": {
+        "x": 0.16,
+        "y": 0.74,
+        "w": 0.08,
+        "h": 0.16
+      },
+      "anchor": {
+        "x": 0.2,
+        "y": 0.82
+      }
+    },
+    {
+      "identity": "Robotic Sentinel",
+      "role": "companion",
+      "appearance": "Tall humanoid robot in segmented segmented white and grey armor plating",
+      "anatomyAndAttire": "Tall humanoid robot in segmented segmented white and grey armor plating",
+      "pose": "Standing upright on a rock formation in the midground, profile view looking down",
+      "expression": "Stoic and observant",
+      "movableParts": [
+        "slight head rotation",
+        "joint plate shifts",
+        "ambient energy pulse along armor seams"
+      ],
+      "props": [],
+      "bbox": {
+        "x": 0.74,
+        "y": 0.1,
+        "w": 0.08,
+        "h": 0.44
+      },
+      "anchor": {
+        "x": 0.78,
+        "y": 0.32
+      }
+    }
+  ],
+  "setting": {
+    "location": "Underground bioluminescent crystal cavern with massive natural arches and glowing flora",
+    "timeOfDay": "timeless",
+    "weather": "mist",
+    "lighting": "Volumetric sunlight rays piercing down through upper cavern crevices combined with bright blue and purple bioluminescent glow from plants and mushrooms",
+    "atmosphere": "Serene, mystical, and ethereal with floating light motes",
+    "depthLayers": [
+      "foreground luminous flora and rocks",
+      "midground stream, child, and rocky ledge with robot sentinel",
+      "background cavern walls, arches, and glowing pillar mushrooms"
+    ]
+  },
+  "genre": "bioluminescent fantasy sci-fi",
+  "artStyle": {
+    "medium": "painterly digital anime",
+    "renderingTechnique": "Smooth gradients with vibrant glowing highlights and expressive digital brushwork",
+    "isPixelArt": false,
+    "palette": {
+      "primary": "#1b3a6b",
+      "secondary": "#4ee1dc"
+    }
+  },
+  "currentSituation": "The child looks up from the glowing grotto floor at the sentinel standing vigilantly on the rock above, bathed in dramatic volumetric shafts of light.",
+  "continuationScript": {
+    "narrativeSummary": "Sunlight rays shift through the cavern mist as the glowing flora pulse with soft bioluminescent energy, capturing a tranquil moment between the child and sentinel.",
+    "durationSeconds": 5.0,
+    "motionMode": "ambient",
+    "loopStrategy": "cyclic_return",
+    "loopClosurePlan": "All characters, particles, and lighting parameters smoothly interpolate back to their exact frame-0 values during the final beat.",
+    "beats": [
+      {
+        "beatIndex": 1,
+        "phase": "anticipation",
+        "tStart": 0.0,
+        "tEnd": 0.35,
+        "ease": "sine.inOut",
+        "energy": 0.225,
+        "zoomDelta": 0.015,
+        "subjectAction": "Child slightly tilts head upward; robot shifts stance minutely.",
+        "environmentReaction": "Sunbeams brighten slightly as floating dust motes drift upward.",
+        "cameraMove": "Gentle push-in towards the central grotto stream.",
+        "vfxCues": [
+          "light bloom intensifies on crystal flowers"
+        ],
+        "camera": {
+          "zoom": 1.015,
+          "panX": 0.002,
+          "panY": -0.001,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.01,
+          "shiftX": 0.003,
+          "shiftY": -0.002,
+          "swayDeg": 0.3
+        },
+        "vfx": {
+          "charge": 0.3,
+          "climax": 0.2,
+          "bloom": 0.4,
+          "beamLen": 0.3,
+          "ringExpand": 0.1
+        }
+      },
+      {
+        "beatIndex": 2,
+        "phase": "climax",
+        "tStart": 0.35,
+        "tEnd": 0.72,
+        "ease": "power2.out",
+        "energy": 0.8,
+        "zoomDelta": 0.03,
+        "subjectAction": "Bioluminescent flora pulse brightly in unison with a soft wave of light.",
+        "environmentReaction": "Water ripples catch the intensified blue and turquoise reflections.",
+        "cameraMove": "Subtle panning movement across the sunbeam shafts.",
+        "vfxCues": [
+          "spores expand outward in glowing clusters"
+        ],
+        "camera": {
+          "zoom": 1.03,
+          "panX": -0.003,
+          "panY": 0.002,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.02,
+          "shiftX": -0.004,
+          "shiftY": -0.004,
+          "swayDeg": 0.6
+        },
+        "vfx": {
+          "charge": 0.6,
+          "climax": 0.8,
+          "bloom": 0.75,
+          "beamLen": 0.5,
+          "ringExpand": 0.3
+        }
+      },
+      {
+        "beatIndex": 3,
+        "phase": "recovery",
+        "tStart": 0.72,
+        "tEnd": 1.0,
+        "ease": "power2.inOut",
+        "energy": 0.1,
+        "zoomDelta": 0.0,
+        "subjectAction": "Child and robot return smoothly to opening poses.",
+        "environmentReaction": "Lighting and particle density settle back to original levels.",
+        "cameraMove": "Camera returns smoothly to original frame-0 framing.",
+        "vfxCues": [
+          "glow fades gently to baseline state",
+          "return"
+        ],
+        "camera": {
+          "zoom": 1.0,
+          "panX": 0.0,
+          "panY": 0.0,
+          "shake": 0.0
+        },
+        "fgMotion": {
+          "scale": 1.0,
+          "shiftX": 0.0,
+          "shiftY": 0.0,
+          "swayDeg": 0.0
+        },
+        "vfx": {
+          "charge": 0.1,
+          "climax": 0.1,
+          "bloom": 0.2,
+          "beamLen": 0.1,
+          "ringExpand": 0.0
+        }
+      }
+    ]
+  },
+  "motionMode": "ambient",
+  "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A young child sits quietly in the bioluminescent grotto while a robotic sentinel figure stands on a rocky outcrop observing; The child looks up from the glowing grotto floor at the sentinel standing vigilantly on the rock above, bathed in dramatic volumetric shafts of light). Predicted physical motion: A gentle 5-second ambient cycle where the lighting intensifies slightly, dust motes drift across sunbeams, and characters make subtle breathing and posture adjustments before returning to rest. Beat 1 (anticipation): Child slightly tilts head upward; robot shifts stance minutely, Sunbeams brighten slightly as floating dust motes drift upward, Gentle push-in towards the central grotto stream. Beat 2 (climax): Bioluminescent flora pulse brightly in unison with a soft wave of light, Water ripples catch the intensified blue and turquoise reflections, Subtle panning movement across the sunbeam shafts. Beat 3 (recovery): Child and robot return smoothly to opening poses, Lighting and particle density settle back to original levels, Camera returns smoothly to original frame-0 framing. Secondary physics: hair fluttering in light draft, spores floating upward, stream water glistening and rippling. Seamless loop closure: All characters, particles, and lighting parameters smoothly interpolate back to their exact frame-0 values during the final beat. Strict fidelity: preserve exact character face, identity, painterly digital anime (Smooth gradients with vibrant glowing highlights and expressive digital brushwork) aesthetic, and color palette without morphing, melting, haloing, or temporal flickering.",
+  "stagesValid": true
+}

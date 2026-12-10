@@ -10,7 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const ASSET_KEYS = ['wallpaper', 'wallpaperVideo', 'posterUrl', 'sticker', 'cornerSvg', 'userAvatar', 'agentAvatar'];
+const ASSET_KEYS = ['wallpaper', 'wallpaperVideo', 'hyperframeUrl', 'posterUrl', 'sticker', 'cornerSvg', 'userAvatar', 'agentAvatar'];
 const PLACEHOLDER = '/*__THEMES_PLACEHOLDER__*/{}';
 const BOOT_ASSETS_PLACEHOLDER = '/*__BOOT_ASSETS_PLACEHOLDER__*/{}';
 const BUILD_VER_PLACEHOLDER = '/*__BUILD_VER_PLACEHOLDER__*/"dev"';

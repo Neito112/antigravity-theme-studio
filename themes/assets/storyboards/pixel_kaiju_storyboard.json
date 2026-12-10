@@ -1,0 +1,262 @@
+{
+  "ok": true,
+  "pipelineVersion": "7-stage-v1",
+  "model": "gemini-3.5-flash-lite",
+  "mood": "pixel_retro",
+  "hotspots": [
+    {
+      "x": 0.58,
+      "y": 0.42,
+      "r": 0.12,
+      "role": "jaw"
+    },
+    {
+      "x": 0.32,
+      "y": 0.72,
+      "r": 0.15,
+      "role": "core"
+    }
+  ],
+  "isPixelArt": true,
+  "motionBudget": "dynamic",
+  "negativePrompt": "photorealistic, smooth gradient, blur, distortion, extra limbs, deformed jaw",
+  "palette": {
+    "primary": "#1f2933",
+    "secondary": "#5eead4"
+  },
+  "stages": {
+    "stage1_subjectAnalysis": {
+      "subjects": [
+        {
+          "identity": "Chibi Kaiju",
+          "role": "protagonist",
+          "anatomyAndAttire": "Chunky dark grey body, sharp black dorsal plates along the back and tail, massive white-outlined eyes with black pupils, open mouth with sharp white teeth and a pink tongue.",
+          "pose": "Rear footed stance with tail coiled forward, mouth wide open in a roar, body angled right toward a ruined cityscape.",
+          "expression": "Wild, ferocious, and cartoonishly aggressive roar.",
+          "movableParts": [
+            "tail",
+            "jaw",
+            "dorsal spines",
+            "arms"
+          ],
+          "props": [
+            "none"
+          ],
+          "bbox": {
+            "x": 0.18,
+            "y": 0.28,
+            "w": 0.52,
+            "h": 0.55
+          }
+        }
+      ],
+      "primarySubjectSummary": "A stylized, chunky, dark grey cartoon kaiju roaring amidst city wreckage and explosions."
+    },
+    "stage2_contextAnalysis": {
+      "location": "A coastal futuristic or modern metropolis under attack.",
+      "timeOfDay": "day",
+      "weather": "clear",
+      "lighting": "Bright daylight with vivid turquoise sky and neon-lime stylized cloud formations.",
+      "atmosphere": "Explosive, chaotic action-comedy tone.",
+      "depthLayers": [
+        "foreground debris and street grid",
+        "midground kaiju, explosions, ruined buildings",
+        "background neon-lime clouds and distant high-rises"
+      ],
+      "genre": "kaiju sci-fi pixel action",
+      "artStyle": {
+        "medium": "Retro pixel art / vector comic style",
+        "renderingTechnique": "Flat cel-shading with blocky pixel-inspired cloud and smoke textures",
+        "isPixelArt": true,
+        "palette": {
+          "primary": "#1f2933",
+          "secondary": "#5eead4"
+        }
+      },
+      "environmentalElements": [
+        "orange and yellow explosion fireballs",
+        "pixelated white and green clouds",
+        "falling building rubble and debris"
+      ]
+    },
+    "stage3_currentActionAnalysis": {
+      "frame0Situation": "The kaiju has just slammed its tail down, causing a fiery explosion behind it, and is roaring forward toward the city.",
+      "activeForces": [
+        "explosive impact force at tail base",
+        "upward debris momentum",
+        "forward roar momentum"
+      ],
+      "frozenMotionCues": [
+        "orange-yellow explosion burst expanding at tail",
+        "scattered grey rubble suspended in midair",
+        "jagged pixel smoke plumes trailing upwards"
+      ],
+      "energyState": "peak",
+      "cameraFraming": "Wide-angle tracking shot from a low-angle perspective, emphasizing kaiju scale."
+    },
+    "stage4_actionPrediction": {
+      "logicalNextActions": [
+        "The kaiju thrusts its head forward to complete its roar",
+        "The tail impact explosion expands and dissipates upward",
+        "The kaiju steps forward, smashing remaining ground structure before resetting to the starting stance"
+      ],
+      "physicalCauseAndEffect": [
+        "tail impact -> fiery blast and airborne debris",
+        "roar -> vibration wave through background clouds"
+      ],
+      "predictedTrajectory": "The kaiju finishes its explosive tail stomp, whips its head forward in a mighty roar, then pulls back smoothly into the initial frame-0 pose.",
+      "secondaryMotion": [
+        "flying debris arcs upward then falls",
+        "smoke plumes drift outward and fade",
+        "explosion fire particles expand and dissolve"
+      ],
+      "avoidedIrreversibleEvents": [
+        "the kaiju must not permanently change position or leave the frame, ensuring seamless looping"
+      ]
+    },
+    "stage5_loopScriptInference": {
+      "narrativeSummary": "A dynamic looping sequence of a chunky kaiju roaring and causing explosive tail-impact chaos in a stylized city.",
+      "motionMode": "progressive",
+      "loopStrategy": "cyclic_return",
+      "loopClosurePlan": "The explosion subsides, the kaiju snaps its head and tail back to the exact frame-0 coordinates, and airborne rubble settles neatly.",
+      "beats": [
+        {
+          "beatIndex": 1,
+          "phase": "anticipation",
+          "tStart": 0.0,
+          "tEnd": 0.35,
+          "subjectAction": "Kaiju pulls head back slightly and tenses tail muscles further.",
+          "environmentReaction": "Explosion bursts outward with intense orange flashes.",
+          "cameraMove": "Subtle camera shake from the impact.",
+          "vfxCues": [
+            "expansion of fiery particles",
+            "upward dust drift"
+          ]
+        },
+        {
+          "beatIndex": 2,
+          "phase": "climax",
+          "tStart": 0.35,
+          "tEnd": 0.72,
+          "subjectAction": "Mouth opens wider in a fierce roar; tail whips upward.",
+          "environmentReaction": "Debris scatters wider across the lower frame.",
+          "cameraMove": "Slight push-in toward the roaring maw.",
+          "vfxCues": [
+            "smoke pixel clusters blooming"
+          ]
+        },
+        {
+          "beatIndex": 3,
+          "phase": "recovery",
+          "tStart": 0.72,
+          "tEnd": 1.0,
+          "subjectAction": "Kaiju relaxes posture, returning jaw and tail precisely to opening frame pose.",
+          "environmentReaction": "Smoke fades out, explosion fire subsides.",
+          "cameraMove": "Camera returns smoothly to original framing.",
+          "vfxCues": [
+            "dust particles settling back to ground level",
+            "return"
+          ]
+        }
+      ],
+      "negativePrompt": "photorealistic, smooth gradient, blur, distortion, extra limbs, deformed jaw",
+      "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A stylized, chunky, dark grey cartoon kaiju roaring amidst city wreckage and explosions; The kaiju has just slammed its tail down, causing a fiery explosion behind it, and is roaring forward toward the city). Predicted physical motion: The kaiju finishes its explosive tail stomp, whips its head forward in a mighty roar, then pulls back smoothly into the initial frame-0 pose. Beat 1 (anticipation): Kaiju pulls head back slightly and tenses tail muscles further, Explosion bursts outward with intense orange flashes, Subtle camera shake from the impact. Beat 2 (climax): Mouth opens wider in a fierce roar; tail whips upward, Debris scatters wider across the lower frame, Slight push-in toward the roaring maw. Beat 3 (recovery): Kaiju relaxes posture, returning jaw and tail precisely to opening frame pose, Smoke fades out, explosion fire subsides, Camera returns smoothly to original framing. Secondary physics: flying debris arcs upward then falls, smoke plumes drift outward and fade, explosion fire particles expand and dissolve. Seamless loop closure: The explosion subsides, the kaiju snaps its head and tail back to the exact frame-0 coordinates, and airborne rubble settles neatly. Strict fidelity: preserve razor-sharp pixel art grid, exact sprite proportions, character identity, and color palette without blurring, smoothing, or morphing."
+    }
+  },
+  "characters": [
+    {
+      "identity": "Chibi Kaiju",
+      "role": "protagonist",
+      "anatomyAndAttire": "Chunky dark grey body, sharp black dorsal plates along the back and tail, massive white-outlined eyes with black pupils, open mouth with sharp white teeth and a pink tongue.",
+      "pose": "Rear footed stance with tail coiled forward, mouth wide open in a roar, body angled right toward a ruined cityscape.",
+      "expression": "Wild, ferocious, and cartoonishly aggressive roar.",
+      "movableParts": [
+        "tail",
+        "jaw",
+        "dorsal spines",
+        "arms"
+      ],
+      "props": [
+        "none"
+      ],
+      "bbox": {
+        "x": 0.18,
+        "y": 0.28,
+        "w": 0.52,
+        "h": 0.55
+      }
+    }
+  ],
+  "setting": {
+    "location": "A coastal futuristic or modern metropolis under attack.",
+    "timeOfDay": "day",
+    "weather": "clear",
+    "lighting": "Bright daylight with vivid turquoise sky and neon-lime stylized cloud formations.",
+    "atmosphere": "Explosive, chaotic action-comedy tone.",
+    "depthLayers": [
+      "foreground debris and street grid",
+      "midground kaiju, explosions, ruined buildings",
+      "background neon-lime clouds and distant high-rises"
+    ]
+  },
+  "genre": "kaiju sci-fi pixel action",
+  "artStyle": {
+    "medium": "Retro pixel art / vector comic style",
+    "renderingTechnique": "Flat cel-shading with blocky pixel-inspired cloud and smoke textures",
+    "isPixelArt": true,
+    "palette": {
+      "primary": "#1f2933",
+      "secondary": "#5eead4"
+    }
+  },
+  "currentSituation": "The kaiju has just slammed its tail down, causing a fiery explosion behind it, and is roaring forward toward the city.",
+  "continuationScript": {
+    "narrativeSummary": "A dynamic looping sequence of a chunky kaiju roaring and causing explosive tail-impact chaos in a stylized city.",
+    "motionMode": "progressive",
+    "loopStrategy": "cyclic_return",
+    "loopClosurePlan": "The explosion subsides, the kaiju snaps its head and tail back to the exact frame-0 coordinates, and airborne rubble settles neatly.",
+    "beats": [
+      {
+        "beatIndex": 1,
+        "phase": "anticipation",
+        "tStart": 0.0,
+        "tEnd": 0.35,
+        "subjectAction": "Kaiju pulls head back slightly and tenses tail muscles further.",
+        "environmentReaction": "Explosion bursts outward with intense orange flashes.",
+        "cameraMove": "Subtle camera shake from the impact.",
+        "vfxCues": [
+          "expansion of fiery particles",
+          "upward dust drift"
+        ]
+      },
+      {
+        "beatIndex": 2,
+        "phase": "climax",
+        "tStart": 0.35,
+        "tEnd": 0.72,
+        "subjectAction": "Mouth opens wider in a fierce roar; tail whips upward.",
+        "environmentReaction": "Debris scatters wider across the lower frame.",
+        "cameraMove": "Slight push-in toward the roaring maw.",
+        "vfxCues": [
+          "smoke pixel clusters blooming"
+        ]
+      },
+      {
+        "beatIndex": 3,
+        "phase": "recovery",
+        "tStart": 0.72,
+        "tEnd": 1.0,
+        "subjectAction": "Kaiju relaxes posture, returning jaw and tail precisely to opening frame pose.",
+        "environmentReaction": "Smoke fades out, explosion fire subsides.",
+        "cameraMove": "Camera returns smoothly to original framing.",
+        "vfxCues": [
+          "dust particles settling back to ground level",
+          "return"
+        ]
+      }
+    ]
+  },
+  "motionMode": "progressive",
+  "videoMotionPrompt": "Animate this exact artwork seamlessly starting from frame 0 (A stylized, chunky, dark grey cartoon kaiju roaring amidst city wreckage and explosions; The kaiju has just slammed its tail down, causing a fiery explosion behind it, and is roaring forward toward the city). Predicted physical motion: The kaiju finishes its explosive tail stomp, whips its head forward in a mighty roar, then pulls back smoothly into the initial frame-0 pose. Beat 1 (anticipation): Kaiju pulls head back slightly and tenses tail muscles further, Explosion bursts outward with intense orange flashes, Subtle camera shake from the impact. Beat 2 (climax): Mouth opens wider in a fierce roar; tail whips upward, Debris scatters wider across the lower frame, Slight push-in toward the roaring maw. Beat 3 (recovery): Kaiju relaxes posture, returning jaw and tail precisely to opening frame pose, Smoke fades out, explosion fire subsides, Camera returns smoothly to original framing. Secondary physics: flying debris arcs upward then falls, smoke plumes drift outward and fade, explosion fire particles expand and dissolve. Seamless loop closure: The explosion subsides, the kaiju snaps its head and tail back to the exact frame-0 coordinates, and airborne rubble settles neatly. Strict fidelity: preserve razor-sharp pixel art grid, exact sprite proportions, character identity, and color palette without blurring, smoothing, or morphing.",
+  "stagesValid": true
+}
