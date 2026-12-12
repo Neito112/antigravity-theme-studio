@@ -8096,7 +8096,16 @@
   }
 
   function cleanupStaleEngineArtifacts() {
-    teardownBootOverlay();
+    const activeBootOv = document.getElementById('agy-boot-overlay');
+    const bootInProgress = Boolean(
+      activeBootOv
+      && !activeBootOv.classList.contains('done')
+      && window.__AGY_BOOT_PLAYED__
+      && !window.__AGY_BOOT_FINISHED__
+    );
+    if (!bootInProgress) {
+      teardownBootOverlay();
+    }
     dismissThemeIntro();
     const staleFx = document.getElementById('agy-dynamic-fx-layer');
     if (staleFx) staleFx.remove();
