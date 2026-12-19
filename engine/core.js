@@ -3823,7 +3823,29 @@
 
   function syncVideoAndRevealLayer(st, mainTheme, wpImageUrl, wpVideoUrl, isVideoMode, overlayRgb, overlayAlpha, bgPosition, blurStr) {
     const shell = findActiveShell();
-    if (!shell) return;
+    if (!shell) {
+      if (st.wpEnabled && st.themeMode === 'dynamic') {
+        const tries = Number(window.__AGY_VIDEO_SHELL_RETRY_COUNT__ || 0);
+        if (!window.__AGY_VIDEO_SHELL_RETRY_TIMER__ && tries < 20) {
+          window.__AGY_VIDEO_SHELL_RETRY_COUNT__ = tries + 1;
+          window.__AGY_VIDEO_SHELL_RETRY_TIMER__ = setTimeout(() => {
+            window.__AGY_VIDEO_SHELL_RETRY_TIMER__ = null;
+            if (findActiveShell()) {
+              window.__AGY_VIDEO_SHELL_RETRY_COUNT__ = 0;
+              try { applyTheme(); } catch (_) {}
+            } else {
+              try { syncVideoAndRevealLayer(st, mainTheme, wpImageUrl, wpVideoUrl, isVideoMode, overlayRgb, overlayAlpha, bgPosition, blurStr); } catch (_) {}
+            }
+          }, 250);
+        }
+      }
+      return;
+    }
+    window.__AGY_VIDEO_SHELL_RETRY_COUNT__ = 0;
+    if (window.__AGY_VIDEO_SHELL_RETRY_TIMER__) {
+      clearTimeout(window.__AGY_VIDEO_SHELL_RETRY_TIMER__);
+      window.__AGY_VIDEO_SHELL_RETRY_TIMER__ = null;
+    }
 
     let layer = document.getElementById('agy-live-bg-layer');
     if (layer && (layer.tagName !== 'AGY-LIVE-BG' || layer.parentElement !== shell)) {
@@ -11877,7 +11899,7 @@
       delete vid.dataset.agyPausedByHidden;
       const cur = getState();
       if (cur.themeMode === 'dynamic' && cur.wpEnabled && cur.wpMode !== 'image' && vid.getAttribute('data-src')) {
-        vid.play().catch(() => {});
+        playLiveBgVideo();
       }
     }
   }, { signal: window.__AGY_SCROLL_AC__.signal });
@@ -11932,7 +11954,7 @@
       const vid = document.getElementById('agy-live-bg-video');
       if (!vid || vid.style.display === 'none' || vid.readyState < 2 || !vid.getAttribute('data-src')) return;
       if (vid.paused) {
-        vid.play().catch(() => {});
+        playLiveBgVideo();
         return;
       }
       const curT = vid.currentTime;

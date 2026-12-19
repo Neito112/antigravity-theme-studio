@@ -31,6 +31,7 @@ Mỗi khi đổi theme, toàn bộ nhận diện gốc của Antigravity tự đ
 - **Ẩn/Hiện khu vực trả lời & Swarm Board Sidecar:** Nút mắt (`#agy-toggle-chat-feed-btn`) trên topbar giúp ẩn nhanh luồng hội thoại để xem hình nền, giữ nguyên hộp thoại `Search Conversations (Ctrl+K)` và làm trong suốt cả Swarm Board sidecar (`plugin://swarm--swarm_board`).
 
 ### 4. Pipeline Video Hình Nền Động 7 Giai Đoạn & Custom Theme Studio V2
+- **Tự động phát Video Nền sau khởi động (`#agy-live-bg-video`):** `syncVideoAndRevealLayer()` tự retry (`250ms × 20`) cho tới khi React mount `.agy-shell`, `activateInsideUiLayers()` trong `engine/boot.js` gọi lại `applyTheme()` ngay khi Boot HUD kết thúc hoặc bị bỏ qua để video nền `4K 60fps` tự chạy ngay lập tức **không cần đổi theme thủ công**; `visibilitychange` và watchdog luôn khôi phục phát qua `playLiveBgVideo()` (hỗ trợ muted autoplay fallback).
 - **Pipeline AI Video 7 Giai Đoạn (`4K 60fps`):**
   1. **Giai đoạn 1–5 (`daemon/gemini_storyboard.py`):** Phân tích ngữ nghĩa 5 bước bằng Gemini Vision (Chủ thể → Ngữ cảnh → Hành động tại Frame 0 → Dự đoán hành động tiếp theo → Suy luận kịch bản vòng lặp).
   2. **Giai đoạn 6 (`daemon/api_i2v.py`):** Sinh video chuyển động thực bằng **Wan 2.2 14B FLF2V** (First-Last Frame to Video) giữ liền mạch điểm đầu/cuối.
@@ -50,7 +51,7 @@ Mỗi khi đổi theme, toàn bộ nhận diện gốc của Antigravity tự đ
 
 ### 6. Pet Neural Voice (`edge-tts`) & Trình Tạo Voice Trực Tiếp Trong Studio
 Mỗi nhân vật Pet sở hữu bộ thoại neural riêng (`petVoices`), tự phát khi hoàn thành tác vụ, khi đổi theme hoặc khi bấm chuột phải vào Pet → **Nghe `<Pet>` nói**:
-- **9 Bộ Voice Tích Hợp Sẵn (`themes/assets/voice/pets/`):** Được tổng hợp sẵn (3 clip mỗi preset) theo tính cách từng nhân vật — quý tộc dịu dàng (*Furina*), kawaii anime (*Yuki*, *Miku*), thanh tao sâu lắng (*Seraph*, *Solara*), hộ vệ trầm ấm (*Lumia*), stealth/telemetry bot (*Onyx*, *Byte*) và học giả ấm áp (*Solis*); kèm profile mặc định trong `daemon/voice_generator.js` cho các nhân vật phổ biến như *Kaiju*, *Rexy*, *Volt*.
+- **6 Bộ Voice Tích Hợp Sẵn (`themes/assets/voice/pets/`):** Được tổng hợp sẵn (3 clip mỗi preset) theo tính cách từng nhân vật — kawaii anime (*Yuki*), quý tộc dịu dàng (*Furina*), thanh tao sâu lắng (*Seraph*), trầm hùng (*Kaiju*), pixel năng động (*Rexy*), và tinh quái điện quang (*Volt*).
 - **Trình tạo Voice trực tiếp trong tab `Pet, Voice & Chào`:** Cho phép chọn 12 kiểu giọng (`Tự động theo Pet`, *Anime Kawaii (Cao sáng)*, *Quý tộc / Dịu dàng*, *Thanh tao sâu lắng*, *Tinh quái / Ranh mãnh*, *Trầm hùng / Kaiju*, *Hộ vệ trầm ấm*, *Cyber Telemetry Bot*, *Học giả ấm áp*, *Tiếng Việt (Nữ - Hoài My)*, *Tiếng Việt (Nam - Nam Minh)*, *Tiếng Nhật Kawaii (Nanami)*), tinh chỉnh **Pitch (`-35..+35Hz`)** & **Rate (`-25..+35%`)**, nhập nhiều câu thoại và bấm **Tạo Voice cho `<Pet>`** (bridge `agyGeneratePetVoice` → `daemon/voice_generator.js` → `edge-tts`).
 - **Tự động nhận diện ngôn ngữ (`vi` / `ja` / `en`):** Tự chuyển sang neural voice Tiếng Việt, Tiếng Nhật hoặc Tiếng Anh khớp từng dòng thoại bạn nhập; hỗ trợ bật/tắt **Đồng bộ Pet**, nghe thử hoặc xóa từng clip riêng lẻ.
 - **Tự động sinh Voice khi tạo Theme mới từ ảnh:** Cả luồng AI lẫn fallback cục bộ đều tự động tạo kèm 3 clip `.mp3` tại `themes/user_media/voices/` cho nhân vật Pet vừa sinh ra.
@@ -97,12 +98,14 @@ Mỗi nhân vật Pet sở hữu bộ thoại neural riêng (`petVoices`), tự 
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-win.ps1
 ```
 
-Daemon chạy nền qua `wscript.exe` (`daemon/theme_daemon.js`), mở media server cục bộ tại `http://127.0.0.1:47821`, tự inject `dist/theme_payload.js` và hot-reload mỗi khi build lại. Trên Windows, `install-win.ps1` đăng ký **Windows Scheduled Task** (`AntigravityCustomTheme`) kích hoạt khi đăng nhập kèm watchdog kiểm tra mỗi 5 phút để daemon tự động duy trì xuyên suốt các lần khởi động lại; đồng thời **Boot HUD** (`engine/boot.js`) chờ `DOMContentLoaded`, tự retry nạp module nền và bảo vệ trạng thái `#agy-boot-overlay` để khởi động sạch không lỗi JS/DOM.
+Daemon chạy nền qua `wscript.exe` (`daemon/theme_daemon.js`), mở media server cục bộ tại `http://127.0.0.1:47821`, tự inject `dist/theme_payload.js` và hot-reload mỗi khi build lại. Trên Windows, `install-win.ps1` đăng ký **Windows Scheduled Task** (`AntigravityCustomTheme`) kích hoạt khi đăng nhập kèm watchdog kiểm tra mỗi 5 phút để daemon tự động duy trì xuyên suốt các lần khởi động lại; đồng thời **Boot HUD** (`engine/boot.js`) chờ `DOMContentLoaded`, tự retry nạp module nền, không bị `cleanupStaleEngineArtifacts()` gỡ giữa chừng khi daemon re-inject, và tự kích hoạt video nền ngay khi hoàn tất.
 
-### Kiểm tra sức khỏe & cài đặt (`doctor.js` + `verify_cdp.js`)
+### Kiểm tra sức khỏe, build & CLI hữu ích
 ```powershell
-node scripts/doctor.js
-node scripts/verify_cdp.js
+node scripts/build_payload.js   # Build & inline toàn bộ assets/CSS/JS vào dist/theme_payload.js
+node scripts/doctor.js          # Kiểm tra toàn diện payload, assets, daemon & cấu hình (PASS 0/0)
+node scripts/verify_cdp.js      # Xác minh injection trực tiếp qua CDP (topbar + zero live blur)
+python daemon/api_i2v.py --probe # Kiểm tra trạng thái HF_TOKEN & ZeroGPU Wan 2.2 14B
 ```
 
 ### Gỡ cài đặt hoàn toàn

@@ -10,6 +10,7 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
     syncDynamicFxLayer,
     removeDynamicHudWidgets,
     syncBetterPet,
+    applyTheme,
     clearBootTimers,
     stopBootAudio,
     teardownBootOverlay,
@@ -1007,6 +1008,10 @@ window.__AGY_LAZY_BOOT__ = function(ctx, forceReplay = false) {
       const curSt = getState();
       if (curSt.themeMode !== 'dynamic') return;
       const curTh = (THEMES && THEMES[curSt.themeName]) || mainTheme;
+      const existingVid = document.getElementById('agy-live-bg-video');
+      if (typeof applyTheme === 'function' && (!existingVid || (curSt.wpMode !== 'image' && existingVid.paused))) {
+        try { applyTheme(); } catch (_) {}
+      }
       if (typeof syncDynamicFxLayer === 'function') syncDynamicFxLayer(true, curTh);
       if (typeof removeDynamicHudWidgets === 'function') removeDynamicHudWidgets();
       if (typeof syncBetterPet === 'function') syncBetterPet(true, curTh, curSt.petEnabled !== false);
